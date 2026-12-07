@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="robots" content="noindex">
+<title>শিক্ষক প্যানেল — ব্যাকরণিক শব্দশ্রেণি</title>
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1c2321;--muted:#5d6763;--line:#e3e0d8;--pri:#14532d;--pri-2:#1f7a45;--pri-soft:#e6f2ea;--acc:#c2410c;--acc-soft:#fdf0e7;--ok:#15803d;--ok-soft:#e7f6ec;--bad:#b91c1c;--bad-soft:#fdecec;--warn-soft:#fdf6e3;--r:14px;--sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Noto Sans Bengali","Hind Siliguri","SolaimanLipi","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6}
+button{font:inherit;cursor:pointer}
+header.top{background:var(--pri);color:#fff;padding:10px 16px}
+header.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header.top h1{font-size:19px;margin:0}
+header.top .who{font-size:13px;opacity:.85}
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.tabs .in{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto}
+.tabs a{padding:12px 14px;text-decoration:none;color:var(--muted);font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--pri);border-color:var(--pri)}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:12px 0}
+.h2{font-size:21px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;font-weight:600;min-height:42px;text-decoration:none}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+input.in,select.in,textarea.in{width:100%;font:inherit;padding:9px 11px;border:1px solid #cfcac0;border-radius:10px;background:#fff}
+textarea.in{min-height:110px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #cfcac0;background:#fff;border-radius:999px;padding:6px 13px;font-weight:600;font-size:15px}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+.b-ready{background:#eef2ff;color:#3730a3}.b-running{background:var(--ok-soft);color:var(--ok)}.b-closed{background:#f1f5f9;color:#475569}
+.tlist .t{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}
+.tlist .t:hover{border-color:var(--pri-2)}
+.code{font-size:56px;font-weight:800;letter-spacing:10px;color:var(--pri);font-variant-numeric:tabular-nums;line-height:1.1}
+.codebn{font-size:22px;color:var(--muted);letter-spacing:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--pri-soft);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:26px;color:var(--pri)}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.tb th{background:#faf9f6;position:sticky;top:0;font-size:13.5px}
+.scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+u.ul{text-decoration:none;border-bottom:3px solid var(--acc);background:var(--acc-soft);padding:0 2px;border-radius:3px;font-weight:700}
+.note{background:var(--warn-soft);border:1px solid #f1e2b5;border-radius:12px;padding:10px 12px;font-size:15px}
+.barline{height:10px;background:#eee;border-radius:6px;overflow:hidden}.barline i{display:block;height:100%;background:var(--pri-2)}
+.qitem{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
+.qitem.off{opacity:.55}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(0,0,0,.15);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:100;display:flex;flex-direction:column;gap:8px;width:min(92vw,520px)}
+.toast{background:#1f2937;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;transform:translateY(8px);transition:.25s}
+.toast.show{opacity:1;transform:none}.toast.err{background:var(--bad)}.toast.ok{background:var(--ok)}
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:200;padding:16px}
+.modal{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:18px}
+.modal h3{margin:0 0 6px}.modal-actions{display:flex;gap:10px;margin-top:16px}.modal-actions .btn{flex:1}
+.login{max-width:420px;margin:40px auto}
+.cbx{display:flex;gap:8px;align-items:center;margin:6px 0}
+.cbx input{width:18px;height:18px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><div><h1>শিক্ষক প্যানেল</h1><div class="who" id="who">ব্যাকরণিক শব্দশ্রেণি</div></div>
+<button class="btn sm ghost" id="logout" style="color:#fff;border-color:rgba(255,255,255,.4);display:none">বের হোন</button></div></header>
+<nav class="tabs" id="tabs" style="display:none"><div class="in">
+  <a href="#/tests" data-t="tests">টেস্ট</a><a href="#/bank" data-t="bank">প্রশ্নব্যাংক</a><a href="#/roster" data-t="roster">শিক্ষার্থী তালিকা</a><a href="#/practice" data-t="practice">চর্চার হিসাব</a><a href="#/settings" data-t="settings">সেটিংস</a>
+</div></nav>
+<main class="wrap" id="view"><div style="text-align:center;padding:40px"><span class="spin"></span></div></main>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="xlsx.js"></script>
+<script>
+(function(){
+'use strict';
+const {CLASSES,GROUPS,LEVELS,store,toBn,toEn,esc,sentence,plain,cfg,auth,toast,confirmBox,fmtDateTime,serverNow,fmtClock}=SS;
+const $v=document.getElementById('view');
+let refreshT=null, tickT=null, bankCache=null;
+const IDM={anonymous:'বেনামি (শুধু কোড)',either:'নাম বা রোল — যেকোনো একটি',both:'নাম ও রোল — দুটোই'};
+const STAT={ready:'প্রস্তুত (চালু হয়নি)',running:'চলছে',closed:'বন্ধ'};
+const A=(fn,args)=>auth.rpc(fn,args||{});
+const errMsg=e=>{ if(!e) return 'সমস্যা হয়েছে'; if(e.code==='signed_out') return 'আবার লগইন করুন।'; if(e.code==='network') return 'ইন্টারনেট সংযোগ নেই।';
+  const m=String(e.message||e); if(m.includes('not_admin')) return 'আপনি অ্যাডমিন নন।'; if(m.includes('no_questions')) return 'বাছাই করা প্রশ্ন পাওয়া যায়নি।'; return 'সমস্যা: '+m; };
+function clearTimers(){ clearInterval(refreshT); clearInterval(tickT); refreshT=tickT=null; }
+const chipsHTML=(id,list,val,multi)=>`<div class="chips" id="${id}" data-multi="${multi?1:''}">${list.map(([v,t])=>`<button class="chip ${(multi?val.includes(v):val===v)?'on':''}" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div>`;
+function chipBind(id,cb){ const el=document.getElementById(id); el.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; if(el.dataset.multi){ b.classList.toggle('on'); } else { el.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); b.classList.add('on'); } cb&&cb(); }; }
+const chipV=id=>{ const el=document.getElementById(id); const on=[...el.querySelectorAll('.chip.on')].map(b=>b.dataset.v); return el.dataset.multi?on:(on[0]||null); };
+const studentUrl=()=>location.href.replace(/admin\.html.*$/,'').replace(/#.*$/,'').replace(/\/?$/,'/');
+
+// ───────── লগইন ─────────
+async function boot(){
+  if(!cfg().ok){ $v.innerHTML='<div class="card"><h2>সংযোগ-তথ্য নেই</h2><p>config.js ফাইলে Supabase-এর ঠিকানা ও কী বসানো হয়নি।</p></div>'; return; }
+  if(!auth.session()) return viewLogin();
+  try{
+    let w=await A('admin_whoami');
+    if(!w.is_admin && w.claimable){ w=await A('admin_claim'); toast('আপনি এই অ্যাপের অ্যাডমিন হলেন।','ok'); }
+    if(!w.is_admin){ $v.innerHTML='<div class="card login"><h2>অনুমতি নেই</h2><p>এই অ্যাকাউন্টটি অ্যাডমিন নয়।</p><button class="btn" id="lo2">অন্য অ্যাকাউন্টে ঢুকুন</button></div>'; document.getElementById('lo2').onclick=async()=>{ await auth.signOut(); boot(); }; return; }
+    document.getElementById('who').textContent=(auth.session()||{}).email||'';
+    document.getElementById('tabs').style.display=''; document.getElementById('logout').style.display='';
+    window.addEventListener('hashchange',route); route();
+  }catch(e){ if(e.code==='signed_out') return viewLogin(); $v.innerHTML=`<div class="card"><p>${esc(errMsg(e))}</p><button class="btn" onclick="location.reload()">আবার চেষ্টা</button></div>`; }
+}
+function viewLogin(){
+  document.getElementById('tabs').style.display='none'; document.getElementById('logout').style.display='none';
+  $v.innerHTML=`<div class="card login"><h2 style="margin-top:0">লগইন</h2>
+  <label class="f" for="em">ইমেইল</label><input class="in" id="em" type="email" autocomplete="username">
+  <label class="f" for="pw">পাসওয়ার্ড</label><input class="in" id="pw" type="password" autocomplete="current-password">
+  <button class="btn primary" id="lg" style="width:100%;margin-top:16px">ঢুকুন</button><div id="le" style="margin-top:10px"></div></div>`;
+  const go=async()=>{ const le=document.getElementById('le'); le.innerHTML='<span class="spin"></span>';
+    try{ await auth.signIn(document.getElementById('em').value.trim(),document.getElementById('pw').value); boot(); }
+    catch(e){ le.innerHTML=`<div class="note">${e.status===400?'ইমেইল বা পাসওয়ার্ড ভুল।':esc(errMsg(e))}</div>`; } };
+  document.getElementById('lg').onclick=go;
+  document.getElementById('pw').addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+}
+document.getElementById('logout').onclick=async()=>{ await auth.signOut(); location.hash=''; location.reload(); };
+
+function route(){
+  clearTimers();
+  const p=(location.hash||'#/tests').slice(2).split('/');
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===p[0]||(!p[0]&&a.dataset.t==='tests')));
+  window.scrollTo(0,0);
+  switch(p[0]){
+    case 'bank': return p[1]?viewQuestionEdit(p[1]):viewBank();
+    case 'roster': return viewRoster();
+    case 'practice': return viewPractice();
+    case 'settings': return viewSettings();
+    case 'new': return viewNewTest();
+    case 'test': return viewTest(+p[1]);
+    default: return viewTests();
+  }
+}
+const loading=()=>{ $v.innerHTML='<div style="text-align:center;padding:40px"><span class="spin"></span></div>'; };
+
+// ───────── টেস্টের তালিকা ─────────
+async function viewTests(){
+  loading();
+  try{
+    const [list,ov]=await Promise.all([A('admin_list_tests'),A('admin_overview')]);
+    let h=`<div class="row" style="justify-content:space-between"><h2 class="h2">টেস্ট</h2><a class="btn primary" href="#/new">＋ নতুন টেস্ট</a></div>
+    <div class="stats"><div class="stat"><b>${toBn(ov.questions)}</b>প্রশ্ন (বোর্ড ${toBn(ov.board)})</div><div class="stat"><b>${toBn(ov.tests)}</b>মোট টেস্ট</div><div class="stat"><b>${toBn(ov.attempts)}</b>অংশগ্রহণ</div><div class="stat"><b>${toBn(ov.practice_today)}</b>আজকের চর্চা</div></div>
+    <div class="note" style="margin-top:12px">শিক্ষার্থীদের লিংক: <b>${esc(studentUrl())}</b> <button class="btn sm" id="cp">কপি</button></div><div class="tlist">`;
+    if(!list.length) h+='<div class="card muted">এখনো কোনো টেস্ট বানানো হয়নি। “নতুন টেস্ট” চাপুন।</div>';
+    list.forEach(t=>{ h+=`<div class="card t" data-id="${t.id}"><div><b>${esc(t.title)}</b> <span class="badge b-${t.status}">${STAT[t.status]}</span>
+      <div class="small muted">কোড ${toBn(t.code)} · ${t.class_filter==='সব'?'সব শ্রেণি':esc(t.class_filter)} · ${t.group_filter==='সব'?'সব বিভাগ':esc(t.group_filter)} · ${toBn(t.num_questions)}টি প্রশ্ন · ${toBn(t.duration_min)} মিনিট · ${esc(fmtDateTime(t.created_at))}</div></div>
+      <div style="text-align:right;white-space:nowrap"><b>${toBn(t.submitted)}</b>/${toBn(t.joined)}<div class="small muted">জমা/ঢুকেছে</div></div></div>`; });
+    $v.innerHTML=h+'</div>';
+    $v.querySelectorAll('.t[data-id]').forEach(el=>el.onclick=()=>location.hash='#/test/'+el.dataset.id);
+    document.getElementById('cp').onclick=()=>copy(studentUrl());
+  }catch(e){ fail(e); }
+}
+function fail(e){ if(e&&e.code==='signed_out'){ viewLogin(); return; } $v.innerHTML=`<div class="card"><p>${esc(errMsg(e))}</p><button class="btn" id="rt">আবার চেষ্টা</button></div>`; document.getElementById('rt').onclick=route; }
+function copy(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('কপি হয়েছে','ok')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast('কপি হয়েছে','ok');}catch(e){} ta.remove(); }); }
+
+// ───────── নতুন টেস্ট ─────────
+async function getBank(force){ if(!bankCache||force) bankCache=await A('admin_questions'); return bankCache; }
+async function viewNewTest(){
+  loading();
+  let bank; try{ bank=await getBank(true); }catch(e){ return fail(e); }
+  const d=new Date(); const today=toBn(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'));
+  $v.innerHTML=`<h2 class="h2">নতুন টেস্ট</h2>
+  <div class="card"><div class="grid2">
+    <div><label class="f">শিরোনাম</label><input class="in" id="tt" value="শব্দশ্রেণি টেস্ট — ${today}" maxlength="120"></div>
+    <div><label class="f">প্রশ্নের সংখ্যা (প্রত্যেক শিক্ষার্থী)</label><input class="in" id="tn" type="number" min="1" max="100" value="10"></div>
+  </div>
+  <label class="f">শ্রেণি</label>${chipsHTML('tc',[['সব','সব শ্রেণি'],...LEVELS.map(x=>[x,x])],'সব')}
+  <label class="f">বিভাগ</label>${chipsHTML('tg',[['সব','সব বিভাগ'],...GROUPS.map(x=>[x,x])],'সব')}
+  <label class="f">শিক্ষার্থীরা কীভাবে ঢুকবে</label>${chipsHTML('ti',Object.entries(IDM),'either')}
+  <label class="f">সময়</label><div class="row">${chipsHTML('td',[['5','৫ মিনিট'],['10','১০ মিনিট'],['15','১৫ মিনিট'],['20','২০ মিনিট'],['c','অন্য']],'10')}<input class="in" id="tdc" type="number" min="1" max="180" placeholder="মিনিট" style="width:110px;display:none"></div>
+  <label class="f">ঘড়ি</label>${chipsHTML('tm',[['common','সবার একসঙ্গে (ক্লাসে)'],['individual','প্রত্যেকের আলাদা (বাড়ির কাজ)']],'common')}
+  <label class="f">জমা দেওয়ার পরপরই শিক্ষার্থী নম্বর দেখবে?</label>${chipsHTML('ts',[['1','হ্যাঁ'],['0','না, টেস্ট বন্ধের পর']],'1')}
+  </div>
+  <div class="card"><h3 style="margin:0">প্রশ্ন বাছাই</h3>
+  <label class="f">শব্দশ্রেণি</label>${chipsHTML('qc',[...CLASSES.map(c=>[c,c]),['সাধারণ','সাধারণ ধারণা']],[...CLASSES,'সাধারণ'],true)}
+  <label class="f">প্রশ্নের ধরন</label>${chipsHTML('qk',[['identify','নিম্নরেখ শব্দের শ্রেণি'],['mcq','সংজ্ঞা ও শ্রেণিবিভাগ'],['both','দুটোই']],'identify')}
+  <label class="f">উৎস</label>${chipsHTML('qs',[['all','সব প্রশ্ন'],['board','শুধু বোর্ড প্রশ্ন'],['practice','শুধু অনুশীলনী']],'all')}
+  <div class="cbx" style="margin-top:12px"><input type="checkbox" id="same"><label for="same">সবাই একই প্রশ্ন পাবে (ক্রম আলাদা)। না দিলে প্রত্যেকে বাছাই থেকে এলোমেলো আলাদা প্রশ্ন পাবে — দেখে লেখা কঠিন হবে।</label></div>
+  <p id="qcount" class="note" style="margin-top:12px"></p>
+  <details><summary style="cursor:pointer;font-weight:700">প্রশ্নগুলো দেখে বাদ দিতে চাইলে এখানে চাপুন</summary><div class="row" style="margin:8px 0"><button class="btn sm" id="all1">সব টিক</button><button class="btn sm" id="all0">সব টিক তুলে দিন</button></div><div id="qlist" class="scroll" style="padding:6px"></div></details>
+  </div>
+  <button class="btn primary" id="create" style="width:100%">টেস্ট তৈরি করুন</button>`;
+  let excluded=new Set();
+  ['tc','tg','ti','tm','ts'].forEach(i=>chipBind(i));
+  chipBind('td',()=>{ document.getElementById('tdc').style.display=chipV('td')==='c'?'':'none'; });
+  ['qc','qk','qs'].forEach(i=>chipBind(i,refresh));
+  function pool(){
+    const cats=chipV('qc'), k=chipV('qk'), s=chipV('qs');
+    return bank.filter(q=>q.active&&q.in_test&&cats.includes(q.category)&&(k==='both'||q.kind===k)&&(s==='all'||(s==='board'?q.is_board:!q.is_board)));
+  }
+  function refresh(){
+    const p=pool(), sel=p.filter(q=>!excluded.has(q.id));
+    document.getElementById('qcount').innerHTML=`বাছাইয়ে মিলছে <b>${toBn(sel.length)}টি</b> প্রশ্ন। ${sel.length<+document.getElementById('tn').value?'প্রশ্নের সংখ্যার চেয়ে কম — যতগুলো আছে ততগুলোই দেওয়া হবে।':''}`;
+    document.getElementById('qlist').innerHTML=p.map(q=>`<label class="cbx qitem"><input type="checkbox" data-id="${q.id}" ${excluded.has(q.id)?'':'checked'}><span>${sentence(q.text)} <span class="small muted">— ${esc(q.answer)}${q.is_board?' · '+esc(q.source):''}</span></span></label>`).join('')||'<p class="muted">কিছু নেই</p>';
+  }
+  document.getElementById('qlist').onchange=e=>{ const c=e.target.closest('[data-id]'); if(!c) return; c.checked?excluded.delete(+c.dataset.id):excluded.add(+c.dataset.id); refresh(); };
+  document.getElementById('all1').onclick=()=>{ excluded.clear(); refresh(); };
+  document.getElementById('all0').onclick=()=>{ pool().forEach(q=>excluded.add(q.id)); refresh(); };
+  document.getElementById('tn').oninput=refresh;
+  refresh();
+  document.getElementById('create').onclick=async()=>{
+    const ids=pool().filter(q=>!excluded.has(q.id)).map(q=>q.id);
+    let dur=chipV('td')==='c'?+document.getElementById('tdc').value:+chipV('td');
+    const n=+document.getElementById('tn').value;
+    if(!ids.length) return toast('কোনো প্রশ্ন বাছাই হয়নি','err');
+    if(!(n>=1&&n<=100)) return toast('প্রশ্নের সংখ্যা ১ থেকে ১০০ দিন','err');
+    if(!(dur>=1&&dur<=180)) return toast('সময় ১ থেকে ১৮০ মিনিট দিন','err');
+    const btn=document.getElementById('create'); btn.disabled=true;
+    try{
+      const r=await A('admin_create_test',{p:{title:document.getElementById('tt').value,num_questions:n,duration_min:dur,class_filter:chipV('tc'),group_filter:chipV('tg'),identity_mode:chipV('ti'),timer_mode:chipV('tm'),show_score:chipV('ts')==='1',same_questions:document.getElementById('same').checked,question_ids:ids}});
+      toast('টেস্ট তৈরি হয়েছে','ok'); location.hash='#/test/'+r.id;
+    }catch(e){ btn.disabled=false; toast(errMsg(e),'err'); }
+  };
+}
+
+// ───────── একটি টেস্ট ─────────
+async function viewTest(id){
+  loading();
+  let d;
+  const load=async()=>{ d=await A('admin_test_detail',{p_id:id}); };
+  try{ await load(); }catch(e){ return fail(e); }
+  render();
+  refreshT=setInterval(async()=>{ if(document.hidden) return; try{ await load(); render(true); }catch(e){} },8000);
+  tickT=setInterval(tick,1000);
+  function tick(){
+    const el=document.getElementById('clk'); if(!el||!d) return; const t=d.test, now=serverNow();
+    if(t.status!=='running') return;
+    const st=Date.parse(t.starts_at), en=t.ends_at?Date.parse(t.ends_at):null;
+    if(now<st) el.innerHTML='প্রশ্ন খুলবে আর <b>'+fmtClock(st-now)+'</b> পরে';
+    else if(en&&now<en) el.innerHTML='শেষ হতে বাকি <b>'+fmtClock(en-now)+'</b>';
+    else if(en) el.innerHTML='<b>সময় শেষ।</b> সবার উত্তর জমা হয়েছে কি না দেখে “টেস্ট বন্ধ করুন” চাপুন।';
+    else el.innerHTML='চলছে — প্রত্যেকে প্রশ্ন খোলার সময় থেকে '+toBn(t.duration_min)+' মিনিট পাবে।';
+  }
+  function render(soft){
+    const t=d.test, at=d.attempts;
+    const sub=at.filter(a=>a.submitted_at).length;
+    const scrollY=window.scrollY;
+    let h=`<div class="row" style="justify-content:space-between"><a href="#/tests">← সব টেস্ট</a><span class="badge b-${t.status}">${STAT[t.status]}</span></div>
+    <h2 class="h2">${esc(t.title)}</h2>
+    <div class="card" style="text-align:center"><div class="muted small">শিক্ষার্থীরা এই কোড দিয়ে ঢুকবে</div><div class="code">${esc(t.code)}</div><div class="codebn">${toBn(t.code)}</div>
+    <div class="small muted" style="margin-top:6px">${t.class_filter==='সব'?'সব শ্রেণি':esc(t.class_filter)} · ${t.group_filter==='সব'?'সব বিভাগ':esc(t.group_filter)} · ${esc(IDM[t.identity_mode])} · ${toBn(t.num_questions)}টি প্রশ্ন (বাছাইয়ে ${toBn(t.pool_size)}টি) · ${toBn(t.duration_min)} মিনিট · ${t.timer_mode==='common'?'সবার ঘড়ি একসঙ্গে':'প্রত্যেকের আলাদা ঘড়ি'}</div>
+    <div id="clk" style="margin-top:8px;font-size:18px"></div></div>`;
+    if(t.status==='ready'){
+      h+=`<div class="card"><b>টেস্ট চালু করুন</b><p class="small muted">চালু করলে কোডটি কাজ শুরু করবে। শিক্ষার্থীদের ঢোকার সময় দিতে চাইলে কয়েক মিনিট পরে প্রশ্ন খোলার ব্যবস্থা রাখুন — তারা অপেক্ষার পাতায় উল্টো গণনা দেখবে।</p>
+      ${chipsHTML('dl',[['0','এখনই প্রশ্ন খুলুক'],['1','১ মিনিট পর'],['2','২ মিনিট পর'],['3','৩ মিনিট পর'],['5','৫ মিনিট পর']],'2')}
+      <button class="btn primary" id="start" style="margin-top:12px;width:100%">▶ চালু করুন</button></div>`;
+    }
+    h+=`<div class="stats"><div class="stat"><b>${toBn(at.length)}</b>ঢুকেছে</div><div class="stat"><b>${toBn(sub)}</b>জমা দিয়েছে</div><div class="stat"><b>${toBn(at.length-sub)}</b>চলছে</div>
+    ${sub?`<div class="stat"><b>${toBn(avg(at.filter(a=>a.submitted_at).map(a=>a.score)))}</b>গড় নম্বর</div>`:''}</div>
+    <div class="row" style="margin:12px 0">
+      ${t.status==='running'?'<button class="btn danger" id="close">■ টেস্ট বন্ধ করুন</button>':''}
+      ${at.length?'<button class="btn acc" id="xl">⬇ Excel ফাইল নামান</button>':''}
+      ${t.status!=='running'?'<button class="btn" id="del">টেস্ট মুছুন</button>':''}
+    </div>
+    ${t.status==='closed'?'<div class="note">টেস্ট বন্ধ। শিক্ষার্থীরা এখন “আমার টেস্টের ফল”-এ সঠিক উত্তর ও ব্যাখ্যা দেখতে পাচ্ছে।</div>':''}
+    <div id="ana"></div>
+    <h3>শিক্ষার্থী (${toBn(at.length)})</h3>
+    <div class="scroll"><table class="tb"><thead><tr><th>#</th><th>শ্রেণি</th><th>বিভাগ</th><th>রোল</th><th>নাম</th><th>উত্তর</th><th>অবস্থা</th><th>নম্বর</th><th title="টেস্ট চলাকালীন অন্য অ্যাপে যাওয়া বা পাতা বন্ধ করা">অ্যাপ/পাতা ছেড়েছে</th><th>মন্তব্য</th><th></th></tr></thead><tbody>
+    ${at.map((a,i)=>`<tr><td>${toBn(i+1)}</td><td>${esc(a.class||'')}</td><td>${esc(a.grp||'')}</td><td>${a.roll?toBn(a.roll):'—'}</td><td>${esc(a.name||'—')}</td><td>${toBn(a.answered)}/${toBn(a.items)}</td>
+      <td>${a.submitted_at?(a.auto?'<span class="muted">স্বয়ংক্রিয় জমা</span>':'<span class="ok">জমা ✓</span>'):(a.started_at&&Date.parse(a.started_at)<=serverNow()?'চলছে':'অপেক্ষায়')}</td>
+      <td>${a.score!=null?`<b>${toBn(a.score)}</b>/${toBn(a.total)}`:''}</td><td>${a.tab_leaves?`<span class="bad">${toBn(a.tab_leaves)} বার</span>`:'—'}</td><td class="small">${esc(a.flags||'')}</td>
+      <td><button class="btn sm" data-reset="${a.id}" title="এই শিক্ষার্থীর প্রচেষ্টা মুছে আবার দিতে দিন">আবার দিতে দিন</button></td></tr>`).join('')||'<tr><td colspan="11" class="muted">এখনো কেউ ঢোকেনি</td></tr>'}
+    </tbody></table></div>`;
+    $v.innerHTML=h;
+    if(soft) window.scrollTo(0,scrollY);
+    tick();
+    if(t.status==='ready'){ chipBind('dl'); document.getElementById('start').onclick=async()=>{ try{ await A('admin_start_test',{p_id:id,p_delay_min:+chipV('dl')}); toast('টেস্ট চালু হয়েছে','ok'); await load(); render(); }catch(e){ toast(errMsg(e),'err'); } }; }
+    const cl=document.getElementById('close'); if(cl) cl.onclick=async()=>{
+      if(!(await confirmBox('টেস্ট বন্ধ করবেন?','যারা এখনো জমা দেয়নি, তাদের যতটুকু উত্তর দেওয়া আছে তা স্বয়ংক্রিয়ভাবে জমা হবে। এরপর শিক্ষার্থীরা সঠিক উত্তর ও ব্যাখ্যা দেখতে পাবে।','বন্ধ করুন','না',true))) return;
+      try{ await A('admin_close_test',{p_id:id}); toast('টেস্ট বন্ধ হয়েছে','ok'); await load(); render(); loadAnalysis(); }catch(e){ toast(errMsg(e),'err'); }
+    };
+    const xl=document.getElementById('xl'); if(xl) xl.onclick=()=>exportTest(id);
+    const del=document.getElementById('del'); if(del) del.onclick=async()=>{
+      if(!(await confirmBox('টেস্ট মুছবেন?','এই টেস্ট ও সব শিক্ষার্থীর উত্তর চিরতরে মুছে যাবে। আগে Excel নামিয়ে রাখা ভালো।','মুছে ফেলুন','না',true))) return;
+      try{ await A('admin_delete_test',{p_id:id}); toast('মুছে ফেলা হয়েছে'); location.hash='#/tests'; }catch(e){ toast(errMsg(e),'err'); }
+    };
+    $v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
+      if(!(await confirmBox('আবার দিতে দেবেন?','এই শিক্ষার্থীর বর্তমান উত্তর ও নম্বর মুছে যাবে; সে আবার কোড দিয়ে ঢুকতে পারবে।','হ্যাঁ, মুছুন','না',true))) return;
+      try{ await A('admin_reset_attempt',{p_attempt:b.dataset.reset}); toast('মুছে দেওয়া হয়েছে'); await load(); render(); }catch(e){ toast(errMsg(e),'err'); }
+    });
+    if(!soft && sub) loadAnalysis();
+  }
+  async function loadAnalysis(){
+    try{ const ex=await A('admin_test_export',{p_id:id}); const an=analyse(ex); const el=document.getElementById('ana'); if(!el) return;
+      el.innerHTML=`<div class="card"><h3 style="margin-top:0">কোন শব্দশ্রেণিতে কেমন</h3>${an.cats.map(c=>`<div class="row" style="margin:6px 0"><span style="width:120px">${esc(c.cat)}</span><div class="barline" style="flex:1"><i style="width:${c.pct}%"></i></div><span style="width:70px;text-align:right">${toBn(c.pct)}%</span></div>`).join('')}
+      <h3>সবচেয়ে বেশি ভুল হয়েছে</h3>${an.qs.filter(q=>q.n).sort((a,b)=>a.pct-b.pct).slice(0,6).map(q=>`<div class="qitem">${sentence(q.text)}<div class="small muted">সঠিক: ${esc(q.answer)} · সঠিকের হার ${toBn(q.pct)}% (${toBn(q.n)} জনের মধ্যে)${q.topWrong?` · বেশি দেওয়া ভুল উত্তর: ${esc(q.topWrong)}`:''}</div></div>`).join('')}</div>`;
+    }catch(e){}
+  }
+}
+const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+(x||0),0)/a.length*10)/10:0;
+
+function analyse(ex){
+  const Q={}; ex.questions.forEach(q=>Q[q.id]=Object.assign({n:0,right:0,wrong:0,blank:0,wrongs:{}},q));
+  ex.attempts.forEach(a=>(a.items||[]).forEach(it=>{ const q=Q[it.q]; if(!q) return; q.n++; if(!it.a) q.blank++; else if(it.a===q.answer) q.right++; else { q.wrong++; q.wrongs[it.a]=(q.wrongs[it.a]||0)+1; } }));
+  const qs=Object.values(Q).map(q=>{ const tw=Object.entries(q.wrongs).sort((a,b)=>b[1]-a[1])[0]; return Object.assign(q,{pct:q.n?Math.round(q.right/q.n*100):0,topWrong:tw?tw[0]:''}); });
+  const cm={}; qs.forEach(q=>{ const c=cm[q.category]||(cm[q.category]={cat:q.category,n:0,right:0}); c.n+=q.n; c.right+=q.right; });
+  const cats=Object.values(cm).filter(c=>c.n).map(c=>Object.assign(c,{pct:Math.round(c.right/c.n*100)})).sort((a,b)=>a.pct-b.pct);
+  return {qs,cats};
+}
+async function exportTest(id){
+  try{
+    toast('Excel তৈরি হচ্ছে…');
+    const ex=await A('admin_test_export',{p_id:id}); const t=ex.test; const an=analyse(ex);
+    const mins=(a,b)=>a&&b?Math.round((Date.parse(b)-Date.parse(a))/6000)/10:'';
+    const R=[['ক্রম','শ্রেণি','বিভাগ','রোল','নাম','প্রাপ্ত নম্বর','মোট','সঠিক','ভুল','ফাঁকা','শতকরা','সময় লেগেছে (মিনিট)','জমার ধরন','জমার সময়','অ্যাপ/পাতা ছেড়েছে (বার)','মন্তব্য']];
+    ex.attempts.forEach((a,i)=>R.push([i+1,a.class||'',a.grp||'',a.roll?(isNaN(+a.roll)?a.roll:+a.roll):'',a.name||'',a.score??'',a.total??'',a.correct??'',a.wrong??'',a.blank??'',a.total?Math.round((a.score||0)/a.total*100):'',mins(a.started_at,a.submitted_at),a.submitted_at?(a.auto?'স্বয়ংক্রিয়':'নিজে'):'জমা হয়নি',a.submitted_at?fmtDateTime(a.submitted_at).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)):'',a.tab_leaves||0,a.flags||'']));
+    const Qs=[['প্রশ্ন','ধরন','শব্দশ্রেণি','সঠিক উত্তর','উৎস','কতজন পেয়েছে','সঠিক','ভুল','ফাঁকা','সঠিকের হার (%)','সবচেয়ে বেশি দেওয়া ভুল উত্তর']];
+    an.qs.sort((a,b)=>a.pct-b.pct).forEach(q=>Qs.push([plain(q.text),q.kind==='identify'?'শ্রেণি নির্দেশ':'বহুনির্বাচনি',q.category,q.answer,q.source||'',q.n,q.right,q.wrong,q.blank,q.pct,q.topWrong]));
+    const C=[['শব্দশ্রেণি','মোট উত্তর','সঠিক','সঠিকের হার (%)']]; an.cats.forEach(c=>C.push([c.cat,c.n,c.right,c.pct]));
+    const QM={}; ex.questions.forEach(q=>QM[q.id]=q);
+    const D=[['শ্রেণি','বিভাগ','রোল','নাম','প্রশ্ন নং','প্রশ্ন','শিক্ষার্থীর উত্তর','সঠিক উত্তর','ফল']];
+    ex.attempts.forEach(a=>(a.items||[]).forEach((it,k)=>{ const q=QM[it.q]||{}; D.push([a.class||'',a.grp||'',a.roll||'',a.name||'',k+1,plain(q.text||''),it.a||'',q.answer||'',!it.a?'ফাঁকা':it.a===q.answer?'সঠিক':'ভুল']); }));
+    const info=[['বিষয়','তথ্য'],['টেস্ট',t.title],['কোড',t.code],['শ্রেণি',t.class_filter],['বিভাগ',t.group_filter],['প্রশ্ন (প্রত্যেকে)',t.num_questions],['সময় (মিনিট)',t.duration_min],['শুরু',fmtDateTime(t.starts_at)],['অবস্থা',STAT[t.status]],['অংশগ্রহণকারী',ex.attempts.length],['গড় নম্বর',avg(ex.attempts.filter(a=>a.score!=null).map(a=>a.score))]];
+    XLSX.download(`${t.title} - ফলাফল`,[
+      {name:'ফলাফল',rows:R,widths:[6,9,14,8,24,11,7,7,7,7,8,12,12,18,12,26]},
+      {name:'প্রশ্নভিত্তিক বিশ্লেষণ',rows:Qs,widths:[60,14,13,13,20,12,8,8,8,12,22],wrap:[0]},
+      {name:'শব্দশ্রেণিভিত্তিক',rows:C,widths:[16,12,10,14]},
+      {name:'বিস্তারিত উত্তর',rows:D,widths:[9,14,8,22,9,60,16,14,8],wrap:[5]},
+      {name:'টেস্টের তথ্য',rows:info,widths:[20,40]}
+    ]);
+  }catch(e){ toast(errMsg(e),'err'); }
+}
+
+// ───────── প্রশ্নব্যাংক ─────────
+async function viewBank(){
+  loading();
+  let bank; try{ bank=await getBank(true); }catch(e){ return fail(e); }
+  const st=store.get('ss_bankf',{cat:'সব',kind:'all',src:'all',q:''});
+  $v.innerHTML=`<div class="row" style="justify-content:space-between"><h2 class="h2">প্রশ্নব্যাংক</h2><a class="btn primary" href="#/bank/new">＋ নতুন প্রশ্ন</a></div>
+  <div class="card"><div class="grid2">
+   <div><label class="f">শব্দশ্রেণি</label><select class="in" id="fc"><option>সব</option>${[...CLASSES,'সাধারণ'].map(c=>`<option ${st.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+   <div><label class="f">ধরন</label><select class="in" id="fk"><option value="all">সব</option><option value="identify" ${st.kind==='identify'?'selected':''}>নিম্নরেখ শব্দের শ্রেণি</option><option value="mcq" ${st.kind==='mcq'?'selected':''}>বহুনির্বাচনি</option></select></div>
+   <div><label class="f">উৎস</label><select class="in" id="fs"><option value="all">সব</option><option value="board" ${st.src==='board'?'selected':''}>বোর্ড প্রশ্ন</option><option value="practice" ${st.src==='practice'?'selected':''}>অনুশীলনী</option></select></div>
+   <div><label class="f">খুঁজুন</label><input class="in" id="fq" value="${esc(st.q)}" placeholder="শব্দ বা বাক্যাংশ"></div>
+  </div>
+  <p class="small muted" style="margin-bottom:0"><b>চর্চায়</b> টিক থাকলে শিক্ষার্থীরা “নিজে যাচাই”-এ প্রশ্নটি ও তার উত্তর দেখতে পায়। শুধু আপনার টেস্টের জন্য গোপন রাখতে চাইলে “চর্চায়” টিক তুলে দিন।</p></div>
+  <div id="bl"></div>`;
+  const draw=()=>{
+    const f={cat:document.getElementById('fc').value,kind:document.getElementById('fk').value,src:document.getElementById('fs').value,q:document.getElementById('fq').value.trim()};
+    store.set('ss_bankf',f);
+    const list=bank.filter(q=>(f.cat==='সব'||q.category===f.cat)&&(f.kind==='all'||q.kind===f.kind)&&(f.src==='all'||(f.src==='board'?q.is_board:!q.is_board))&&(!f.q||plain(q.text).includes(f.q)||(q.answer||'').includes(f.q)));
+    document.getElementById('bl').innerHTML=`<p class="muted small">${toBn(list.length)}টি প্রশ্ন</p>`+list.map(q=>`<div class="qitem ${q.active?'':'off'}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:220px">${sentence(q.text)}
+      <div class="small muted">${q.kind==='mcq'?'বিকল্প: '+esc((q.options||[]).join(' / '))+' · ':''}উত্তর: <b>${esc(q.answer)}</b>${q.sub?' ('+esc(q.sub)+')':''}${q.source?' · '+esc(q.source):''}</div></div>
+      <div class="row small"><label class="cbx"><input type="checkbox" data-f="active" data-id="${q.id}" ${q.active?'checked':''}>সক্রিয়</label><label class="cbx"><input type="checkbox" data-f="in_practice" data-id="${q.id}" ${q.in_practice?'checked':''}>চর্চায়</label><label class="cbx"><input type="checkbox" data-f="in_test" data-id="${q.id}" ${q.in_test?'checked':''}>টেস্টে</label><a class="btn sm" href="#/bank/${q.id}">সম্পাদনা</a></div></div></div>`).join('');
+  };
+  ['fc','fk','fs'].forEach(i=>document.getElementById(i).onchange=draw);
+  document.getElementById('fq').oninput=draw;
+  document.getElementById('bl').onchange=async e=>{ const c=e.target.closest('[data-f]'); if(!c) return; const q=bank.find(x=>x.id===+c.dataset.id); q[c.dataset.f]=c.checked;
+    try{ await A('admin_set_question_flags',{p_id:q.id,p_active:q.active,p_in_practice:q.in_practice,p_in_test:q.in_test}); toast('সংরক্ষিত','ok'); c.closest('.qitem').classList.toggle('off',!q.active); }catch(err){ toast(errMsg(err),'err'); } };
+  draw();
+}
+async function viewQuestionEdit(idp){
+  loading();
+  let bank; try{ bank=await getBank(); }catch(e){ return fail(e); }
+  const isNew=idp==='new';
+  const q=isNew?{kind:'identify',text:'',options:['','','',''],answer:'',sub:'',explain:'',category:'',source:'',is_board:false,year:'',active:true,in_practice:true,in_test:true}:bank.find(x=>x.id===+idp);
+  if(!q){ location.hash='#/bank'; return; }
+  const opts=(q.options&&q.options.length?q.options:['','','','']).concat(['','','','']).slice(0,Math.max(4,(q.options||[]).length));
+  $v.innerHTML=`<a href="#/bank">← প্রশ্নব্যাংক</a><h2 class="h2">${isNew?'নতুন প্রশ্ন':'প্রশ্ন সম্পাদনা'}</h2><div class="card">
+  <label class="f">ধরন</label>${chipsHTML('ek',[['identify','নিম্নরেখ শব্দের শ্রেণি'],['mcq','বহুনির্বাচনি']],q.kind)}
+  <label class="f">বাক্য / প্রশ্ন</label><textarea class="in" id="etx" style="min-height:80px">${esc(q.text)}</textarea>
+  <div class="small muted">নিম্নরেখ অংশ দুই জোড়া বন্ধনীর ভেতরে লিখুন, যেমন: আমাদের যাত্রা সমুদ্র [[অভিমুখে]]।</div>
+  <div class="note small" id="prev" style="margin-top:6px"></div>
+  <div id="idf"><label class="f">সঠিক শব্দশ্রেণি</label><select class="in" id="ea">${CLASSES.map(c=>`<option ${q.answer===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div id="mcf"><label class="f">বিকল্পগুলো (সঠিকটির পাশে টিক দিন)</label>${opts.map((o,i)=>`<div class="row" style="margin:4px 0"><input type="radio" name="ec" value="${i}" ${q.kind==='mcq'&&o&&o===q.answer?'checked':''} style="width:20px;height:20px"><input class="in" data-o="${i}" value="${esc(o)}" style="flex:1"></div>`).join('')}
+   <label class="f">বিষয় (শব্দশ্রেণি)</label><select class="in" id="ecat">${[...CLASSES,'সাধারণ'].map(c=>`<option ${q.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="grid2"><div><label class="f">উপশ্রেণি (ঐচ্ছিক)</label><input class="in" id="esub" value="${esc(q.sub||'')}" placeholder="যেমন: বিকল্প যোজক"></div>
+  <div><label class="f">উৎস</label><input class="in" id="esrc" value="${esc(q.source||'')}" placeholder="যেমন: যশোর বোর্ড ২০২৫ বা অনুশীলন"></div></div>
+  <label class="f">ব্যাখ্যা</label><textarea class="in" id="eex">${esc(q.explain||'')}</textarea>
+  <div class="row" style="margin-top:10px"><label class="cbx"><input type="checkbox" id="eb" ${q.is_board?'checked':''}>বোর্ড প্রশ্ন</label><input class="in" id="ey" placeholder="সাল" value="${q.year?toBn(q.year):''}" style="width:100px"><label class="cbx"><input type="checkbox" id="eac" ${q.active?'checked':''}>সক্রিয়</label><label class="cbx"><input type="checkbox" id="eip" ${q.in_practice?'checked':''}>চর্চায়</label><label class="cbx"><input type="checkbox" id="eit" ${q.in_test?'checked':''}>টেস্টে</label></div>
+  <button class="btn primary" id="esv" style="width:100%;margin-top:16px">সংরক্ষণ করুন</button></div>`;
+  const kindUI=()=>{ const k=chipV('ek'); document.getElementById('idf').style.display=k==='identify'?'':'none'; document.getElementById('mcf').style.display=k==='mcq'?'':'none'; };
+  chipBind('ek',kindUI); kindUI();
+  const pv=()=>{ document.getElementById('prev').innerHTML='দেখতে যেমন হবে: '+sentence(document.getElementById('etx').value); };
+  document.getElementById('etx').oninput=pv; pv();
+  document.getElementById('esv').onclick=async()=>{
+    const k=chipV('ek'); const text=document.getElementById('etx').value.trim();
+    let answer, options=null, category;
+    if(k==='identify'){ answer=document.getElementById('ea').value; category=answer; if(!/\[\[.+?\]\]/.test(text)) return toast('বাক্যে [[ ]] দিয়ে নিম্নরেখ অংশ দেখান','err'); }
+    else { options=[...document.querySelectorAll('[data-o]')].map(i=>i.value.trim()).filter(Boolean); const r=document.querySelector('input[name=ec]:checked'); if(!r) return toast('সঠিক বিকল্পে টিক দিন','err');
+      answer=document.querySelector(`[data-o="${r.value}"]`).value.trim(); category=document.getElementById('ecat').value; if(options.length<2||!answer) return toast('অন্তত দুটি বিকল্প ও সঠিক উত্তর দিন','err'); }
+    if(!text) return toast('বাক্য বা প্রশ্ন লিখুন','err');
+    try{ await A('admin_save_question',{p:{id:isNew?null:q.id,kind:k,text,options,answer,category,sub:document.getElementById('esub').value,explain:document.getElementById('eex').value,source:document.getElementById('esrc').value,is_board:document.getElementById('eb').checked,year:toEn(document.getElementById('ey').value),active:document.getElementById('eac').checked,in_practice:document.getElementById('eip').checked,in_test:document.getElementById('eit').checked}});
+      bankCache=null; toast('সংরক্ষিত','ok'); location.hash='#/bank'; }catch(e){ toast(errMsg(e),'err'); }
+  };
+}
+
+// ───────── শিক্ষার্থী তালিকা ─────────
+async function viewRoster(){
+  loading();
+  let list; try{ list=await A('admin_roster'); }catch(e){ return fail(e); }
+  const groups={}; list.forEach(r=>{ const k=r.class+' · '+r.grp; (groups[k]=groups[k]||[]).push(r); });
+  $v.innerHTML=`<h2 class="h2">শিক্ষার্থী তালিকা</h2>
+  <p class="muted small">তালিকা দিলে শিক্ষার্থী রোল লিখলেই নাম নিজে থেকে আসবে, আর নাম না মিললে টেস্টের তালিকায় দেখাবে। তালিকা না দিলেও অ্যাপ চলবে।</p>
+  <div class="card"><b>তালিকা যোগ করুন</b>
+  <label class="f">শ্রেণি</label>${chipsHTML('rc',LEVELS.map(x=>[x,x]),'একাদশ')}
+  <label class="f">বিভাগ</label>${chipsHTML('rg',GROUPS.map(x=>[x,x]),'বিজ্ঞান')}
+  <label class="f">রোল ও নাম</label><textarea class="in" id="rt" placeholder="প্রতি লাইনে একজন: রোল তারপর নাম। Excel থেকে দুটি কলাম (রোল, নাম) কপি করে এখানে পেস্ট করতে পারেন।&#10;১	আয়েশা সিদ্দিকা&#10;২	মোঃ তানভীর হাসান"></textarea>
+  <div id="rp" class="small muted" style="margin-top:6px"></div>
+  <label class="cbx"><input type="checkbox" id="rr">এই শ্রেণি ও বিভাগের আগের তালিকা মুছে নতুনটি বসান</label>
+  <button class="btn primary" id="radd" style="margin-top:10px">যোগ করুন</button></div>
+  ${Object.keys(groups).length?Object.entries(groups).map(([k,rows])=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(k)} — ${toBn(rows.length)} জন</b><button class="btn sm" data-del="${esc(k)}">এই তালিকা মুছুন</button></div>
+    <details><summary style="cursor:pointer">দেখুন</summary><div class="scroll" style="max-height:340px;margin-top:6px"><table class="tb"><tr><th>রোল</th><th>নাম</th></tr>${rows.map(r=>`<tr><td>${toBn(r.roll)}</td><td>${esc(r.name)}</td></tr>`).join('')}</table></div></details></div>`).join(''):'<p class="muted">এখনো কোনো তালিকা নেই।</p>'}`;
+  chipBind('rc'); chipBind('rg');
+  const parse=()=>document.getElementById('rt').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{ const m=toEn(l).match(/^(\d+)[\s,;।:.\-–]+(.+)$/); return m?{roll:m[1],name:l.replace(/^[\d০-৯]+[\s,;।:.\-–]+/,'').trim()}:null; });
+  document.getElementById('rt').oninput=()=>{ const p=parse(); const ok=p.filter(Boolean).length, bad=p.length-ok; document.getElementById('rp').textContent=`${toBn(ok)} জন পড়া গেছে${bad?` · ${toBn(bad)}টি লাইন বোঝা যায়নি (রোল আগে, তারপর নাম দিন)`:''}`; };
+  document.getElementById('radd').onclick=async()=>{
+    const rows=parse().filter(Boolean); if(!rows.length) return toast('কোনো সারি পড়া যায়নি','err');
+    try{ const r=await A('admin_roster_upsert',{p_class:chipV('rc'),p_group:chipV('rg'),p_rows:rows,p_replace:document.getElementById('rr').checked}); toast(toBn(r.count)+' জন যোগ হয়েছে','ok'); viewRoster(); }catch(e){ toast(errMsg(e),'err'); }
+  };
+  $v.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ const [c,g]=b.dataset.del.split(' · ');
+    if(!(await confirmBox('তালিকা মুছবেন?',b.dataset.del+' — এর পুরো তালিকা মুছে যাবে।','মুছুন','না',true))) return;
+    try{ await A('admin_roster_delete',{p_class:c,p_group:g}); viewRoster(); }catch(e){ toast(errMsg(e),'err'); } });
+}
+
+// ───────── চর্চার হিসাব ─────────
+async function viewPractice(){
+  loading();
+  const days=store.get('ss_pdays',30);
+  let list; try{ list=await A('admin_practice_log',{p_days:days}); }catch(e){ return fail(e); }
+  const who=a=>(a.name||'')+(a.roll?' (রোল '+toBn(a.roll)+')':'');
+  const named=list.filter(a=>a.name||a.roll);
+  const people={}; named.forEach(a=>{ const k=[a.class,a.grp,a.roll||'',a.name||''].join('|'); const p=people[k]||(people[k]={a,n:0,c:0,t:0}); p.n++; p.c+=a.correct; p.t+=a.total; });
+  const MODE={'self-test':'নিজে যাচাই','chapter':'অধ্যায়ের অনুশীলনী'};
+  $v.innerHTML=`<h2 class="h2">চর্চার হিসাব</h2>
+  <div class="row">${chipsHTML('pd',[['7','৭ দিন'],['30','৩০ দিন'],['90','৯০ দিন'],['365','১ বছর']],String(days))}<button class="btn acc" id="pxl">⬇ Excel</button><button class="btn" id="pclr">সব মুছুন</button></div>
+  <div class="stats" style="margin-top:12px"><div class="stat"><b>${toBn(list.length)}</b>বার চর্চা</div><div class="stat"><b>${toBn(Object.keys(people).length)}</b>নাম/রোলসহ শিক্ষার্থী</div><div class="stat"><b>${toBn(list.length-named.length)}</b>বার নাম ছাড়া</div></div>
+  <h3>শিক্ষার্থীভিত্তিক</h3><div class="scroll" style="max-height:360px"><table class="tb"><tr><th>শ্রেণি</th><th>বিভাগ</th><th>শিক্ষার্থী</th><th>কতবার</th><th>মোট প্রশ্ন</th><th>সঠিকের হার</th></tr>
+  ${Object.values(people).sort((x,y)=>y.n-x.n).map(p=>`<tr><td>${esc(p.a.class||'')}</td><td>${esc(p.a.grp||'')}</td><td>${esc(who(p.a))}</td><td>${toBn(p.n)}</td><td>${toBn(p.t)}</td><td>${toBn(p.t?Math.round(p.c/p.t*100):0)}%</td></tr>`).join('')||'<tr><td colspan="6" class="muted">নেই</td></tr>'}</table></div>
+  <h3>সব চর্চা</h3><div class="scroll"><table class="tb"><tr><th>সময়</th><th>শিক্ষার্থী</th><th>ধরন</th><th>বিষয়</th><th>নম্বর</th><th>সময় লেগেছে</th></tr>
+  ${list.slice(0,500).map(a=>`<tr><td>${esc(fmtDateTime(a.created_at))}</td><td>${esc(who(a)||'—')} <span class="small muted">${esc([a.class,a.grp].filter(Boolean).join(' · '))}</span></td><td>${esc(MODE[a.mode]||a.mode||'')}</td><td>${esc(a.category||'')}</td><td>${toBn(a.correct)}/${toBn(a.total)}</td><td>${toBn(Math.round((a.seconds||0)/60*10)/10)} মি.</td></tr>`).join('')||'<tr><td colspan="6" class="muted">এখনো কোনো চর্চা হয়নি</td></tr>'}</table></div>`;
+  chipBind('pd',()=>{ store.set('ss_pdays',+chipV('pd')); viewPractice(); });
+  document.getElementById('pxl').onclick=()=>{
+    const R=[['সময়','শ্রেণি','বিভাগ','রোল','নাম','ধরন','বিষয়','মোট','সঠিক','ভুল','ফাঁকা','সময় (সেকেন্ড)','ফোন']];
+    list.forEach(a=>R.push([fmtDateTime(a.created_at).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),a.class||'',a.grp||'',a.roll||'',a.name||'',MODE[a.mode]||a.mode||'',a.category||'',a.total,a.correct,a.wrong,a.blank,a.seconds,a.device||'']));
+    const S=[['শ্রেণি','বিভাগ','রোল','নাম','কতবার','মোট প্রশ্ন','সঠিক','সঠিকের হার (%)']];
+    Object.values(people).forEach(p=>S.push([p.a.class||'',p.a.grp||'',p.a.roll||'',p.a.name||'',p.n,p.t,p.c,p.t?Math.round(p.c/p.t*100):0]));
+    XLSX.download('চর্চার হিসাব',[{name:'শিক্ষার্থীভিত্তিক',rows:S,widths:[9,14,8,24,8,10,8,14]},{name:'সব চর্চা',rows:R,widths:[18,9,14,8,22,16,13,7,7,7,7,12,9]}]);
+  };
+  document.getElementById('pclr').onclick=async()=>{ if(!(await confirmBox('সব চর্চার হিসাব মুছবেন?','এটি আর ফেরানো যাবে না।','মুছুন','না',true))) return; try{ await A('admin_clear_practice_log'); viewPractice(); }catch(e){ toast(errMsg(e),'err'); } };
+}
+
+// ───────── সেটিংস ─────────
+async function viewSettings(){
+  loading();
+  let ov; try{ ov=await A('admin_overview'); }catch(e){ return fail(e); }
+  const s=ov.settings||{};
+  const url=studentUrl();
+  $v.innerHTML=`<h2 class="h2">সেটিংস</h2>
+  <div class="card"><b>শিক্ষার্থীদের লিংক</b><p style="word-break:break-all"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>
+  <div class="row"><button class="btn" id="cp">লিংক কপি করুন</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('ব্যাকরণিক শব্দশ্রেণি অ্যাপ — শিখি, নিজে যাচাই আর স্যারের টেস্ট: '+url)}">WhatsApp-এ পাঠান</a></div></div>
+  <div class="card"><b>অ্যাপে যা দেখাবে</b>
+  <label class="f">কলেজের নাম</label><input class="in" id="sc" value="${esc(s.college||'')}">
+  <label class="f">শিক্ষকের নাম</label><input class="in" id="st" value="${esc(s.teacher||'')}">
+  <label class="cbx" style="margin-top:12px"><input type="checkbox" id="sl" ${s.log_practice!==false?'checked':''}>শিক্ষার্থীদের “নিজে যাচাই”-এর হিসাব রাখা হবে</label>
+  <button class="btn primary" id="ss" style="margin-top:12px">সংরক্ষণ করুন</button></div>
+  <div class="card small muted">প্রশ্ন: ${toBn(ov.questions)} · টেস্ট: ${toBn(ov.tests)} · তালিকায় শিক্ষার্থী: ${toBn(ov.roster)}</div>`;
+  document.getElementById('cp').onclick=()=>copy(url);
+  document.getElementById('ss').onclick=async()=>{ try{
+    await A('admin_set_setting',{p_key:'college',p_value:document.getElementById('sc').value.trim()});
+    await A('admin_set_setting',{p_key:'teacher',p_value:document.getElementById('st').value.trim()});
+    await A('admin_set_setting',{p_key:'log_practice',p_value:document.getElementById('sl').checked});
+    toast('সংরক্ষিত','ok'); }catch(e){ toast(errMsg(e),'err'); } };
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
