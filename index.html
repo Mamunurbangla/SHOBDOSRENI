@@ -4,104 +4,140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
-<title>ব্যাকরণিক শব্দশ্রেণি</title>
+<title>বাংলা চর্চা</title>
+<link rel="icon" href="data:,">
 <style>
 :root{
   --bg:#f5f3ee; --card:#ffffff; --ink:#1c2321; --muted:#5d6763; --line:#e3e0d8;
   --pri:#14532d; --pri-2:#1f7a45; --pri-soft:#e6f2ea; --acc:#c2410c; --acc-soft:#fdf0e7;
   --ok:#15803d; --ok-soft:#e7f6ec; --bad:#b91c1c; --bad-soft:#fdecec; --warn:#a16207; --warn-soft:#fdf6e3;
+  --blue:#3730a3; --blue-soft:#eef2ff;
   --r:14px; --sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:"Noto Sans Bengali","Hind Siliguri","SolaimanLipi","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
 a{color:var(--pri-2)}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;color:inherit}
 .wrap{max-width:680px;margin:0 auto;padding:12px 14px 96px}
-header.top{background:var(--pri);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-top,0))}
+header.top{background:var(--pri);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-top,0))}
 header.top .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}
 header.top h1{font-size:20px;margin:0;line-height:1.3;font-weight:700}
-header.top .sub{font-size:13px;opacity:.85}
+header.top .sub{font-size:12.5px;opacity:.85;line-height:1.35}
 header.top .home{background:none;border:0;color:#fff;padding:4px;margin-left:-4px;display:flex}
+header.top .acct{margin-left:auto;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:12px 0}
-.tile{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:12px 0}
-.tile .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;flex:none}
-.tile h3{margin:0;font-size:19px}
-.tile p{margin:2px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
-.h2{font-size:21px;margin:18px 0 6px}
+.tile{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin:10px 0;width:100%;text-align:left}
+.tile .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:23px;flex:none}
+.tile h3{margin:0;font-size:18.5px;line-height:1.4}
+.tile p{margin:2px 0 0;color:var(--muted);font-size:14.5px;line-height:1.45}
+.tile .rt{margin-left:auto;text-align:right;flex:none;font-size:13.5px;color:var(--muted)}
+.tile.dim{opacity:.6}
+.h2{font-size:21px;margin:16px 0 6px}
+.h3{font-size:17px;margin:18px 0 4px;color:var(--pri)}
 .muted{color:var(--muted)}
 .small{font-size:14px}
-.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 16px;font-weight:600;min-height:46px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;font-weight:600;min-height:46px;text-align:center;line-height:1.35}
 .btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
 .btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.ghost{background:transparent}
 .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn.block{width:100%}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14.5px;border-radius:10px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row > .btn{flex:1}
 label.f{display:block;font-weight:600;margin:14px 0 6px}
-input.in,select.in{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfcac0;border-radius:10px;background:#fff}
-input.in:focus,select.in:focus{outline:2px solid var(--pri-2);border-color:var(--pri-2)}
+input.in,select.in,textarea.in{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfcac0;border-radius:10px;background:#fff}
+input.in:focus,select.in:focus,textarea.in:focus{outline:2px solid var(--pri-2);border-color:var(--pri-2)}
+input.num{width:84px;display:inline-block;text-align:center}
 .code-in{font-size:30px;letter-spacing:8px;text-align:center;font-weight:700}
+.pin-in{font-size:24px;letter-spacing:10px;text-align:center;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid #cfcac0;background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:15px}
+.chip{border:1px solid #cfcac0;background:#fff;border-radius:999px;padding:6px 13px;font-weight:600;font-size:15px}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.chip:disabled{opacity:.5}
+.chip:disabled{opacity:.45}
 .note{background:var(--warn-soft);border:1px solid #f1e2b5;border-radius:12px;padding:10px 12px;font-size:15px}
+.info{background:var(--blue-soft);border:1px solid #c7d2fe;border-radius:12px;padding:10px 12px;font-size:15px}
 .okbox{background:var(--ok-soft);border:1px solid #bfe3cb;border-radius:12px;padding:10px 12px}
 .badbox{background:var(--bad-soft);border:1px solid #f3c4c4;border-radius:12px;padding:10px 12px}
+.partbox{background:var(--warn-soft);border:1px solid #f1e2b5;border-radius:12px;padding:10px 12px}
 u.ul{text-decoration:none;border-bottom:3px solid var(--acc);background:var(--acc-soft);padding:0 3px;border-radius:3px;font-weight:700}
-/* lesson */
-.lesson .def{font-size:17.5px}
-.lesson .ex{background:var(--pri-soft);border-radius:10px;padding:8px 12px;margin:6px 0}
-.lesson ul{padding-left:20px;margin:8px 0}
-.lesson li{margin:6px 0}
-.lesson .basis{font-weight:700;color:var(--pri);margin:20px 0 6px;font-size:18px}
-.lesson .sub{border-left:4px solid var(--pri-2);background:#fff;border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.lesson .sub h4{margin:0 0 2px;font-size:17px}
-.lesson .sub .d{color:#333;margin:2px 0 4px}
-.lesson .sub .e{margin:3px 0;font-size:16px}
-.trap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;font-size:15px}
-.trap div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-.trap .why{grid-column:1/3;background:var(--warn-soft);border-color:#f1e2b5}
-.examtip{background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:10px 12px;margin-top:14px}
-.ask{display:inline-block;background:var(--acc-soft);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
-.lnum{width:40px;height:40px;border-radius:10px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-weight:800;flex:none}
-/* question */
-.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:14px}
-.qtext{font-size:21px;line-height:1.7;margin:10px 0 14px;font-weight:500}
-.qtext.mcq{font-size:19px}
+.tag{display:inline-block;font-size:12.5px;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:1px 8px;vertical-align:middle;line-height:1.6}
+.tag.g{background:var(--pri-soft);color:var(--pri)} .tag.o{background:var(--acc-soft);color:var(--acc)} .tag.r{background:var(--bad-soft);color:var(--bad)}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.center{text-align:center}
+/* প্রশ্ন */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.qtext{font-size:20px;line-height:1.7;margin:10px 0 14px;font-weight:500}
+.qtext.mcq{font-size:18.5px}
+.stem{background:#fbfaf6;border:1px dashed #cfc7b5;border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-size:16.5px}
+.stem .lab,.lab{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 .opts8{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.opt{border:2px solid #d7d2c7;background:#fff;border-radius:12px;padding:12px 10px;font-weight:700;font-size:17px;text-align:center;min-height:52px;color:var(--ink)}
+.opt{border:2px solid #d7d2c7;background:#fff;border-radius:12px;padding:11px 10px;font-weight:600;font-size:17px;text-align:center;min-height:50px;color:var(--ink);line-height:1.45}
 .optl{display:block;width:100%;text-align:left;margin:8px 0}
 .opt.sel{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
 .opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
 .opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 .opt:disabled{cursor:default}
+.step{border:1px solid var(--line);border-radius:12px;padding:8px 12px 4px;margin:10px 0;background:#fff}
+.step .sh{font-weight:700;color:var(--pri);font-size:15px}
+.step.wait{opacity:.5}
+.para{line-height:2.4;font-size:18.5px;margin:6px 0 10px}
+.tok{border:0;background:transparent;padding:2px 3px;margin:0 1px;border-radius:6px;font-size:18.5px;line-height:1.5;border-bottom:2px dotted #c9c2b3}
+.tok.sel{background:#fde68a;border-bottom-color:var(--acc)}
+.tok.right{background:var(--ok-soft);color:var(--ok);border-bottom:2px solid var(--ok);font-weight:700}
+.tok.wrong{background:var(--bad-soft);color:var(--bad);border-bottom:2px solid var(--bad);text-decoration:line-through}
+.tok.miss{outline:2px dashed var(--ok);outline-offset:1px}
+.tok:disabled{cursor:default}
+.fixrow{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:#fff}
+.fixrow .w{font-weight:700;color:var(--acc)}
+.fixrow .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fixrow .opt{min-height:40px;padding:6px 12px;font-size:16px}
+.model{background:#f8fafc;border:1px solid #dbe2ea;border-radius:12px;padding:10px 12px;white-space:pre-line;font-size:16px;margin:8px 0}
+.reveal{border:1px dashed #cfc7b5;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fffdf8}
 .dots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.dot{width:36px;height:36px;border-radius:50%;border:1.5px solid #cfcac0;background:#fff;font-size:14px;font-weight:700;color:var(--muted)}
+.dot{width:36px;height:36px;border-radius:50%;border:1.5px solid #cfcac0;background:#fff;font-size:14px;font-weight:700;color:var(--muted);padding:0}
 .dot.done{background:var(--pri-2);border-color:var(--pri-2);color:#fff}
+.dot.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.w{background:var(--bad);border-color:var(--bad);color:#fff}
 .dot.cur{outline:3px solid var(--acc);outline-offset:1px}
-.bar{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-12px -14px 8px}
 .bar .t{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .bar .t.low{color:#fde68a}
-.bar .s{font-size:13px;opacity:.9}
-.navq{display:flex;gap:10px;margin-top:16px}
+.bar .s{font-size:13px;opacity:.92;line-height:1.4}
+.bar .x{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;padding:4px 10px;font-size:14px}
+.navq{display:flex;gap:10px;margin-top:14px}
 .navq .btn{flex:1}
-.score{text-align:center;padding:22px 10px}
-.score .big{font-size:52px;font-weight:800;color:var(--pri);line-height:1.1}
-.stat{display:flex;justify-content:center;gap:18px;margin-top:8px;font-weight:700}
+.score{text-align:center;padding:20px 10px}
+.score .big{font-size:50px;font-weight:800;color:var(--pri);line-height:1.1}
+.stat{display:flex;justify-content:center;gap:16px;margin-top:8px;font-weight:700;flex-wrap:wrap}
 .stat .ok{color:var(--ok)} .stat .bad{color:var(--bad)} .stat .bl{color:var(--muted)}
 .res{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}
-.res.r{border-left:5px solid var(--ok)} .res.w{border-left:5px solid var(--bad)} .res.b{border-left:5px solid #a8a29e}
-.res .yo{font-size:15px;margin-top:4px}
-.res .ex{font-size:15px;color:#374151;margin-top:4px}
+.res.r{border-left:5px solid var(--ok)} .res.w{border-left:5px solid var(--bad)} .res.b{border-left:5px solid #a8a29e} .res.p{border-left:5px solid var(--warn)}
+.fb{margin-top:12px;font-size:15.5px}
+.fb .ex{margin-top:5px;color:#374151}
+.rep{font-size:13px;color:var(--muted);background:none;border:0;padding:4px 0;text-decoration:underline}
 .countdown{font-size:56px;font-weight:800;color:var(--pri);text-align:center;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk input{width:20px;height:20px;flex:none}
+.chk .n{margin-left:auto;font-size:13px;color:var(--muted);flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;color:var(--pri);line-height:1.2}
+.kpi span{font-size:13.5px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;margin:10px 0 4px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:var(--pri-2);border-radius:3px 3px 0 0;min-height:2px}
+.bars div.z{background:#e7e5df}
+.meter{height:8px;background:#ece9e1;border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--pri-2)}
+.meter i.lo{background:var(--bad)} .meter i.md{background:var(--warn)}
 nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0));z-index:30}
-nav.bottom a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:13px;font-weight:600;padding:4px 0;line-height:1.3}
+nav.bottom a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:3px 0;line-height:1.3;position:relative}
 nav.bottom a .i{display:block;font-size:20px}
 nav.bottom a.on{color:var(--pri)}
+nav.bottom a .b{position:absolute;top:0;left:50%;margin-left:8px;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:17px}
 body.locked nav.bottom, body.locked header.top{display:none}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;z-index:100;display:flex;flex-direction:column;gap:8px;width:min(92vw,520px)}
 .toast{background:#1f2937;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;transform:translateY(8px);transition:.25s;font-size:15px}
@@ -114,10 +150,23 @@ body.locked nav.bottom, body.locked header.top{display:none}
 .modal-actions .btn{flex:1}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(0,0,0,.15);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
-.center{text-align:center}
 .savebadge{font-size:13px;opacity:.95}
-.tag{display:inline-block;font-size:12.5px;background:#eef2ff;color:#3730a3;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:middle}
-.hr{height:1px;background:var(--line);margin:14px 0}
+/* শিখি */
+.lesson .def{font-size:17.5px}
+.lesson .ex{background:var(--pri-soft);border-radius:10px;padding:8px 12px;margin:6px 0}
+.lesson ul{padding-left:20px;margin:8px 0}
+.lesson li{margin:6px 0}
+.lesson .basis{font-weight:700;color:var(--pri);margin:20px 0 6px;font-size:18px}
+.lesson .sub{border-left:4px solid var(--pri-2);background:#fff;border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lesson .sub h4{margin:0 0 2px;font-size:17px}
+.lesson .sub .d{color:#333;margin:2px 0 4px}
+.lesson .sub .e{margin:3px 0;font-size:16px}
+.trap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;font-size:15px}
+.trap div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.trap .why{grid-column:1/3;background:var(--warn-soft);border-color:#f1e2b5}
+.examtip{background:var(--blue-soft);border:1px solid #c7d2fe;border-radius:12px;padding:10px 12px;margin-top:14px}
+.ask{display:inline-block;background:var(--acc-soft);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+.lnum{width:40px;height:40px;border-radius:10px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-weight:800;flex:none}
 </style>
 </head>
 <body>
@@ -125,558 +174,19 @@ body.locked nav.bottom, body.locked header.top{display:none}
   <button class="home" onclick="location.hash='#/'" aria-label="প্রথম পাতা">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14.5"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M8 7h8M8 11h6"/></svg>
   </button>
-  <div><h1>ব্যাকরণিক শব্দশ্রেণি</h1><div class="sub" id="college">বাংলা দ্বিতীয় পত্র · একাদশ-দ্বাদশ শ্রেণি</div></div>
+  <div><h1 id="appname">বাংলা চর্চা</h1><div class="sub" id="college">একাদশ-দ্বাদশ শ্রেণি · বাংলা ১ম ও ২য় পত্র</div></div>
+  <button class="acct" id="acct" onclick="location.hash='#/me'">লগইন</button>
 </div></header>
 <main class="wrap" id="view"><div class="center" style="padding:40px"><span class="spin"></span></div></main>
 <nav class="bottom" id="nav">
   <a href="#/" data-r=""><span class="i">🏠</span>প্রথম পাতা</a>
-  <a href="#/learn" data-r="learn"><span class="i">📖</span>শিখি</a>
-  <a href="#/practice" data-r="practice"><span class="i">✍️</span>নিজে যাচাই</a>
+  <a href="#/wb" data-r="wb"><span class="i">📕</span>ভুলের খাতা<span class="b" id="wbn" hidden></span></a>
+  <a href="#/progress" data-r="progress"><span class="i">📈</span>অগ্রগতি</a>
   <a href="#/test" data-r="test"><span class="i">🔑</span>স্যারের টেস্ট</a>
 </nav>
 <script src="config.js"></script>
 <script src="common.js"></script>
 <script src="lessons.js"></script>
-<script>
-(function(){
-'use strict';
-const {CLASSES,GROUPS,LEVELS,store,deviceId,toBn,toEn,esc,sentence,rpc,rpcRetry,serverNow,cfg,toast,confirmBox,fmtClock,fmtDateTime}=SS;
-const $view=document.getElementById('view');
-const DEV=deviceId();
-let T=null;      // চলমান স্যারের টেস্ট
-let P=null;      // চলমান নিজে-যাচাই
-let tickTimer=null;
-
-const ERR={
-  code:'এই কোডে কোনো চলমান টেস্ট পাওয়া যায়নি। কোডটা আবার দেখে লেখো।',
-  over:'এই টেস্টের সময় শেষ হয়ে গেছে।',
-  need_both:'নাম ও রোল দুটোই লিখতে হবে।',
-  need_one:'নাম অথবা রোল — অন্তত একটি লেখো।',
-  roll_done:'এই রোল দিয়ে এই টেস্ট আগেই জমা হয়েছে। ভুল মনে হলে স্যারকে জানাও।',
-  roll_busy:'এই রোল দিয়ে অন্য একটি ফোনে টেস্ট চলছে। ভুল মনে হলে স্যারকে জানাও।',
-  no_questions:'টেস্টে প্রশ্ন পাওয়া যায়নি — স্যারকে জানাও।',
-  class:'শ্রেণি বাছাই করো।', group:'বিভাগ বাছাই করো।',
-  device:'ফোনের তথ্য পড়া যাচ্ছে না। পাতাটি আবার খোলো।',
-  in_test:'তোমার একটি টেস্ট চলছে। টেস্ট শেষ না হওয়া পর্যন্ত চর্চা বন্ধ থাকবে।',
-  network:'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করো।',
-  server:'সার্ভার এখন ব্যস্ত। কয়েক সেকেন্ড পর আবার চেষ্টা করো।',
-  config:'অ্যাপটি এখনো পুরোপুরি চালু হয়নি। স্যারকে জানাও।'
-};
-const errMsg=e=>{ if(!e) return 'কিছু একটা সমস্যা হয়েছে।'; if(typeof e==='string') return ERR[e]||e; return ERR[e.code]||ERR[e.error]||('সমস্যা: '+(e.message||'অজানা')); };
-
-// ───── পরিচয় ─────
-const profile=()=>store.get('ss_profile',{class:'',grp:'',name:'',roll:''});
-
-// ───── রাউটিং ─────
-function setNav(r){ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r)); }
-function lock(on){ document.body.classList.toggle('locked',!!on); }
-function route(){
-  const h=(location.hash||'#/').slice(2);
-  const parts=h.split('/');
-  if(T && T.state==='running' && h!=='test/run'){ location.hash='#/test/run'; toast('টেস্ট চলাকালীন অন্য পাতায় যাওয়া যাবে না।','err'); return; }
-  stopTick();
-  if(P && !(parts[0]==='practice' && parts[1]==='run')) P=null;
-  window.scrollTo(0,0);
-  lock(false);
-  if(!cfg().ok){ $view.innerHTML='<div class="card"><h2>অ্যাপ এখনো চালু হয়নি</h2><p>'+esc(ERR.config)+'</p></div>'; return; }
-  switch(parts[0]){
-    case '': setNav(''); return viewHome();
-    case 'learn': setNav('learn'); return parts[1]?viewLesson(decodeURIComponent(parts[1])):viewLearn();
-    case 'practice': setNav('practice'); return parts[1]==='run'?viewPracticeRun():viewPracticeSetup();
-    case 'test': setNav('test'); return parts[1]==='run'?viewTestRun():viewTestJoin();
-    case 'mytests': setNav(''); return parts[1]?viewMyResult(parts[1]):viewMyTests();
-    case 'me': setNav(''); return viewProfile();
-    default: location.hash='#/';
-  }
-}
-window.addEventListener('hashchange',route);
-
-// ───── প্রথম পাতা ─────
-function viewHome(){
-  const act=store.get('ss_active',null);
-  const my=store.get('ss_tests',[]);
-  const pr=profile();
-  $view.innerHTML=`
-  ${act?`<a class="tile" href="#/test/run" style="border-color:var(--acc);background:var(--acc-soft)"><div class="ic" style="background:#fff">⏳</div><div><h3>তোমার টেস্ট চলছে</h3><p>${esc(act.title||'')} — ফিরে যেতে চাপো</p></div></a>`:''}
-  <a class="tile" href="#/learn"><div class="ic" style="background:var(--pri-soft)">📖</div><div><h3>শিখি</h3><p>আটটি শব্দশ্রেণির সংজ্ঞা, উপশ্রেণি, উদাহরণ আর বোর্ডের ফাঁদ</p></div></a>
-  <a class="tile" href="#/practice"><div class="ic" style="background:#fff7ed">✍️</div><div><h3>নিজে যাচাই</h3><p>নিজের মতো টেস্ট দাও — বিষয়, প্রশ্নসংখ্যা আর সময় তুমি বেছে নাও</p></div></a>
-  <a class="tile" href="#/test"><div class="ic" style="background:#eef2ff">🔑</div><div><h3>স্যারের টেস্ট</h3><p>বোর্ডে লেখা কোড দিয়ে ঢোকো</p></div></a>
-  <div class="row" style="margin-top:6px">
-    ${my.length?`<a class="btn" href="#/mytests">📋 আমার টেস্টের ফল</a>`:''}
-    <a class="btn" href="#/me">👤 ${pr.name||pr.roll?esc(pr.name||('রোল '+toBn(pr.roll))):'আমার পরিচয়'}</a>
-  </div>
-  <p class="muted small center" style="margin-top:22px">প্রশ্নব্যাংকে ২০২৩–২০২৬ সালের বোর্ড প্রশ্ন আর বোর্ডের ধাঁচের অনুশীলনী আছে।</p>`;
-}
-
-// ───── পরিচয় ─────
-function viewProfile(){
-  const p=profile();
-  $view.innerHTML=`<h2 class="h2">আমার পরিচয়</h2>
-  <p class="muted small">এটা দিলে স্যারের টেস্টে বারবার লিখতে হবে না, আর তোমার চর্চার হিসাব স্যার দেখতে পাবেন। না দিলেও অ্যাপ চলবে।</p>
-  <div class="card">
-    <label class="f">শ্রেণি</label><div class="chips" id="pc">${LEVELS.map(c=>`<button class="chip ${p.class===c?'on':''}" data-v="${c}">${c}</button>`).join('')}</div>
-    <label class="f">বিভাগ</label><div class="chips" id="pg">${GROUPS.map(c=>`<button class="chip ${p.grp===c?'on':''}" data-v="${c}">${c}</button>`).join('')}</div>
-    <label class="f" for="pn">নাম</label><input class="in" id="pn" maxlength="60" value="${esc(p.name)}" autocomplete="name">
-    <label class="f" for="pr">রোল</label><input class="in" id="pr" maxlength="12" inputmode="numeric" value="${esc(p.roll)}">
-    <div class="row" style="margin-top:16px"><button class="btn primary" id="ps">সংরক্ষণ করো</button><button class="btn ghost" id="px">মুছে দাও</button></div>
-  </div>`;
-  chipGroup('pc'); chipGroup('pg');
-  document.getElementById('ps').onclick=()=>{
-    store.set('ss_profile',{class:chipVal('pc')||'',grp:chipVal('pg')||'',name:document.getElementById('pn').value.trim(),roll:toEn(document.getElementById('pr').value.trim())});
-    toast('সংরক্ষিত হয়েছে','ok'); location.hash='#/';
-  };
-  document.getElementById('px').onclick=()=>{ store.del('ss_profile'); toast('মুছে ফেলা হয়েছে'); location.hash='#/'; };
-}
-function chipGroup(id,onChange){
-  const el=document.getElementById(id);
-  el.addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b||b.disabled) return; el.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); b.classList.add('on'); onChange&&onChange(b.dataset.v); });
-}
-const chipVal=id=>{ const b=document.querySelector('#'+id+' .chip.on'); return b?b.dataset.v:null; };
-
-// ───── শিখি ─────
-function viewLearn(){
-  $view.innerHTML=`<h2 class="h2">শিখি</h2><p class="muted small">প্রতিটি অধ্যায়ের শেষে ছোট অনুশীলনী আছে।</p>`+
-  LESSONS.map(l=>`<a class="tile" href="#/learn/${encodeURIComponent(l.id)}"><div class="lnum">${l.no}</div><div><h3>${esc(l.title)}</h3><p><span class="ask">${esc(l.ask)}</span></p></div></a>`).join('');
-}
-function viewLesson(id){
-  const i=LESSONS.findIndex(l=>l.id===id); if(i<0){ location.hash='#/learn'; return; }
-  const L=LESSONS[i], prev=LESSONS[i-1], next=LESSONS[i+1];
-  const isClass=CLASSES.includes(L.id);
-  let h=`<div class="lesson"><div class="row" style="justify-content:space-between"><a href="#/learn" class="small">← সব অধ্যায়</a><span class="ask">${esc(L.ask)}</span></div>
-  <h2 class="h2">${L.no}. ${esc(L.title)}</h2>
-  <div class="card"><div class="def">${isClass?'<b>সংজ্ঞা: </b>':''}${esc(L.def)}</div>
-  ${L.examples.length?`<div style="margin-top:8px"><b>উদাহরণ:</b>${L.examples.map(e=>`<div class="ex">${sentence(e)}</div>`).join('')}</div>`:''}
-  ${L.exNote?`<p class="small muted">${esc(L.exNote)}</p>`:''}</div>`;
-  if(L.points&&L.points.length) h+=`<div class="card"><b>${isClass?'চেনার উপায় ও বৈশিষ্ট্য':'মনে রাখো'}</b><ul>${L.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>`;
-  (L.groups||[]).forEach(g=>{
-    h+=`<div class="basis">${esc(g.basis)}</div>`;
-    g.items.forEach(it=>{ h+=`<div class="sub"><h4>${esc(it.name)}</h4>${it.def?`<div class="d">${esc(it.def)}</div>`:''}${(it.ex||[]).map(e=>`<div class="e">• ${sentence(e)}</div>`).join('')}</div>`; });
-  });
-  if(L.traps&&L.traps.length){
-    h+=`<div class="basis">যেখানে ভুল হয়</div>`+L.traps.map(t=>`<div class="trap"><div>${esc(t[0])}</div><div>${esc(t[1])}</div><div class="why">💡 ${esc(t[2])}</div></div>`).join('');
-  }
-  if(L.exam) h+=`<div class="examtip">📝 <b>পরীক্ষায়: </b>${esc(L.exam)}</div>`;
-  h+=`<div class="card"><b>${isClass?'এই অধ্যায়ের ৫টি প্রশ্ন':'মিশ্র ১০টি প্রশ্ন'}</b><p class="small muted">প্রতিটি উত্তরের সঙ্গে সঙ্গে ঠিক-ভুল আর ব্যাখ্যা দেখবে।</p>
-  <button class="btn primary block" id="lq">অনুশীলন শুরু করো</button></div>
-  <div class="navq">${prev?`<a class="btn" href="#/learn/${encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="#/learn/${encodeURIComponent(next.id)}">${esc(next.title)} →</a>`:''}</div></div>`;
-  $view.innerHTML=h;
-  document.getElementById('lq').onclick=()=>startPractice({category:isClass?L.id:'সব',kind:'both',count:isClass?5:10,timeSec:0,board:false,instant:true,mode:'chapter'});
-}
-
-// ───── নিজে যাচাই: সেটআপ ─────
-function viewPracticeSetup(){
-  const last=store.get('ss_pset',{category:'সব',kind:'identify',count:10,timeSec:300,board:false,instant:false,wrongFirst:true});
-  const wrong=store.get('ss_wrong',[]);
-  $view.innerHTML=`<h2 class="h2">নিজে যাচাই</h2>
-  <div class="card">
-    <label class="f">বিষয়</label>
-    <select class="in" id="sc"><option value="সব">সব শ্রেণি মিলিয়ে</option>${CLASSES.map(c=>`<option ${last.category===c?'selected':''}>${c}</option>`).join('')}</select>
-    <label class="f">প্রশ্নের ধরন</label>
-    <div class="chips" id="sk">
-      <button class="chip ${last.kind==='identify'?'on':''}" data-v="identify">নিম্নরেখ শব্দের শ্রেণি</button>
-      <button class="chip ${last.kind==='mcq'?'on':''}" data-v="mcq">সংজ্ঞা ও শ্রেণিবিভাগ</button>
-      <button class="chip ${last.kind==='both'?'on':''}" data-v="both">দুটোই</button>
-    </div>
-    <label class="f">প্রশ্নের সংখ্যা</label>
-    <div class="chips" id="sn">${[5,10,15,20].map(n=>`<button class="chip ${last.count===n?'on':''}" data-v="${n}">${toBn(n)}টি</button>`).join('')}</div>
-    <label class="f">সময়</label>
-    <div class="chips" id="st">${[[60,'১ মিনিট'],[120,'২ মিনিট'],[300,'৫ মিনিট'],[600,'১০ মিনিট'],[0,'সময় ছাড়া']].map(([v,t])=>`<button class="chip ${last.timeSec===v?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>
-    <label class="f">কীভাবে ফল দেখবে</label>
-    <div class="chips" id="sm">
-      <button class="chip ${!last.instant?'on':''}" data-v="0">পরীক্ষার মতো — শেষে একসঙ্গে</button>
-      <button class="chip ${last.instant?'on':''}" data-v="1">প্রতি প্রশ্নের পরেই</button>
-    </div>
-    <label class="row" style="margin-top:14px;gap:8px"><input type="checkbox" id="sb" ${last.board?'checked':''} style="width:20px;height:20px"> শুধু বোর্ড প্রশ্ন (২০২৩–২০২৬)</label>
-    ${wrong.length?`<label class="row" style="margin-top:8px;gap:8px"><input type="checkbox" id="sw" ${last.wrongFirst?'checked':''} style="width:20px;height:20px"> আগের ভুল প্রশ্নগুলো (${toBn(wrong.length)}টি) আগে দাও</label>`:''}
-    <button class="btn primary block" id="go" style="margin-top:18px">শুরু করো</button>
-  </div>
-  ${!profile().name&&!profile().roll?`<p class="small muted">টিপ: <a href="#/me">আমার পরিচয়</a> দিলে স্যার তোমার চর্চার হিসাব দেখতে পাবেন।</p>`:''}`;
-  ['sk','sn','st','sm'].forEach(id=>chipGroup(id));
-  document.getElementById('go').onclick=()=>{
-    const s={category:document.getElementById('sc').value,kind:chipVal('sk')||'identify',count:+(chipVal('sn')||10),timeSec:+(chipVal('st')||0),
-      instant:chipVal('sm')==='1',board:document.getElementById('sb').checked,wrongFirst:!!(document.getElementById('sw')||{}).checked};
-    store.set('ss_pset',s);
-    startPractice(Object.assign({mode:'self-test'},s));
-  };
-}
-
-async function startPractice(s){
-  $view.innerHTML='<div class="center" style="padding:40px"><span class="spin"></span><p>প্রশ্ন আনা হচ্ছে…</p></div>';
-  try{
-    const prefer=s.wrongFirst?store.get('ss_wrong',[]).slice(-Math.ceil(s.count/2)):[];
-    const r=await rpcRetry('practice_questions',{p_device:DEV,p_category:s.category,p_kind:s.kind,p_count:s.count,p_board_only:!!s.board,p_prefer:prefer});
-    if(!r.ok) throw r.error;
-    if(!r.items.length){ $view.innerHTML='<div class="card"><p>এই বাছাইয়ে কোনো প্রশ্ন পাওয়া যায়নি। অন্যভাবে বাছাই করে দেখো।</p><a class="btn" href="#/practice">ফিরে যাও</a></div>'; return; }
-    P={s,items:r.items,answers:{},cur:0,start:Date.now(),checked:{},done:false};
-    location.hash='#/practice/run';
-    if(location.hash==='#/practice/run') viewPracticeRun();
-  }catch(e){ $view.innerHTML=`<div class="card"><p>${esc(errMsg(e))}</p><a class="btn" href="#/practice">ফিরে যাও</a></div>`; }
-}
-
-// ───── প্রশ্ন দেখানো (সব জায়গায় একই) ─────
-function qHTML(q,sel,fb){
-  // fb = {answer, correct} থাকলে ঠিক-ভুল রং
-  let h='';
-  if(q.kind==='identify'){
-    h+=`<div class="qtext">${sentence(q.text)}</div><div class="muted small" style="margin:-6px 0 10px">নিম্নরেখ শব্দটির ব্যাকরণিক শব্দশ্রেণি কোনটি?</div><div class="opts8">`;
-    h+=CLASSES.map(c=>{ let cls='opt'; if(fb){ if(c===fb.answer) cls+=' right'; else if(c===sel) cls+=' wrong'; } else if(c===sel) cls+=' sel';
-      return `<button class="${cls}" data-a="${esc(c)}" ${fb?'disabled':''}>${c==='আবেগ'?'আবেগ শব্দ':c}</button>`; }).join('');
-    h+='</div>';
-  } else {
-    h+=`<div class="qtext mcq">${sentence(q.text)}</div>`;
-    h+=(q.options||[]).map((o,i)=>{ let cls='opt optl'; if(fb){ if(o===fb.answer) cls+=' right'; else if(o===sel) cls+=' wrong'; } else if(o===sel) cls+=' sel';
-      return `<button class="${cls}" data-a="${esc(o)}" ${fb?'disabled':''}>${'কখগঘঙচ'[i]||''}) ${esc(o)}</button>`; }).join('');
-  }
-  return h;
-}
-function dotsHTML(n,answers,cur){
-  let h='<div class="dots">'; for(let i=0;i<n;i++){ h+=`<button class="dot ${answers[i]?'done':''} ${i===cur?'cur':''}" data-go="${i}">${toBn(i+1)}</button>`; } return h+'</div>';
-}
-
-// ───── নিজে যাচাই: চলমান ─────
-function viewPracticeRun(){
-  if(!P){ location.hash='#/practice'; return; }
-  if(P.done) return renderPracticeResult();
-  if(P.s.timeSec>0) startTick(()=>{
-    const left=P.start+P.s.timeSec*1000-Date.now();
-    const el=document.getElementById('ptime'); if(el){ el.textContent=fmtClock(left); el.classList.toggle('low',left<20000); }
-    if(left<=0 && !P.done){ stopTick(); toast('সময় শেষ!'); finishPractice(); }
-  });
-  renderPracticeQ();
-}
-function renderPracticeQ(){
-  const q=P.items[P.cur], n=P.items.length, fb=P.checked[P.cur];
-  const answered=Object.keys(P.answers).length;
-  $view.innerHTML=`<div class="bar" style="margin:-12px -14px 8px;border-radius:0">
-    <div><div class="s">${P.s.mode==='chapter'?'অধ্যায়ের অনুশীলনী':'নিজে যাচাই'} · ${toBn(answered)}/${toBn(n)}</div></div>
-    ${P.s.timeSec>0?`<div class="t" id="ptime">${fmtClock(P.start+P.s.timeSec*1000-Date.now())}</div>`:''}
-  </div>
-  ${P.s.instant?'':dotsHTML(n,P.answers,P.cur)}
-  <div class="card"><div class="qhead"><span>প্রশ্ন ${toBn(P.cur+1)} / ${toBn(n)}</span>${q.source?`<span class="tag">${esc(q.source)}</span>`:''}</div>
-  <div id="qbox">${qHTML(q,P.answers[P.cur],fb)}</div>
-  <div id="fb">${fb?fbHTML(fb):''}</div></div>
-  <div class="navq">
-    ${P.s.instant?'':`<button class="btn" id="pv" ${P.cur===0?'disabled':''}>← আগের</button>`}
-    ${P.cur<n-1?`<button class="btn ${P.s.instant?'primary':''}" id="nx" ${P.s.instant&&!fb?'disabled':''}>পরের →</button>`:''}
-    ${(!P.s.instant||P.cur===n-1)?`<button class="btn primary" id="fin" ${P.s.instant&&!fb?'disabled':''}>${P.s.instant?'ফল দেখো':'জমা দাও'}</button>`:''}
-  </div>
-  <p class="center small"><a href="#/practice" id="quit">বাদ দিয়ে ফিরে যাও</a></p>`;
-  document.getElementById('qbox').onclick=async e=>{
-    const b=e.target.closest('[data-a]'); if(!b||b.disabled||P.checked[P.cur]) return;
-    P.answers[P.cur]=b.dataset.a;
-    if(P.s.instant){
-      document.querySelectorAll('#qbox [data-a]').forEach(x=>x.disabled=true);
-      try{
-        const r=await rpcRetry('practice_check',{p_device:DEV,p_items:[{q:q.id,a:P.answers[P.cur]}],p_meta:{log:false}});
-        if(!r.ok) throw r.error;
-        P.checked[P.cur]=r.results[0]; trackWrong(r.results);
-      }catch(err){ toast(errMsg(err),'err'); delete P.answers[P.cur]; }
-      renderPracticeQ();
-    } else { renderPracticeQ(); if(P.cur<n-1) setTimeout(()=>{ if(P&&!P.done){ P.cur++; renderPracticeQ(); } },250); }
-  };
-  const d=document.querySelector('.dots'); if(d) d.onclick=e=>{ const b=e.target.closest('[data-go]'); if(b){ P.cur=+b.dataset.go; renderPracticeQ(); } };
-  const pv=document.getElementById('pv'); if(pv) pv.onclick=()=>{ P.cur--; renderPracticeQ(); };
-  const nx=document.getElementById('nx'); if(nx) nx.onclick=()=>{ P.cur++; renderPracticeQ(); };
-  const fin=document.getElementById('fin'); if(fin) fin.onclick=async()=>{
-    if(!P.s.instant){ const left=n-Object.keys(P.answers).length; if(left>0 && !(await confirmBox('জমা দেবে?',`${toBn(left)}টি প্রশ্নের উত্তর দাওনি।`,'জমা দাও','ফিরে যাও'))) return; }
-    finishPractice();
-  };
-}
-function fbHTML(f){
-  return `<div class="${f.correct?'okbox':'badbox'}" style="margin-top:12px"><b>${f.correct?'✅ ঠিক হয়েছে!':f.blank?'উত্তর দাওনি।':'❌ হয়নি।'}</b> সঠিক উত্তর: <b>${esc(f.answer==='আবেগ'?'আবেগ শব্দ':f.answer)}</b>${f.sub?` <span class="small">· ${esc(f.sub)}</span>`:''}<div class="small" style="margin-top:4px">${esc(f.explain||'')}</div></div>`;
-}
-function trackWrong(results){
-  let w=new Set(store.get('ss_wrong',[]));
-  results.forEach(r=>{ if(r.correct) w.delete(r.q); else if(!r.blank) w.add(r.q); });
-  store.set('ss_wrong',Array.from(w).slice(-200));
-}
-async function finishPractice(){
-  if(!P||P.done) return; stopTick();
-  const items=P.items.map((q,i)=>({q:q.id,a:P.answers[i]||''}));
-  const pr=profile();
-  $view.innerHTML='<div class="center" style="padding:40px"><span class="spin"></span><p>ফল তৈরি হচ্ছে…</p></div>';
-  try{
-    const r=await rpcRetry('practice_check',{p_device:DEV,p_items:items,p_meta:{log:true,mode:P.s.mode,category:P.s.category,seconds:Math.round((Date.now()-P.start)/1000),class:pr.class,grp:pr.grp,name:pr.name,roll:pr.roll}});
-    if(!r.ok) throw r.error;
-    P.done=true; P.result=r; trackWrong(r.results);
-    renderPracticeResult();
-  }catch(e){ $view.innerHTML=`<div class="card"><p>${esc(errMsg(e))}</p><button class="btn primary" id="rt">আবার চেষ্টা করো</button></div>`; document.getElementById('rt').onclick=()=>{ finishPractice(); }; }
-}
-function renderPracticeResult(){
-  const r=P.result, n=r.total;
-  let h=`<div class="card score"><div class="muted">তোমার ফল</div><div class="big">${toBn(r.correct)}/${toBn(n)}</div>
-  <div class="stat"><span class="ok">সঠিক ${toBn(r.correct)}</span><span class="bad">ভুল ${toBn(r.wrong)}</span><span class="bl">ফাঁকা ${toBn(r.blank)}</span></div>
-  <p style="margin:12px 0 0">${remark(r.correct,n)}</p></div>
-  <div class="row"><button class="btn primary" id="again">আবার দাও</button><a class="btn" href="#/practice">নতুন বাছাই</a></div>
-  <h3 class="h2">প্রশ্ন ও ব্যাখ্যা</h3>`;
-  P.items.forEach((q,i)=>{ const x=r.results[i]||{}; h+=resHTML(q.text,q.kind,P.answers[i],x.answer,x.sub,x.explain,i); });
-  $view.innerHTML=h;
-  document.getElementById('again').onclick=()=>startPractice(P.s);
-}
-function remark(c,n){ const p=n?c/n:0; return p>=.9?'🌟 চমৎকার! তুমি প্রায় সব পারো।':p>=.7?'👍 ভালো হয়েছে। ভুলগুলোর ব্যাখ্যা একবার পড়ে নাও।':p>=.4?'চলবে — ভুলগুলো দেখে “শিখি” অংশটা আরেকবার পড়ো।':'চিন্তা কোরো না। “শিখি” অংশ পড়ে আবার চেষ্টা করো।'; }
-function resHTML(text,kind,yours,answer,sub,explain,i){
-  const st=!yours?'b':(yours===answer?'r':'w');
-  const nm=a=>a==='আবেগ'?'আবেগ শব্দ':a;
-  return `<div class="res ${st}"><div class="small muted">প্রশ্ন ${toBn(i+1)}</div><div>${sentence(text)}</div>
-  <div class="yo">তোমার উত্তর: <b>${yours?esc(nm(yours)):'—'}</b> ${st==='r'?'✅':st==='w'?'❌':''}${st!=='r'?` · সঠিক: <b>${esc(nm(answer||''))}</b>`:''}${sub?` <span class="small muted">· ${esc(sub)}</span>`:''}</div>
-  ${explain?`<div class="ex">${esc(explain)}</div>`:''}</div>`;
-}
-
-// ───── স্যারের টেস্ট: কোড দিয়ে ঢোকা ─────
-function viewTestJoin(){
-  const act=store.get('ss_active',null);
-  if(act){ location.hash='#/test/run'; return; }
-  $view.innerHTML=`<h2 class="h2">স্যারের টেস্ট</h2>
-  <div class="card"><label class="f" for="code">বোর্ডে লেখা কোড</label>
-  <input class="in code-in" id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
-  <button class="btn primary block" id="chk" style="margin-top:14px">এগিয়ে যাও</button>
-  <div id="cerr" style="margin-top:10px"></div></div>`;
-  const ci=document.getElementById('code');
-  ci.focus();
-  ci.addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('chk').click(); });
-  document.getElementById('chk').onclick=async()=>{
-    const code=toEn(ci.value).replace(/\D/g,'');
-    const ce=document.getElementById('cerr');
-    if(code.length!==6){ ce.innerHTML=`<div class="badbox">৬ অঙ্কের কোড লেখো।</div>`; return; }
-    ce.innerHTML='<span class="spin"></span>';
-    try{ const r=await rpcRetry('test_info',{p_code:code}); if(!r.ok) throw r.error; viewTestIdentity(code,r.test); }
-    catch(e){ ce.innerHTML=`<div class="badbox">${esc(errMsg(e))}</div>`; }
-  };
-}
-function viewTestIdentity(code,t){
-  const p=profile();
-  const lockC=t.class_filter!=='সব', lockG=t.group_filter!=='সব';
-  const im=t.identity_mode;
-  const cls=lockC?t.class_filter:p.class, grp=lockG?t.group_filter:p.grp;
-  $view.innerHTML=`<h2 class="h2">${esc(t.title)}</h2>
-  <div class="card small">📝 প্রশ্ন: <b>${toBn(t.num_questions)}টি</b> · ⏱️ সময়: <b>${toBn(t.duration_min)} মিনিট</b><br>
-  ${t.timer_mode==='common'?'সবার সময় একসঙ্গে শেষ হবে। দেরিতে ঢুকলে সময় কম পাবে।':'তুমি প্রশ্ন দেখা শুরু করার মুহূর্ত থেকে তোমার সময় গোনা হবে।'}</div>
-  <div class="card">
-    <label class="f">শ্রেণি</label><div class="chips" id="jc">${LEVELS.map(c=>`<button class="chip ${cls===c?'on':''}" data-v="${c}" ${lockC&&c!==t.class_filter?'disabled':''}>${c}</button>`).join('')}</div>
-    <label class="f">বিভাগ</label><div class="chips" id="jg">${GROUPS.map(c=>`<button class="chip ${grp===c?'on':''}" data-v="${c}" ${lockG&&c!==t.group_filter?'disabled':''}>${c}</button>`).join('')}</div>
-    ${im==='anonymous'?`<div class="note" style="margin-top:14px">এই টেস্টে নাম বা রোল লাগবে না।</div>`:`
-    <label class="f" for="jr">রোল ${im==='both'?'':'<span class="muted small">(জানা থাকলে)</span>'}</label><input class="in" id="jr" inputmode="numeric" maxlength="12" value="${esc(toBn(p.roll||''))}">
-    <label class="f" for="jn">নাম ${im==='both'?'':'<span class="muted small">(ঐচ্ছিক, যদি রোল দাও)</span>'}</label><input class="in" id="jn" maxlength="60" value="${esc(p.name||'')}">
-    <div id="rhint" class="small" style="margin-top:6px"></div>
-    <p class="small muted" style="margin:10px 0 0">${im==='both'?'নাম ও রোল দুটোই লিখতে হবে।':'নাম অথবা রোল — অন্তত একটি লেখো।'}</p>`}
-    <button class="btn primary block" id="join" style="margin-top:16px">টেস্টে ঢোকো</button>
-    <div id="jerr" style="margin-top:10px"></div>
-  </div>
-  <p class="small muted">টেস্ট শুরু হলে এই পাতা ছেড়ে অন্য অ্যাপে গেলে তা স্যারের তালিকায় উঠে যাবে।</p>`;
-  chipGroup('jc',lookup); chipGroup('jg',lookup);
-  const jr=document.getElementById('jr');
-  let lt=null;
-  function lookup(){
-    if(!jr) return; clearTimeout(lt);
-    lt=setTimeout(async()=>{
-      const hint=document.getElementById('rhint'); if(!hint||!document.getElementById('jr')) return;
-      const roll=toEn(jr.value).replace(/\D/g,''), c=chipVal('jc'), g=chipVal('jg');
-      if(!roll||!c||!g){ hint.textContent=''; return; }
-      try{ const r=await rpc('roster_name',{p_code:code,p_class:c,p_group:g,p_roll:roll});
-        if(!document.getElementById('rhint')) return;
-        if(r&&r.ok&&r.name){ const jn=document.getElementById('jn'); if(!jn.value.trim()) jn.value=r.name; hint.innerHTML='✅ তালিকায় নাম পাওয়া গেছে: <b>'+esc(r.name)+'</b>'; } else hint.textContent='';
-      }catch(e){ /* তালিকা না থাকলে কিছু নয় */ }
-    },500);
-  }
-  if(jr){ jr.addEventListener('input',lookup); lookup(); }
-  document.getElementById('join').onclick=async()=>{
-    const je=document.getElementById('jerr'), btn=document.getElementById('join');
-    const c=chipVal('jc'), g=chipVal('jg');
-    if(!c){ je.innerHTML=`<div class="badbox">${ERR.class}</div>`; return; }
-    if(!g){ je.innerHTML=`<div class="badbox">${ERR.group}</div>`; return; }
-    const name=im==='anonymous'?'':document.getElementById('jn').value.trim();
-    const roll=im==='anonymous'?'':toEn(jr.value).replace(/\D/g,'');
-    if(im==='both'&&(!name||!roll)){ je.innerHTML=`<div class="badbox">${ERR.need_both}</div>`; return; }
-    if(im==='either'&&!name&&!roll){ je.innerHTML=`<div class="badbox">${ERR.need_one}</div>`; return; }
-    btn.disabled=true; je.innerHTML='<span class="spin"></span>';
-    try{
-      const r=await rpcRetry('join_test',{p_code:code,p_device:DEV,p_class:c,p_group:g,p_name:name||null,p_roll:roll||null},{tries:6});
-      if(!r.ok){
-        if(r.error==='class_mismatch') throw 'এই টেস্ট শুধু '+r.expected+' শ্রেণির জন্য।';
-        if(r.error==='group_mismatch') throw 'এই টেস্ট শুধু '+r.expected+' বিভাগের জন্য।';
-        throw r.error;
-      }
-      const p0=profile();
-      if(im!=='anonymous') store.set('ss_profile',{class:c,grp:g,name:name||p0.name,roll:roll||p0.roll});
-      else store.set('ss_profile',Object.assign(p0,{class:c,grp:g}));
-      store.set('ss_active',{token:r.token,title:t.title});
-      const my=store.get('ss_tests',[]); if(!my.find(x=>x.token===r.token)){ my.unshift({token:r.token,title:t.title,at:new Date().toISOString()}); store.set('ss_tests',my.slice(0,50)); }
-      location.hash='#/test/run';
-    }catch(e){ btn.disabled=false; je.innerHTML=`<div class="badbox">${esc(errMsg(e))}</div>`; }
-  };
-}
-
-// ───── স্যারের টেস্ট: চলমান ─────
-function stopTick(){ if(tickTimer){ clearInterval(tickTimer); tickTimer=null; } }
-function startTick(fn){ stopTick(); tickTimer=setInterval(fn,250); fn(); }
-
-async function viewTestRun(){
-  const act=store.get('ss_active',null);
-  if(!act){ location.hash='#/test'; return; }
-  if(!T||T.token!==act.token) T={token:act.token,title:act.title,state:'loading',answers:{},cur:0,leaves:0,dirty:false};
-  $view.innerHTML='<div class="center" style="padding:40px"><span class="spin"></span><p>টেস্ট খোলা হচ্ছে…</p></div>';
-  await loadAttempt();
-}
-async function loadAttempt(){
-  let r;
-  try{ r=await rpcRetry('get_attempt',{p_token:T.token},{tries:8}); }
-  catch(e){ $view.innerHTML=`<div class="card"><p>${esc(errMsg(e))}</p><button class="btn primary" id="rt">আবার চেষ্টা করো</button></div>`; document.getElementById('rt').onclick=loadAttempt; return; }
-  if(!r.ok){ store.del('ss_active'); T=null; $view.innerHTML=`<div class="card"><p>এই টেস্টটি আর পাওয়া যাচ্ছে না (স্যার হয়তো মুছে দিয়েছেন বা নতুন করে দিতে বলেছেন)।</p><a class="btn" href="#/test">আবার কোড দাও</a></div>`; return; }
-  T.title=r.title||T.title;
-  if(r.state==='submitted'){ return showSubmitted(); }
-  if(r.state==='waiting'){ return showWaiting(r); }
-  // running
-  T.state='running'; T.items=r.items; T.deadline=Date.parse(r.deadline);
-  T.info={name:r.name,roll:r.roll,class:r.class,grp:r.grp};
-  const local=store.get('ss_ans_'+T.token,null);
-  T.answers=Object.assign({},r.answers||{},local&&local.answers||{});
-  T.leaves=Math.max(r.tab_leaves||0,local&&local.leaves||0);
-  if(local&&JSON.stringify(local.answers||{})!==JSON.stringify(r.answers||{})) { T.dirty=true; saveSoon(200); }
-  lock(true);
-  renderTestQ();
-  startTick(testTick);
-}
-function showWaiting(r){
-  lock(false);
-  T.state='waiting';
-  const startAt=Date.parse(r.starts_at);
-  $view.innerHTML=`<div class="card center"><h2 style="margin-top:0">${esc(r.title)}</h2>
-  <p>তুমি টেস্টে ঢুকেছ${r.name||r.roll?` — <b>${esc(r.name||'')}</b>${r.roll?' (রোল '+toBn(r.roll)+')':''}`:''}।</p>
-  <p class="muted">প্রশ্ন খুলবে আর</p><div class="countdown" id="cd">--:--</div>
-  <p class="small muted">${toBn(r.num_questions)}টি প্রশ্ন · ${toBn(r.duration_min)} মিনিট। এই পাতা খোলা রাখো।</p></div>`;
-  const jitter=Math.random()*2500;
-  let fired=false;
-  startTick(()=>{
-    const left=startAt-serverNow();
-    const el=document.getElementById('cd'); if(el) el.textContent=fmtClock(left);
-    if(left<=-jitter && !fired){ fired=true; stopTick(); loadAttempt(); }
-  });
-  clearTimeout(T.poll); T.poll=setTimeout(()=>{ if(T&&T.state==='waiting'){ stopTick(); loadAttempt(); } },30000);
-}
-function testTick(){
-  if(!T||T.state!=='running') return;
-  const left=T.deadline-serverNow();
-  const el=document.getElementById('ttime');
-  if(el){ el.textContent=fmtClock(left); el.classList.toggle('low',left<60000); }
-  if(left<=0){ stopTick(); T.state='timeup'; renderTestQ(); toast('সময় শেষ! উত্তর জমা হচ্ছে…'); setTimeout(()=>submitTest(true),Math.random()*6000); }
-}
-function persistLocal(){ store.set('ss_ans_'+T.token,{answers:T.answers,leaves:T.leaves,at:Date.now()}); }
-function saveSoon(ms){ clearTimeout(T.saveT); T.saveT=setTimeout(saveNow,ms==null?1200:ms); }
-async function saveNow(){
-  if(!T||T.state!=='running'||!T.dirty||T.saving) return;
-  T.saving=true; setSave('saving');
-  const snap=JSON.stringify(T.answers);
-  try{
-    const r=await rpc('save_answers',{p_token:T.token,p_answers:T.answers,p_tab_leaves:T.leaves});
-    if(r&&r.ok){ if(JSON.stringify(T.answers)===snap) T.dirty=false; if(r.deadline) T.deadline=Date.parse(r.deadline); setSave('ok'); }
-    else if(r&&(r.error==='submitted'||r.error==='time')){ T.dirty=false; }
-    else setSave('err');
-  }catch(e){ setSave('err'); }
-  T.saving=false;
-  if(T&&T.dirty&&T.state==='running') saveSoon(4000+Math.random()*3000);
-}
-function setSave(s){
-  const el=document.getElementById('sv'); if(!el) return;
-  el.textContent=s==='saving'?'সংরক্ষণ হচ্ছে…':s==='ok'?'✓ সংরক্ষিত':'⚠ ইন্টারনেট নেই — উত্তর ফোনে রাখা আছে';
-}
-function renderTestQ(){
-  const n=T.items.length, q=T.items[T.cur], answered=Object.keys(T.answers).filter(k=>T.answers[k]).length;
-  const off=T.state!=='running';
-  $view.innerHTML=`<div class="bar" style="margin:-12px -14px 8px">
-    <div><div class="s">${esc(T.title)}</div><div class="savebadge" id="sv">${T.dirty?'':'✓ সংরক্ষিত'}</div></div>
-    <div style="text-align:right"><div class="t" id="ttime">${fmtClock(T.deadline-serverNow())}</div><div class="s">${toBn(answered)}/${toBn(n)} উত্তর</div></div>
-  </div>
-  ${dotsHTML(n,T.answers,T.cur)}
-  <div class="card"><div class="qhead"><span>প্রশ্ন ${toBn(T.cur+1)} / ${toBn(n)}</span>${T.info&&(T.info.name||T.info.roll)?`<span>${esc(T.info.name||'')}${T.info.roll?' · রোল '+toBn(T.info.roll):''}</span>`:''}</div>
-  <div id="qbox">${qHTML(q,T.answers[T.cur])}</div></div>
-  <div class="navq"><button class="btn" id="pv" ${T.cur===0?'disabled':''}>← আগের</button>${T.cur<n-1?`<button class="btn" id="nx">পরের →</button>`:''}</div>
-  <button class="btn acc block" id="sub" style="margin-top:12px" ${off?'disabled':''}>${off?'জমা হচ্ছে…':'জমা দাও'}</button>
-  ${T.leaves?`<p class="small center" style="color:var(--bad)">তুমি ${toBn(T.leaves)} বার টেস্ট ছেড়ে অন্য অ্যাপে গিয়েছ — স্যার এটা দেখতে পাবেন।</p>`:''}`;
-  if(off) document.querySelectorAll('#qbox [data-a]').forEach(b=>b.disabled=true);
-  document.getElementById('qbox').onclick=e=>{
-    const b=e.target.closest('[data-a]'); if(!b||b.disabled||T.state!=='running') return;
-    T.answers[T.cur]=b.dataset.a; T.dirty=true; persistLocal(); saveSoon();
-    const cur=T.cur; renderTestQ();
-    if(cur<n-1) setTimeout(()=>{ if(T&&T.state==='running'&&T.cur===cur){ T.cur++; renderTestQ(); } },300);
-  };
-  document.querySelector('.dots').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b){ T.cur=+b.dataset.go; renderTestQ(); } };
-  document.getElementById('pv').onclick=()=>{ T.cur--; renderTestQ(); };
-  const nx=document.getElementById('nx'); if(nx) nx.onclick=()=>{ T.cur++; renderTestQ(); };
-  document.getElementById('sub').onclick=async()=>{
-    const left=n-answered;
-    const ok=await confirmBox('জমা দেবে?', left>0?`${toBn(left)}টি প্রশ্নের উত্তর দাওনি। জমা দিলে আর বদলানো যাবে না।`:'জমা দিলে আর বদলানো যাবে না।','জমা দাও','ফিরে যাও');
-    if(ok) submitTest(false);
-  };
-}
-async function submitTest(auto){
-  if(!T||T.submitting) return;
-  T.submitting=true; T.state='submitting'; stopTick();
-  $view.innerHTML='<div class="center" style="padding:40px"><span class="spin"></span><p>উত্তর জমা হচ্ছে… পাতা বন্ধ কোরো না।</p></div>';
-  try{
-    const r=await rpcRetry('submit_attempt',{p_token:T.token,p_answers:T.answers,p_tab_leaves:T.leaves},{tries:8});
-    if(!r||!r.ok) throw (r&&r.error)||'server';
-    store.del('ss_ans_'+T.token); store.del('ss_active');
-    const tok=T.token; T=null; lock(false);
-    renderResult(r,tok);
-  }catch(e){
-    T.submitting=false; T.state='running';
-    $view.innerHTML=`<div class="card"><p>${esc(errMsg(e))}</p><p class="small muted">তোমার উত্তর ফোনে রাখা আছে। সংযোগ পেলে আবার চাপো।</p><button class="btn primary block" id="rt">আবার জমা দাও</button></div>`;
-    document.getElementById('rt').onclick=()=>submitTest(auto);
-  }
-}
-async function showSubmitted(){
-  const tok=T.token; store.del('ss_ans_'+tok); store.del('ss_active'); T=null; lock(false);
-  try{ const r=await rpcRetry('get_result',{p_token:tok}); renderResult(r,tok); }
-  catch(e){ $view.innerHTML=`<div class="card"><p>টেস্ট জমা হয়েছে। ফল দেখতে পরে “আমার টেস্টের ফল” খোলো।</p></div>`; }
-}
-function renderResult(r,tok){
-  let h=`<div class="card score"><div class="muted">${esc(r.title||'')}</div>`;
-  if(r.show_score&&r.score!=null){
-    h+=`<div class="big">${toBn(r.score)}/${toBn(r.total)}</div><div class="stat"><span class="ok">সঠিক ${toBn(r.correct)}</span><span class="bad">ভুল ${toBn(r.wrong)}</span><span class="bl">ফাঁকা ${toBn(r.blank)}</span></div>`;
-  } else h+=`<div style="font-size:22px;font-weight:700;color:var(--pri)">✅ জমা হয়েছে</div><p class="muted">নম্বর দেখা যাবে স্যার টেস্ট বন্ধ করার পর।</p>`;
-  if(r.auto) h+=`<p class="small muted">সময় শেষ হওয়ায় বা স্যার টেস্ট বন্ধ করায় তোমার দেওয়া উত্তরগুলো স্বয়ংক্রিয়ভাবে জমা হয়েছে।</p>`;
-  h+='</div>';
-  if(r.closed&&r.details){
-    h+='<h3 class="h2">প্রশ্ন ও ব্যাখ্যা</h3>'+r.details.map((d,i)=>resHTML(d.text,d.kind,d.yours,d.answer,d.sub,d.explain,i)).join('');
-  } else {
-    h+=`<div class="note">সঠিক উত্তর ও ব্যাখ্যা দেখা যাবে স্যার টেস্ট বন্ধ করার পর। তখন “আমার টেস্টের ফল” থেকে দেখে নিয়ো।</div>
-    <button class="btn block" id="rf" style="margin-top:12px">🔄 আবার দেখো</button>`;
-  }
-  h+=`<a class="btn primary block" href="#/" style="margin-top:12px">প্রথম পাতায় যাও</a>`;
-  $view.innerHTML=h;
-  const rf=document.getElementById('rf'); if(rf) rf.onclick=()=>viewMyResult(tok);
-}
-function viewMyTests(){
-  const my=store.get('ss_tests',[]);
-  $view.innerHTML=`<h2 class="h2">আমার টেস্টের ফল</h2>`+(my.length?my.map(x=>`<a class="tile" href="#/mytests/${esc(x.token)}"><div class="ic" style="background:#eef2ff">📋</div><div><h3>${esc(x.title)}</h3><p>${esc(fmtDateTime(x.at))}</p></div></a>`).join(''):'<p class="muted">এখনো কোনো টেস্ট দাওনি।</p>');
-}
-async function viewMyResult(tok){
-  $view.innerHTML='<div class="center" style="padding:40px"><span class="spin"></span></div>';
-  try{
-    const r=await rpcRetry('get_result',{p_token:tok});
-    if(!r.ok){ if(r.error==='not_submitted'){ store.set('ss_active',{token:tok,title:''}); location.hash='#/test/run'; return; }
-      $view.innerHTML='<div class="card"><p>এই টেস্টটি আর পাওয়া যাচ্ছে না।</p></div>'; return; }
-    renderResult(r,tok);
-  }catch(e){ $view.innerHTML=`<div class="card"><p>${esc(errMsg(e))}</p></div>`; }
-}
-
-// ───── টেস্ট চলাকালীন সুরক্ষা ─────
-document.addEventListener('visibilitychange',()=>{
-  if(!T||T.state!=='running') return;
-  if(document.visibilityState==='hidden'){ T.leaves++; T.dirty=true; persistLocal(); saveNow(); }
-  else { toast('টেস্ট চলাকালীন অন্য অ্যাপে গিয়েছিলে — স্যার এটা দেখতে পাবেন।','err'); renderTestQ(); saveSoon(300); }
-});
-window.addEventListener('beforeunload',e=>{ if(T&&T.state==='running'){ persistLocal(); e.preventDefault(); e.returnValue=''; } });
-setInterval(()=>{ if(T&&T.state==='running'&&T.dirty) saveNow(); },20000);
-
-// ───── শুরু ─────
-(async()=>{
-  const info=store.get('ss_info',null);
-  if(info&&info.college) document.getElementById('college').textContent=info.college;
-  route();
-  if(cfg().ok){ try{ const r=await rpc('app_info',{}); if(r&&r.college){ store.set('ss_info',r); document.getElementById('college').textContent=r.college; } }catch(e){} }
-})();
-})();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
