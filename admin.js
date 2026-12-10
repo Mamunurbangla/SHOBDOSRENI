@@ -486,7 +486,7 @@ async function viewQEdit(idp){
     if(k==='mcq'){ const o=getOpts('o'); p.options=o.opts; p.answer=o.ans; }
     else if(k==='identify'){ p.answer=$('eans').value; p.sub=$('esub').value.trim(); }
     else if(k==='two'){ const a=getOpts('a'), b=getOpts('b'); p.s1={prompt:$('s1p').value.trim(),options:a.opts}; p.a1=a.ans; p.s2={prompt:$('s2p').value.trim(),options:b.opts}; p.a2=b.ans; }
-    else if(k==='pick'){ p.tokens=st.tokens.map(w=>w.replace(/_/g,' ')); p.t=[...st.t].sort((a,b)=>a-b); }
+    else if(k==='pick'){ p.tokens=st.tokens.map(w=>w.replace(/_/g,' ')); p.t=[...st.t].sort((a,b)=>a-b); if(P.n) p.n=P.n; }
     else if(k==='fix'){ p.tokens=st.tokens.map(w=>w.replace(/_/g,' ')); p.full=($('efull')||{}).value||''; p.e={};
       Object.keys(st.e).forEach(i=>{ const c=($v.querySelector(`[data-ec="${i}"]`)||{}).value||''; const t=($v.querySelector(`[data-et="${i}"]`)||{}).value||'';
         const o=[c.trim(),...[...$v.querySelectorAll(`[data-eo="${i}"]`)].map(x=>x.value.trim())].filter(Boolean);
