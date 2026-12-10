@@ -34,7 +34,11 @@ const ERR={
   in_test:'তোমার একটি টেস্ট চলছে। টেস্ট শেষ না হওয়া পর্যন্ত চর্চা বন্ধ থাকবে।',
   network:'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করো।',
   server:'সার্ভার এখন ব্যস্ত। কয়েক সেকেন্ড পর আবার চেষ্টা করো।',
-  config:'অ্যাপটি এখনো পুরোপুরি চালু হয়নি। স্যারকে জানাও।', too_many:'অনেকগুলো রিপোর্ট পাঠানো হয়েছে। পরে আবার চেষ্টা করো।'
+  config:'অ্যাপটি এখনো পুরোপুরি চালু হয়নি। স্যারকে জানাও।',
+  reg_closed:'এখন নতুন অ্যাকাউন্ট খোলা বন্ধ আছে। স্যারকে জানাও।',
+  not_in_roster:'এই শ্রেণি-বিভাগ-রোল শিক্ষার্থী তালিকায় নেই। রোল ঠিক আছে কি না দেখো, না হলে স্যারকে জানাও।',
+  disabled:'তোমার অ্যাকাউন্ট এখন স্থগিত আছে। স্যারের সঙ্গে যোগাযোগ করো।',
+  maintenance:'অ্যাপটি এখন সাময়িকভাবে বন্ধ আছে। একটু পরে আবার চেষ্টা করো।', too_many:'অনেকগুলো রিপোর্ট পাঠানো হয়েছে। পরে আবার চেষ্টা করো।'
 };
 const errMsg=e=>{ if(!e) return 'কিছু একটা সমস্যা হয়েছে।'; if(typeof e==='string') return ERR[e]||e; return ERR[e.code]||ERR[e.error]||('সমস্যা: '+(e.message||'অজানা')); };
 const loading=(t)=>{ $view.innerHTML=`<div class="center" style="padding:40px"><span class="spin"></span>${t?`<p>${esc(t)}</p>`:''}</div>`; };
@@ -74,13 +78,15 @@ async function ensureMeta(force){
 function applyMeta(){ if(!META) return; if(META.app_name){ $('appname').textContent=META.app_name; document.title=META.app_name; } if(META.college) $('college').textContent=META.college; }
 const chap=id=>META&&META.chapters.find(c=>c.id===id);
 const qCount=c=>Object.values(c.counts||{}).reduce((a,b)=>a+b,0);
-const scope=()=>store.get('bc_scope',{exam:'half',cum:true});
+const scope=()=>{ const s=store.get('bc_scope',{exam:'half',cum:true}); const a=(typeof allowedExams==='function'&&META)?allowedExams():null; if(a&&!a.includes(s.exam)) s.exam=a[a.length-1]; return s; };
 const inScope=(c,sc)=>sc.cum?EXO[c.exam]<=EXO[sc.exam]:c.exam===sc.exam;
-const chaptersOf=(paper,sc)=>META.chapters.filter(c=>c.paper===paper&&(!sc||inScope(c,sc)));
+const allowedExams=()=>{ const me=SES&&SES.me, m=META&&META.class_exams; if(!me||me.is_teacher||!m||!Array.isArray(m[me.class])||!m[me.class].length) return EXAMS.map(e=>e[0]); return m[me.class]; };
+const visCh=()=>{ const a=allowedExams(); return META.chapters.filter(c=>a.includes(c.exam)); };
+const chaptersOf=(paper,sc)=>visCh().filter(c=>c.paper===paper&&(!sc||inScope(c,sc)));
 function typeLabel(k){ const [kind,style]=k.split(':'); return kind==='mcq'?(STYLES[style]||style):(KINDS[kind]||kind); }
 const typeSort=(a,b)=>{ const x=TYPE_ORDER.indexOf(a), y=TYPE_ORDER.indexOf(b); return (x<0?99:x)-(y<0?99:y); };
 function scopeHTML(sc){
-  return `<div class="chips" id="scx">${EXAMS.map(([v,t])=>`<button class="chip ${sc.exam===v?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>
+  return `<div class="chips" id="scx">${EXAMS.filter(e=>!META||allowedExams().includes(e[0])).map(([v,t])=>`<button class="chip ${sc.exam===v?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>
   <div class="chips" id="scc" style="margin-top:8px"><button class="chip ${sc.cum?'on':''}" data-v="1">আগের অংশসহ পুরো সিলেবাস</button><button class="chip ${!sc.cum?'on':''}" data-v="0">শুধু এই পরীক্ষার নতুন অংশ</button></div>
   <p class="small muted" style="margin:8px 0 0">${sc.cum?(sc.exam==='half'?'অর্ধবার্ষিক পরীক্ষার অধ্যায়গুলো।':sc.exam==='annual'?'বার্ষিক = অর্ধবার্ষিক + বার্ষিকের অধ্যায়।':'নির্বাচনি = তিন পরীক্ষার সব অধ্যায়।'):'আগের পরীক্ষার অধ্যায় বাদ দিয়ে শুধু '+EXN[sc.exam]+' পরীক্ষার নতুন অধ্যায়।'}</p>`;
 }
@@ -116,6 +122,9 @@ async function route(){
   const needMeta=['','p1','p2','ch','build','model','wb','progress'].includes(parts[0]);
   if(needMeta&&!META){ loading(); try{ await ensureMeta(); }catch(e){ return failBox(e); } }
   else if(needMeta) ensureMeta().catch(()=>{});
+  if(META&&META.maintenance&&!(SES&&SES.me&&SES.me.is_teacher)&&!['test','mytests'].includes(parts[0])){
+    setNav(''); $view.innerHTML=`<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:42px">🛠️</div><h2 style="margin:8px 0">অ্যাপটি সাময়িকভাবে বন্ধ</h2><p>${esc(META.maint_msg||'কাজ চলছে। একটু পরে আবার এসো।')}</p><p class="small muted">স্যারের টেস্টে অংশ নেওয়া যাবে।</p><a class="btn" href="#/test">🔑 স্যারের টেস্ট</a></div>`;
+    if(!needMeta) ensureMeta(true).catch(()=>{}); return; }
   setNav(['wb','progress','test'].includes(parts[0])?parts[0]:parts[0]==='mytests'?'test':'');
   switch(parts[0]){
     case '': return viewHome();
@@ -155,6 +164,7 @@ function viewHome(){
   const act=store.get('ss_active',null);
   const me=SES&&SES.me;
   $view.innerHTML=`
+  ${META&&META.notice?`<div class="card" style="border-color:var(--acc);background:var(--acc-soft)"><b>📢 নোটিশ</b><div style="margin-top:4px;white-space:pre-line">${esc(META.notice)}</div></div>`:''}
   ${act?`<a class="tile" href="#/test/run" style="border-color:var(--acc);background:var(--acc-soft)"><div class="ic" style="background:#fff">⏳</div><div><h3>তোমার টেস্ট চলছে</h3><p>${esc(act.title||'')} — ফিরে যেতে চাপো</p></div></a>`:''}
   ${me?`<div class="card" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><div><b>${esc(me.name)}</b><div class="small muted">${me.is_teacher?'শিক্ষকের নিজের চর্চা':esc(me.class+' · '+me.grp+' · রোল '+toBn(me.roll))}</div></div>
     <a class="btn sm" href="#/wb" id="hwb">📕 ভুলের খাতা</a></div></div>`
@@ -236,7 +246,7 @@ function viewBuild(){
     <div id="chs" style="margin-top:8px">`;
   [1,2].forEach(p=>{
     h+=`<div class="h3">বাংলা ${p===1?'প্রথম':'দ্বিতীয়'} পত্র</div>`;
-    META.chapters.filter(c=>c.paper===p).forEach(c=>{ const n=qCount(c);
+    visCh().filter(c=>c.paper===p).forEach(c=>{ const n=qCount(c);
       h+=`<label class="chk"><input type="checkbox" value="${esc(c.id)}" ${B.chapters.includes(c.id)?'checked':''} ${n?'':'disabled'}><span>${esc(c.name)}</span><span class="n">${EXN[c.exam]} · ${n?toBn(n):'—'}</span></label>`; });
   });
   h+=`</div></div>
