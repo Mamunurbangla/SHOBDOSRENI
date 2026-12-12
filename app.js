@@ -435,7 +435,8 @@ async function startRun(c){
     if(c.ids) p.ids=c.ids;
     const r=await call('pr_start',{p});
     if(!r.ok) throw r.error;
-    if(!r.items.length){ $view.innerHTML=`<div class="card"><p>এই বাছাইয়ে এখনো কোনো প্রশ্ন নেই। অন্যভাবে বাছাই করে দেখো।</p><a class="btn" href="${c.back||'#/'}">ফিরে যাও</a></div>`; return; }
+    if(!r.items.length){ const sp=c.spec||{}; const why=sp.board_only?'বাছাই করা অধ্যায়ে এখনো কোনো <b>বোর্ড প্রশ্ন</b> নেই (নতুন পাঠে বোর্ড প্রশ্ন থাকে না)। “শুধু বোর্ড প্রশ্ন” টিক তুলে দিয়ে আবার চেষ্টা করো।':(sp.types&&sp.types.length?'বাছাই করা অধ্যায়ে এই ধরনের প্রশ্ন নেই। প্রশ্নের ধরন বদলে বা খালি রেখে আবার চেষ্টা করো।':'এই বাছাইয়ে এখনো কোনো প্রশ্ন নেই। অন্যভাবে বাছাই করে দেখো।');
+      $view.innerHTML=`<div class="card"><p>${why}</p><a class="btn" href="${c.back||'#/'}">ফিরে যাও</a></div>`; return; }
     R={cfg:c,items:r.items,ans:{},res:{},fix:{},card:{},cur:0,start:Date.now(),done:false,multi:new Set(r.items.map(x=>x.chapter)).size>1};
     if(location.hash==='#/run') viewRun(); else location.hash='#/run';
   }catch(e){ failBox(e,c.back); }
