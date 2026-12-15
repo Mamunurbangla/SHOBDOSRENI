@@ -517,8 +517,10 @@ function viewImport(){
   <label class="f">অথবা লেখাটি এখানে পেস্ট করুন</label><textarea class="in" id="itext" style="min-height:160px;font-family:monospace;font-size:13px" placeholder='[{"kind":"mcq","chapter_id":"g_oporichita","text":"…","options":["…","…","…","…"],"answer":"…"}]'></textarea>
   <div id="iinfo" class="small muted" style="margin-top:6px"></div>
   <button class="btn primary" id="igo" style="width:100%;margin-top:12px">খসড়া হিসেবে যোগ করুন</button><div id="ires" style="margin-top:12px"></div></div>`;
-  let rows=null;
-  const parse=txt=>{ try{ const j=JSON.parse(txt); rows=Array.isArray(j)?j:(j.questions||null); if(!Array.isArray(rows)) throw 0;
+  let rows=null, LES=null;
+  const parse=txt=>{ try{ const j=JSON.parse(txt); LES=null;
+    if(j&&j.type==='lessons'&&Array.isArray(j.lessons)){ LES=j; rows=null; $('iinfo').innerHTML='এটি <b>শিখি পাঠের</b> ফাইল — <b>'+esc(chName(j.chapter_id))+'</b> অধ্যায়ের '+toBn(j.lessons.length)+'টি পাঠ। আমদানি করলে এই অধ্যায়ের আগের শিখি পাঠ বদলে যাবে এবং সঙ্গে সঙ্গে শিক্ষার্থীরা দেখতে পাবে।'; return; }
+    rows=Array.isArray(j)?j:(j.questions||null); if(!Array.isArray(rows)) throw 0;
     const by={}; rows.forEach(r=>{ by[r.chapter_id]=(by[r.chapter_id]||0)+1; });
     $('iinfo').innerHTML='পড়া গেছে <b>'+toBn(rows.length)+'টি</b> প্রশ্ন — '+Object.entries(by).map(([k,v])=>esc(chName(k))+' '+toBn(v)).join(', '); }
     catch(e){ rows=null; $('iinfo').innerHTML='<span class="bad">ফাইলটি পড়া যায়নি — ঠিক ফাইল কি না দেখুন।</span>'; } };
@@ -526,6 +528,9 @@ function viewImport(){
   $('ifile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ $('itext').value=rd.result; parse(rd.result); }; rd.readAsText(f,'utf-8'); };
   $('itext').oninput=()=>parse($('itext').value);
   $('igo').onclick=async()=>{
+    if(LES){ const btn=$('igo'); btn.disabled=true;
+      try{ const r=await A('admin_import_lessons',{p:LES}); $('ires').innerHTML=`<div class="info">✅ ${esc(chName(r.chapter))} অধ্যায়ে ${toBn(r.count)}টি শিখি পাঠ যোগ হয়েছে। শিক্ষার্থীর অ্যাপে অধ্যায়টি খুললেই “শিখি” দেখা যাবে।</div>`; }
+      catch(e){ toast(errMsg(e),'err'); } btn.disabled=false; return; }
     if(!rows||!rows.length) return toast('আগে ফাইল দিন','err');
     const btn=$('igo'); btn.disabled=true; let added=0, bad=[];
     try{ for(let i=0;i<rows.length;i+=500){ const r=await A('admin_import',{p_rows:rows.slice(i,i+500),p_status:'draft'}); added+=r.added; r.bad.forEach(b=>bad.push({row:b.row+i,error:b.error})); $('ires').innerHTML='<span class="spin"></span> '+toBn(Math.min(rows.length,i+500))+'/'+toBn(rows.length); } }

@@ -137,6 +137,7 @@ async function route(){
     case 'wb': return parts[1]?viewWBChapter(decodeURIComponent(parts[1])):viewWB();
     case 'progress': return viewProgress();
     case 'learn': return parts[1]?viewLesson(decodeURIComponent(parts[1])):viewLearn();
+    case 'lrn': return viewLrn(decodeURIComponent(parts[1]||''),parts[2]?decodeURIComponent(parts[2]):null);
     case 'login': return viewLogin();
     case 'register': return viewRegister();
     case 'reset': return viewReset();
@@ -216,6 +217,7 @@ function viewChapter(id){
   $view.innerHTML=`<a href="#/p${c.paper}" class="small">← বাংলা ${c.paper===1?'প্রথম':'দ্বিতীয়'} পত্র</a>
   <h2 class="h2" style="margin-top:6px">${esc(c.name)}</h2>
   <p class="muted small" style="margin:-4px 0 6px">${c.author?esc(c.author)+' · ':''}${PARTS[c.part]} · <span class="tag">${EXN[c.exam]} পরীক্ষা</span></p>
+  ${id!=='b_shobdo'&&(META.learn||[]).includes(id)?`<a class="tile" href="#/lrn/${encodeURIComponent(id)}"><div class="ic" style="background:var(--pri-soft)">📖</div><div><h3>শিখি</h3><p>নিয়ম, উদাহরণ আর বোর্ডের ফাঁদ — ধাপে ধাপে, প্রতিটির শেষে অনুশীলন</p></div><div class="rt">›</div></a>`:''}
   ${id==='b_shobdo'?`<a class="tile" href="#/learn"><div class="ic" style="background:var(--pri-soft)">📖</div><div><h3>শিখি</h3><p>আটটি শব্দশ্রেণির সংজ্ঞা, উপশ্রেণি, উদাহরণ আর বোর্ডের ফাঁদ</p></div></a>`:''}
   <div id="wbc">${w?`<a class="tile" href="#/wb/${encodeURIComponent(id)}" style="border-color:#f3c4c4"><div class="ic" style="background:var(--bad-soft)">📕</div><div><h3>এই অধ্যায়ে তোমার ভুল ${toBn(w)}টি</h3><p>উত্তর দেখো বা শুধু ভুলগুলো আবার দাও</p></div></a>`:''}</div>
   ${total?`<div class="card"><b>অনুশীলন</b><p class="small muted" style="margin:2px 0 8px">প্রতিটি উত্তরের সঙ্গে সঙ্গে ঠিক-ভুল আর ব্যাখ্যা দেখবে। একবারে ১০টি করে প্রশ্ন আসবে; আগে না-দেখা প্রশ্ন আগে।</p>
@@ -768,6 +770,39 @@ function viewLesson(id){
   <div class="navq">${prev?`<a class="btn" href="#/learn/${encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="#/learn/${encodeURIComponent(next.id)}">${esc(next.title)} →</a>`:''}</div></div>`;
   $view.innerHTML=h;
   $('lq').onclick=()=>startRun({label:isClass?L.title:'শব্দশ্রেণি',spec:{chapters:['b_shobdo'],cats:isClass?[L.id]:[],n:isClass?5:10},instant:true,kind:'practice',back:'#/learn/'+encodeURIComponent(id)});
+}
+
+// ───── শিখি (অধ্যায়ভিত্তিক, প্যানেল থেকে আমদানি করা পাঠ) ─────
+const LCACHE={};
+const rich=t=>esc(t==null?'':String(t)).replace(/&lt;(\/?)(b|i|u|br)&gt;/g,'<$1$2>');
+async function viewLrn(ch,lid){
+  if(!ch){ location.hash='#/'; return; }
+  let list=LCACHE[ch];
+  if(!list){ loading(); try{ if(!META) await ensureMeta(); list=await call('lessons_get',{p_chapter:ch}); if(!Array.isArray(list)) list=[]; LCACHE[ch]=list; }catch(e){ return failBox(e,'#/ch/'+encodeURIComponent(ch)); } }
+  const c=chap(ch)||{name:''};
+  if(!list.length){ $view.innerHTML=`<div class="card"><p>এই অধ্যায়ের শিখি অংশ এখনো যোগ হয়নি।</p><a class="btn" href="#/ch/${encodeURIComponent(ch)}">ফিরে যাও</a></div>`; return; }
+  if(!lid){
+    $view.innerHTML=`<a href="#/ch/${encodeURIComponent(ch)}" class="small">← ${esc(c.name)}</a><h2 class="h2">শিখি — ${esc(c.name)}</h2><p class="muted small">ক্রম অনুযায়ী পড়ো; প্রতিটি পাঠের শেষে ছোট অনুশীলনী আছে।</p>`+
+      list.map(l=>`<a class="tile" href="#/lrn/${encodeURIComponent(ch)}/${encodeURIComponent(l.id)}"><div class="lnum">${esc(l.no||'')}</div><div><h3>${esc(l.title)}</h3><p><span class="ask">${esc(l.ask||'')}</span></p></div></a>`).join('');
+    return;
+  }
+  const i=list.findIndex(l=>l.id===lid); if(i<0){ location.hash='#/lrn/'+encodeURIComponent(ch); return; }
+  const L=list[i], prev=list[i-1], next=list[i+1], base='#/lrn/'+encodeURIComponent(ch)+'/';
+  let h=`<div class="lesson"><div class="row" style="justify-content:space-between"><a href="#/lrn/${encodeURIComponent(ch)}" class="small">← সব পাঠ</a><span class="ask">${esc(L.ask||'')}</span></div>
+  <h2 class="h2">${esc(L.no||'')}. ${esc(L.title)}</h2>
+  <div class="card"><div class="def">${rich(L.def)}</div>
+  ${(L.examples||[]).length?`<div style="margin-top:8px"><b>উদাহরণ:</b>${L.examples.map(e=>`<div class="ex">${sentence(e)}</div>`).join('')}</div>`:''}
+  ${L.exNote?`<p class="small muted">${rich(L.exNote)}</p>`:''}</div>`;
+  if(L.points&&L.points.length) h+=`<div class="card"><b>মনে রাখো</b><ul>${L.points.map(p=>`<li>${rich(p)}</li>`).join('')}</ul></div>`;
+  (L.groups||[]).forEach(g=>{ h+=`<div class="basis">${esc(g.basis)}</div>`; (g.items||[]).forEach(it=>{ h+=`<div class="sub"><h4>${esc(it.name)}</h4>${it.def?`<div class="d">${rich(it.def)}</div>`:''}${(it.ex||[]).map(e=>`<div class="e">• ${sentence(e)}</div>`).join('')}</div>`; }); });
+  if(L.traps&&L.traps.length) h+=`<div class="basis">যেখানে ভুল হয়</div>`+L.traps.map(t=>`<div class="trap"><div>${esc(t[0])}</div><div>${esc(t[1])}</div><div class="why">💡 ${esc(t[2])}</div></div>`).join('');
+  if(L.exam) h+=`<div class="examtip">📝 <b>পরীক্ষায়: </b>${rich(L.exam)}</div>`;
+  const pr=L.practice||{}, n=Math.min(Math.max(parseInt(pr.n)||10,1),30);
+  h+=`<div class="card"><b>এই পাঠের ${toBn(n)}টি প্রশ্ন</b><p class="small muted">প্রতিটি উত্তরের সঙ্গে সঙ্গে ঠিক-ভুল আর ব্যাখ্যা দেখবে।</p>
+  <button class="btn primary block" id="lq">অনুশীলন শুরু করো</button></div>
+  <div class="navq">${prev?`<a class="btn" href="${base+encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="${base+encodeURIComponent(next.id)}">${esc(next.title)} →</a>`:''}</div></div>`;
+  $view.innerHTML=h; window.scrollTo(0,0);
+  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],n},instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
 }
 
 // ───── স্যারের টেস্ট ─────
