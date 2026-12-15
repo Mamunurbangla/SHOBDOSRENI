@@ -820,11 +820,11 @@ async function viewLrn(ch,lid){
   const pr=L.practice||{}, n=Math.min(Math.max(parseInt(pr.n)||10,1),50);
   const mixOn=pr.mix&&Array.isArray(pr.mix.ans)&&pr.mix.ans.length&&(+pr.mix.share>0);
   const mk=mixOn?Math.min(n-1,Math.max(1,Math.round(n*(+pr.mix.share)))):0;
-  h+=`<div class="card"><b>এই পাঠের ${toBn(n)}টি প্রশ্ন</b><p class="small muted">${mk?`এর মধ্যে প্রায় ${toBn(mk)}টি এমন অন্য সমাস/শ্রেণির প্রশ্ন, যেগুলো এই পাঠের সঙ্গে গুলিয়ে যায় — সাবধানে উত্তর দাও। `:''}প্রতিটি উত্তরের সঙ্গে সঙ্গে ঠিক-ভুল আর ব্যাখ্যা দেখবে।</p>
+  h+=`<div class="card"><b>এই পাঠের ${toBn(n)}টি প্রশ্ন</b><p class="small muted">${mk?`এর মধ্যে প্রায় ${toBn(mk)}টি এমন অন্য শ্রেণির প্রশ্ন, যেগুলো এই পাঠের সঙ্গে গুলিয়ে যায় — সাবধানে উত্তর দাও। `:''}প্রতিটি উত্তরের সঙ্গে সঙ্গে ঠিক-ভুল আর ব্যাখ্যা দেখবে।</p>
   <button class="btn primary block" id="lq">অনুশীলন শুরু করো</button></div>
   <div class="navq">${prev?`<a class="btn" href="${base+encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="${base+encodeURIComponent(next.id)}">${esc(next.title)} →</a>`:''}</div></div>`;
   $view.innerHTML=h; window.scrollTo(0,0);
-  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],n},mix:mk?{ans:pr.mix.ans,n:mk}:null,instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
+  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],types:Array.isArray(pr.types)?pr.types:[],n},mix:mk?{ans:pr.mix.ans,n:mk}:null,instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
 }
 
 // ───── স্যারের টেস্ট ─────
