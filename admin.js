@@ -74,7 +74,7 @@ $('logout').onclick=async()=>{ await auth.signOut(); location.hash=''; location.
 function route(){
   clearTimers();
   const p=(location.hash||'#/live').slice(2).split('/');
-  const tab={new:'tests',test:'tests',import:'bank',reports:'bank',student:'students',roster:'students',practice:'settings'}[p[0]]||p[0]||'live';
+  const tab={new:'tests',test:'tests',import:'bank',learnset:'bank',reports:'bank',student:'students',roster:'students',practice:'settings'}[p[0]]||p[0]||'live';
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   window.scrollTo(0,0);
   switch(p[0]){
@@ -83,6 +83,7 @@ function route(){
     case 'test': return viewTest(+p[1]);
     case 'bank': return p[1]?viewQEdit(p[1]):viewBank();
     case 'import': return viewImport();
+    case 'learnset': return viewLearnSet();
     case 'reports': return viewReports();
     case 'students': return viewStudents();
     case 'student': return viewStudent(+p[1]);
@@ -93,6 +94,29 @@ function route(){
     case 'settings': return viewSettings();
     default: return viewLive();
   }
+}
+
+// ───────── শিখি পাঠ: প্রশ্নসংখ্যা ─────────
+async function viewLearnSet(){
+  loading();
+  let L; try{ L=await A('admin_lessons'); await chapters(); }catch(e){ return fail(e); }
+  const by={}; L.forEach(l=>{ (by[l.chapter_id]=by[l.chapter_id]||[]).push(l); });
+  let h=`<a href="#/bank" class="small">← প্রশ্নব্যাংক</a><h2 class="h2">শিখি পাঠ — অনুশীলনের প্রশ্নসংখ্যা</h2>
+  <p class="small muted">প্রতিটি পাঠের শেষে “অনুশীলন শুরু করো” চাপলে কয়টি প্রশ্ন আসবে, এখানে ঠিক করুন। “গুলিয়ে যায় এমন” ঘরে লিখুন মোট প্রশ্নের কত ভাগ অন্য (বিভ্রান্তিকর) শ্রেণি থেকে আসবে — ০ দিলে শুধু ওই পাঠের প্রশ্ন আসবে। নতুন পাঠ যোগ করতে <a href="#/import">আমদানি</a> থেকে শিখি ফাইল দিন।</p>`;
+  if(!L.length) h+=`<div class="card"><p>এখনো কোনো শিখি পাঠ আমদানি করা হয়নি।</p></div>`;
+  Object.keys(by).forEach(ch=>{
+    h+=`<div class="card"><b>${esc(chName(ch))}</b><table class="tb" style="margin-top:8px"><tr><th>পাঠ</th><th style="width:90px">প্রশ্নসংখ্যা</th><th style="width:120px">গুলিয়ে যায় এমন (%)</th></tr>`+
+      by[ch].map(l=>`<tr data-ch="${esc(ch)}" data-id="${esc(l.id)}"><td>${esc(l.no||'')}. ${esc(l.title)}</td><td><input class="in num" data-k="n" value="${toBn(l.n)}" style="width:70px"></td><td>${l.has_mix?`<input class="in num" data-k="s" value="${toBn(Math.round(l.share*100))}" style="width:70px">`:'<span class="small muted">—</span>'}</td></tr>`).join('')+
+      `</table><button class="btn primary" data-save="${esc(ch)}" style="margin-top:10px">সংরক্ষণ করুন</button></div>`;
+  });
+  $v.innerHTML=h;
+  $v.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{ b.disabled=true;
+    try{ for(const tr of $v.querySelectorAll(`tr[data-ch="${b.dataset.save}"]`)){
+        const n=parseInt(toEn(tr.querySelector('[data-k=n]').value),10); if(!(n>=1&&n<=50)){ toast('প্রশ্নসংখ্যা ১ থেকে ৫০-এর মধ্যে দিন','err'); b.disabled=false; return; }
+        const si=tr.querySelector('[data-k=s]'); let sh=null; if(si){ const v=parseInt(toEn(si.value),10); sh=Math.min(60,Math.max(0,isNaN(v)?0:v))/100; }
+        await A('admin_lesson_set',{p_chapter:tr.dataset.ch,p_id:tr.dataset.id,p_n:n,p_share:sh}); }
+      toast('সংরক্ষিত — শিক্ষার্থীরা অ্যাপ নতুন করে খুললে পরিবর্তন দেখবে','ok'); }
+    catch(e){ toast(errMsg(e),'err'); } b.disabled=false; });
 }
 
 // ───────── আজকের চিত্র ─────────
@@ -358,7 +382,7 @@ async function viewBank(){
   loading();
   let ov; try{ await chapters(true); ov=await A('admin_overview'); }catch(e){ return fail(e); }
   const f=Object.assign({chapter:'',status:'',kind:'',style:'',q:''},store.get('bc_bankf',{}));
-  $v.innerHTML=`<div class="row" style="justify-content:space-between"><h2 class="h2">প্রশ্নব্যাংক</h2><div class="row"><a class="btn" href="#/reports">⚑ রিপোর্ট${ov.reports?' ('+toBn(ov.reports)+')':''}</a><a class="btn" href="#/import">⬆ আমদানি</a><a class="btn primary" href="#/bank/new">＋ নতুন প্রশ্ন</a></div></div>
+  $v.innerHTML=`<div class="row" style="justify-content:space-between"><h2 class="h2">প্রশ্নব্যাংক</h2><div class="row"><a class="btn" href="#/reports">⚑ রিপোর্ট${ov.reports?' ('+toBn(ov.reports)+')':''}</a><a class="btn" href="#/learnset">📖 শিখি পাঠ</a><a class="btn" href="#/import">⬆ আমদানি</a><a class="btn primary" href="#/bank/new">＋ নতুন প্রশ্ন</a></div></div>
   ${ov.drafts?`<div class="info">অনুমোদনের অপেক্ষায় <b>${toBn(ov.drafts)}টি</b> খসড়া প্রশ্ন আছে। খসড়া প্রশ্ন শিক্ষার্থীরা দেখে না। দেখে ঠিক থাকলে টিক দিয়ে “অনুমোদন দিন” চাপুন।</div>`:''}
   <div class="card"><div class="grid3">
    <div><label class="f">অধ্যায়</label>${chapterSelect('fc',f.chapter,true)}</div>

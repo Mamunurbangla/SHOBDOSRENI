@@ -252,6 +252,7 @@ function viewBuild(){
       h+=`<label class="chk"><input type="checkbox" value="${esc(c.id)}" ${B.chapters.includes(c.id)?'checked':''} ${n?'':'disabled'}><span>${esc(c.name)}</span><span class="n">${EXN[c.exam]} · ${n?toBn(n):'—'}</span></label>`; });
   });
   h+=`</div></div>
+  <div class="card" id="bsubc" style="display:none"><b>উপবিভাগ বাছাই</b> <span class="small muted">(ঐচ্ছিক — কিছু না বাছলে পুরো অধ্যায়)</span><p class="small muted" style="margin:4px 0 0">যেটুকু পড়েছ শুধু সেটুকু থেকে প্রশ্ন নিতে চাইলে বাছাই করো।</p><div class="chips" id="bsub" style="margin-top:8px"></div></div>
   <div class="card"><b>২. প্রশ্নের ধরন</b> <span class="small muted">(কিছু না বাছলে সব ধরন)</span><div class="chips" id="bt" style="margin-top:8px"></div></div>
   <div class="card"><b>৩. প্রশ্নসংখ্যা ও সময়</b>
     <label class="f">কয়টি প্রশ্ন</label><div class="row"><div class="chips" id="bn">${[10,20,30,50].map(n=>`<button class="chip ${B.n===n?'on':''}" data-v="${n}">${toBn(n)}</button>`).join('')}</div><input class="in num" id="bnn" inputmode="numeric" value="${toBn(B.n)}" aria-label="প্রশ্নসংখ্যা"></div>
@@ -270,6 +271,18 @@ function viewBuild(){
     const cur=new Set(chipVals('bt').length?chipVals('bt'):B.types);
     $('bt').innerHTML=Array.from(keys).sort(typeSort).map(k=>`<button class="chip ${cur.has(k)?'on':''}" data-v="${esc(k)}">${esc(typeLabel(k))}</button>`).join('')||'<span class="small muted">আগে অধ্যায় বাছাই করো</span>';
   };
+  const drawSub=async()=>{ const ids=sel(), box=$('bsubc');
+    if(ids.length!==1||!(META.learn||[]).includes(ids[0])){ box.style.display='none'; $('bsub').innerHTML=''; return; }
+    const ch=ids[0]; let list=LCACHE[ch]; if(!list){ try{ list=await call('lessons_get',{p_chapter:ch}); LCACHE[ch]=Array.isArray(list)?list:[]; list=LCACHE[ch]; }catch(e){ list=[]; } }
+    if(sel().length!==1||sel()[0]!==ch) return;
+    const subs=list.filter(l=>l.practice&&Array.isArray(l.practice.ans)&&l.practice.ans.length);
+    if(!subs.length){ box.style.display='none'; return; }
+    const cur=new Set((B.subs&&B.subs[ch])||[]);
+    $('bsub').innerHTML=subs.map(l=>`<button class="chip ${cur.has(l.id)?'on':''}" data-v="${esc(l.id)}">${esc(l.title)}</button>`).join(''); box.style.display=''; };
+  const subAns=()=>{ const ids=sel(); if(ids.length!==1||$('bsubc').style.display==='none') return null; const ch=ids[0], v=chipVals('bsub'); if(!v.length) return null;
+    const set=new Set(); (LCACHE[ch]||[]).filter(l=>v.includes(l.id)).forEach(l=>(l.practice.ans||[]).forEach(a=>set.add(a))); return {ch,ids:v,ans:[...set]}; };
+  chipMulti('bsub');
+  $('chs').addEventListener('change',drawSub); drawSub();
   $('chs').addEventListener('change',drawTypes);
   chipMulti('bt');
   const fill=p=>{ const s=scope(); boxes().forEach(b=>{ const c=chap(b.value); if(c.paper===p&&!b.disabled) b.checked=inScope(c,s); }); drawTypes(); };
@@ -285,10 +298,12 @@ function viewBuild(){
     if(!ids.length){ toast('অন্তত একটি অধ্যায় বাছাই করো।','err'); return; }
     const n=Math.min(100,Math.max(1,parseInt(toEn($('bnn').value),10)||20));
     const tm=Math.min(300,Math.max(0,parseInt(toEn($('bmm').value),10)||0));
-    const S={chapters:ids,types:chipVals('bt'),n,timeMin:tm,instant:chipVal('bi')==='1',board:$('bb').checked,alloc:chipVal('ba')||'weight'};
+    const sa=subAns(); const subs=Object.assign({},B.subs||{}); if(ids.length===1&&$('bsubc').style.display!=='none') subs[ids[0]]=sa?sa.ids:[];
+    const S={chapters:ids,types:chipVals('bt'),n,timeMin:tm,instant:chipVal('bi')==='1',board:$('bb').checked,alloc:chipVal('ba')||'weight',subs};
     store.set('bc_build',S);
-    const label=ids.length===1?chap(ids[0]).name:'নিজের মতো টেস্ট';
-    startRun({label,spec:{chapters:ids,types:S.types,n,board_only:S.board,alloc:S.alloc},timeSec:tm*60,instant:S.instant,kind:'practice',back:'#/build'});
+    let label=ids.length===1?chap(ids[0]).name:'নিজের মতো টেস্ট';
+    if(sa){ const t=(LCACHE[sa.ch]||[]).filter(l=>sa.ids.includes(l.id)).map(l=>l.title.replace(/\s*সমাস$/,'')); label+=' — '+t.join(', '); }
+    startRun({label,spec:{chapters:ids,types:S.types,n,board_only:S.board,alloc:S.alloc,ans:sa?sa.ans:[]},timeSec:tm*60,instant:S.instant,kind:'practice',back:'#/build'});
   };
 }
 
@@ -435,8 +450,13 @@ async function startRun(c){
     const p=Object.assign({s:tok(),d:DEV,label:c.label},c.spec||{});
     if(c.mode) p.mode=c.mode;
     if(c.ids) p.ids=c.ids;
+    const mx=c.mix&&Array.isArray(c.mix.ans)&&c.mix.ans.length&&c.mix.n>0&&!c.ids?c.mix:null;
+    if(mx) p.n=Math.max(1,(parseInt(p.n)||10)-mx.n);
     const r=await call('pr_start',{p});
     if(!r.ok) throw r.error;
+    if(mx){ try{ const r2=await call('pr_start',{p:Object.assign({},p,{ans:mx.ans,cats:[],n:mx.n})});
+      if(r2&&r2.ok&&r2.items.length){ const seen=new Set(r.items.map(x=>x.id)); const extra=r2.items.filter(x=>!seen.has(x.id));
+        const all=r.items.concat(extra); for(let i=all.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [all[i],all[j]]=[all[j],all[i]]; } r.items=all; } }catch(e){} }
     if(!r.items.length){ const sp=c.spec||{}; const why=sp.board_only?'বাছাই করা অধ্যায়ে এখনো কোনো <b>বোর্ড প্রশ্ন</b> নেই (নতুন পাঠে বোর্ড প্রশ্ন থাকে না)। “শুধু বোর্ড প্রশ্ন” টিক তুলে দিয়ে আবার চেষ্টা করো।':(sp.types&&sp.types.length?'বাছাই করা অধ্যায়ে এই ধরনের প্রশ্ন নেই। প্রশ্নের ধরন বদলে বা খালি রেখে আবার চেষ্টা করো।':'এই বাছাইয়ে এখনো কোনো প্রশ্ন নেই। অন্যভাবে বাছাই করে দেখো।');
       $view.innerHTML=`<div class="card"><p>${why}</p><a class="btn" href="${c.back||'#/'}">ফিরে যাও</a></div>`; return; }
     R={cfg:c,items:r.items,ans:{},res:{},fix:{},card:{},cur:0,start:Date.now(),done:false,multi:new Set(r.items.map(x=>x.chapter)).size>1};
@@ -797,12 +817,14 @@ async function viewLrn(ch,lid){
   (L.groups||[]).forEach(g=>{ h+=`<div class="basis">${esc(g.basis)}</div>`; (g.items||[]).forEach(it=>{ h+=`<div class="sub"><h4>${esc(it.name)}</h4>${it.def?`<div class="d">${rich(it.def)}</div>`:''}${(it.ex||[]).map(e=>`<div class="e">• ${sentence(e)}</div>`).join('')}</div>`; }); });
   if(L.traps&&L.traps.length) h+=`<div class="basis">যেখানে ভুল হয়</div>`+L.traps.map(t=>`<div class="trap"><div>${esc(t[0])}</div><div>${esc(t[1])}</div><div class="why">💡 ${esc(t[2])}</div></div>`).join('');
   if(L.exam) h+=`<div class="examtip">📝 <b>পরীক্ষায়: </b>${rich(L.exam)}</div>`;
-  const pr=L.practice||{}, n=Math.min(Math.max(parseInt(pr.n)||10,1),30);
-  h+=`<div class="card"><b>এই পাঠের ${toBn(n)}টি প্রশ্ন</b><p class="small muted">প্রতিটি উত্তরের সঙ্গে সঙ্গে ঠিক-ভুল আর ব্যাখ্যা দেখবে।</p>
+  const pr=L.practice||{}, n=Math.min(Math.max(parseInt(pr.n)||10,1),50);
+  const mixOn=pr.mix&&Array.isArray(pr.mix.ans)&&pr.mix.ans.length&&(+pr.mix.share>0);
+  const mk=mixOn?Math.min(n-1,Math.max(1,Math.round(n*(+pr.mix.share)))):0;
+  h+=`<div class="card"><b>এই পাঠের ${toBn(n)}টি প্রশ্ন</b><p class="small muted">${mk?`এর মধ্যে প্রায় ${toBn(mk)}টি এমন অন্য সমাস/শ্রেণির প্রশ্ন, যেগুলো এই পাঠের সঙ্গে গুলিয়ে যায় — সাবধানে উত্তর দাও। `:''}প্রতিটি উত্তরের সঙ্গে সঙ্গে ঠিক-ভুল আর ব্যাখ্যা দেখবে।</p>
   <button class="btn primary block" id="lq">অনুশীলন শুরু করো</button></div>
   <div class="navq">${prev?`<a class="btn" href="${base+encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="${base+encodeURIComponent(next.id)}">${esc(next.title)} →</a>`:''}</div></div>`;
   $view.innerHTML=h; window.scrollTo(0,0);
-  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],n},instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
+  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],n},mix:mk?{ans:pr.mix.ans,n:mk}:null,instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
 }
 
 // ───── স্যারের টেস্ট ─────
