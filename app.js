@@ -275,12 +275,12 @@ function viewBuild(){
     if(ids.length!==1||!(META.learn||[]).includes(ids[0])){ box.style.display='none'; $('bsub').innerHTML=''; return; }
     const ch=ids[0]; let list=LCACHE[ch]; if(!list){ try{ list=await call('lessons_get',{p_chapter:ch}); LCACHE[ch]=Array.isArray(list)?list:[]; list=LCACHE[ch]; }catch(e){ list=[]; } }
     if(sel().length!==1||sel()[0]!==ch) return;
-    const subs=list.filter(l=>l.practice&&Array.isArray(l.practice.ans)&&l.practice.ans.length);
+    const hasF=l=>l.practice&&['ans','kw','cats'].some(k=>Array.isArray(l.practice[k])&&l.practice[k].length); const subs=list.filter(hasF);
     if(!subs.length){ box.style.display='none'; return; }
     const cur=new Set((B.subs&&B.subs[ch])||[]);
     $('bsub').innerHTML=subs.map(l=>`<button class="chip ${cur.has(l.id)?'on':''}" data-v="${esc(l.id)}">${esc(l.title)}</button>`).join(''); box.style.display=''; };
   const subAns=()=>{ const ids=sel(); if(ids.length!==1||$('bsubc').style.display==='none') return null; const ch=ids[0], v=chipVals('bsub'); if(!v.length) return null;
-    const set=new Set(); (LCACHE[ch]||[]).filter(l=>v.includes(l.id)).forEach(l=>(l.practice.ans||[]).forEach(a=>set.add(a))); return {ch,ids:v,ans:[...set]}; };
+    const U={ans:new Set(),kw:new Set(),cats:new Set()}; (LCACHE[ch]||[]).filter(l=>v.includes(l.id)).forEach(l=>['ans','kw','cats'].forEach(k=>(l.practice[k]||[]).forEach(a=>U[k].add(a)))); return {ch,ids:v,ans:[...U.ans],kw:[...U.kw],cats:[...U.cats]}; };
   chipMulti('bsub');
   $('chs').addEventListener('change',drawSub); drawSub();
   $('chs').addEventListener('change',drawTypes);
@@ -302,8 +302,8 @@ function viewBuild(){
     const S={chapters:ids,types:chipVals('bt'),n,timeMin:tm,instant:chipVal('bi')==='1',board:$('bb').checked,alloc:chipVal('ba')||'weight',subs};
     store.set('bc_build',S);
     let label=ids.length===1?chap(ids[0]).name:'নিজের মতো টেস্ট';
-    if(sa){ const t=(LCACHE[sa.ch]||[]).filter(l=>sa.ids.includes(l.id)).map(l=>l.title.replace(/\s*সমাস$/,'')); label+=' — '+t.join(', '); }
-    startRun({label,spec:{chapters:ids,types:S.types,n,board_only:S.board,alloc:S.alloc,ans:sa?sa.ans:[]},timeSec:tm*60,instant:S.instant,kind:'practice',back:'#/build'});
+    if(sa){ const t=(LCACHE[sa.ch]||[]).filter(l=>sa.ids.includes(l.id)).map(l=>l.title.replace(/\s*সমাস$/,'').replace(/^.*?:\s*/,'')); label+=' — '+t.join(', '); }
+    startRun({label,spec:{chapters:ids,types:S.types,n,board_only:S.board,alloc:S.alloc,ans:sa?sa.ans:[],kw:sa?sa.kw:[],cats:sa?sa.cats:[]},timeSec:tm*60,instant:S.instant,kind:'practice',back:'#/build'});
   };
 }
 
@@ -454,7 +454,7 @@ async function startRun(c){
     if(mx) p.n=Math.max(1,(parseInt(p.n)||10)-mx.n);
     const r=await call('pr_start',{p});
     if(!r.ok) throw r.error;
-    if(mx){ try{ const r2=await call('pr_start',{p:Object.assign({},p,{ans:mx.ans,cats:[],n:mx.n})});
+    if(mx){ try{ const r2=await call('pr_start',{p:Object.assign({},p,{ans:mx.ans,cats:[],kw:[],n:mx.n})});
       if(r2&&r2.ok&&r2.items.length){ const seen=new Set(r.items.map(x=>x.id)); const extra=r2.items.filter(x=>!seen.has(x.id));
         const all=r.items.concat(extra); for(let i=all.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [all[i],all[j]]=[all[j],all[i]]; } r.items=all; } }catch(e){} }
     if(!r.items.length){ const sp=c.spec||{}; const why=sp.board_only?'বাছাই করা অধ্যায়ে এখনো কোনো <b>বোর্ড প্রশ্ন</b> নেই (নতুন পাঠে বোর্ড প্রশ্ন থাকে না)। “শুধু বোর্ড প্রশ্ন” টিক তুলে দিয়ে আবার চেষ্টা করো।':(sp.types&&sp.types.length?'বাছাই করা অধ্যায়ে এই ধরনের প্রশ্ন নেই। প্রশ্নের ধরন বদলে বা খালি রেখে আবার চেষ্টা করো।':'এই বাছাইয়ে এখনো কোনো প্রশ্ন নেই। অন্যভাবে বাছাই করে দেখো।');
@@ -824,7 +824,7 @@ async function viewLrn(ch,lid){
   <button class="btn primary block" id="lq">অনুশীলন শুরু করো</button></div>
   <div class="navq">${prev?`<a class="btn" href="${base+encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="${base+encodeURIComponent(next.id)}">${esc(next.title)} →</a>`:''}</div></div>`;
   $view.innerHTML=h; window.scrollTo(0,0);
-  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],types:Array.isArray(pr.types)?pr.types:[],n},mix:mk?{ans:pr.mix.ans,n:mk}:null,instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
+  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],types:Array.isArray(pr.types)?pr.types:[],kw:Array.isArray(pr.kw)?pr.kw:[],n},mix:mk?{ans:pr.mix.ans,n:mk}:null,instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
 }
 
 // ───── স্যারের টেস্ট ─────
