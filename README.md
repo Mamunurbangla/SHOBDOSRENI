@@ -42,9 +42,9 @@
 | `admin-bank.js` | প্রশ্নব্যাংক, প্রশ্ন লেখা-সম্পাদনা, আমদানি, রিপোর্ট |
 | `admin-students.js` | শিক্ষার্থী, রোল-নাম তালিকা, সিলেবাস, আমার চর্চা |
 | `admin-paper.js` | **প্রশ্নপত্র** (কাগজে পরীক্ষা): মডেলের ধরন (`PTPL`), লিখিত প্রশ্নের ঘর (`SLOTS`, `APS`), প্রশ্ন বাছাই, সম্পাদনা |
-| `admin-print.js`, `admin-print.css` | প্রশ্নপত্র, উত্তরমালা, OMR শিট ও উত্তর-ছাঁচের A4 ছাপা |
+| `admin-print.js`, `admin-print.css` | ছাপার পাতা: মাপ-ফাঁক-কলাম (`PDEF`, `STEPS`), পাতায় সাজানো (`layout`), নির্দিষ্ট পৃষ্ঠায় আঁটানো (`fitPages`), উত্তরমালা, OMR |
 | `admin-written.js` | সৃজনশীল ও লিখিত প্রশ্নের ভান্ডার |
-| `admin-fromfile.js` | নিজের ফাইল থেকে প্রশ্নপত্র (Claude-এর জন্য নির্দেশনা লেখা ও উত্তর পড়া) |
+| `admin-fromfile.js` | নিজের নির্দেশে প্রশ্ন বানানো ও বিগত সালের প্রশ্ন তোলা (Claude-এর জন্য নির্দেশনা `filePrompt`/`pastPrompt`, উত্তর পড়া `readPaperJson`) |
 | `admin-settings.js` | সেটিংস, প্যানেল চালু (`boot()`) |
 | `xlsx.js` | Excel ফাইলে ফল নামানো |
 
@@ -104,7 +104,9 @@
 ```
 
 - `p`-এর প্রথম দুটি (ক, খ) ফাঁকা রাখলে প্রশ্নপত্র বানানোর সময় প্রশ্নব্যাংকের জ্ঞানমূলক ও অনুধাবন থেকে বসে।
-- `slot`: shobdo_t, bakko_t, onubad, dinlipi, protibedon, email, abedon, sarangsho, bhab, songlap, golpo, probondho
+- বিগত সালের প্রশ্ন হলে `body`-তে `"src":"যশোর বোর্ড ২০২৪"` দিন।
+- অ্যাপের বাইরের লেখা (যেমন হৈমন্তী) হলে `chapter_id` বাদ দিয়ে `"slot":"হৈমন্তী"` দিন; তার বহুনির্বাচনি `"kind":"mcq"`, `body`: text, options, answer, explain, src।
+- `slot` (লিখিত): shobdo_t, bakko_t, onubad, dinlipi, protibedon, email, abedon, sarangsho, bhab, songlap, golpo, probondho
 
 ### অধ্যায়ের আইডি
 
@@ -116,6 +118,8 @@
 (`g_` গদ্য, `k_` কবিতা, `s_` উপন্যাস-নাটক, `b_` ব্যাকরণ)
 
 ---
+
+> প্যানেলের কোনো `.js` বা `.css` বদলালে `admin.html`-এর `?v=8` সংখ্যাটি এক বাড়িয়ে দিন, তাহলে ফোনে পুরোনো ফাইল আটকে থাকবে না।
 
 ## GitHub-এ পরিবর্তন তোলা
 

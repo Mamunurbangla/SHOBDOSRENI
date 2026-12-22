@@ -14,40 +14,88 @@ function setItems(items,set,seed){
 }
 const partItems=(D,p,set)=>p.k==='mcq'?p.secs.map(s=>({...s,items:setItems(s.items,set,String(PP&&PP.id||0))})):p.secs;
 
-// ── প্রশ্নপত্র ──
+// ── ছাপার মাপজোখ: প্রতিটি প্রশ্নপত্রে D.opt-এ জমা থাকে ──
+const PDEF={size:11,lh:1.44,ws:0,gap:.55,mg:12,cgap:8,paper:'A4',land:0,cols:2,mcols:2,mo:'auto',head:'full',keep:1,rule:1,pnum:1,font:'serif',tags:0,sets:1};
+const PSIZE={A4:[210,297],Legal:[216,356],Letter:[216,279],A5:[148,210]};
+const optOf=D=>({...PDEF,...D.opt});
+const MM=96/25.4;
+
+// ── প্রশ্নপত্রের টুকরো ──
 const codeBox=c=>c?`<span class="cb">বিষয় কোড: ${[...toBn(c)].map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:'';
-const setBox=(D,p,set)=>p&&p.k==='mcq'&&D.opt.sets>1?`<span class="cb">সেট: <i>${setN(set)}</i></span>`:'';
-function headHTML(D,p,set){ const H=D.head, t=D.join?H.time:p.time, m=D.join?H.marks:p.marks;
-  return `<div class="ph"><div class="p1">${esc(H.inst)}</div><div class="p2">${esc(H.exam)}</div>${H.cls?`<div class="p3">${esc(H.cls)}</div>`:''}<div class="p2 b">${esc(H.subject)}</div>${!D.join&&p.title?`<div class="p3 b">${esc(p.title)}</div>`:''}</div>
-  <div class="pm"><span>সময়: ${esc(t)}</span><span class="mid">${codeBox(H.code)}${setBox(D,D.join?D.parts.find(x=>x.k==='mcq'):p,set)}</span><span>পূর্ণমান: ${esc(m)}</span></div>${H.date?`<div class="pdt">তারিখ: ${esc(H.date)}</div>`:''}`; }
+const setBox=(D,p,set)=>p&&p.k==='mcq'&&optOf(D).sets>1?`<span class="cb">সেট: <i>${setN(set)}</i></span>`:'';
+function headHTML(D,p,set,O){ const H=D.head, t=D.join?H.time:p.time, m=D.join?H.marks:p.marks, pt=!D.join&&p.title?p.title:'';
+  const bar=`<div class="pm"><span>${t?'সময়: '+esc(t):''}</span><span class="mid">${codeBox(H.code)}${setBox(D,D.join?D.parts.find(x=>x.k==='mcq'):p,set)}</span><span>${m?'পূর্ণমান: '+esc(m):''}</span></div>`;
+  if(O.head==='mini') return `<div class="ph mini"><div class="p1">${esc(H.inst)}</div><div class="p2">${[H.exam,H.cls,H.date].filter(Boolean).map(esc).join(' · ')}</div><div class="p2 b">${[H.subject,pt].filter(Boolean).map(esc).join(' — ')}</div></div>${bar}`;
+  return `<div class="ph"><div class="p1">${esc(H.inst)}</div><div class="p2">${esc(H.exam)}</div>${H.cls?`<div class="p3">${esc(H.cls)}</div>`:''}<div class="p2 b">${esc(H.subject)}</div>${pt?`<div class="p3 b">${esc(pt)}</div>`:''}</div>${bar}${H.date?`<div class="pdt">তারিখ: ${esc(H.date)}</div>`:''}`; }
 const noteHTML=n=>n?`<div class="pn">[দ্রষ্টব্য: ${rich(n)}]</div>`:'';
 const visLen=s=>[...String(s)].filter(c=>!/[\u0981-\u0983\u09BC\u09BE-\u09CD\u09D7\u200c\u200d]/.test(c)).length;
-const tagOf=(D,it)=>D.opt.tags&&it.tags&&it.tags.length?` <span class="tg">[${esc(it.tags.slice(0,2).join('; '))}]</span>`:'';
-function mcqHTML(D,items,n0){
-  let n=n0, h='', i=0; while(i<items.length){ const it=items[i]; let g=[it]; if(it.grp){ while(items[i+g.length]&&items[i+g.length].grp===it.grp) g.push(items[i+g.length]); }
-    const q=g.map((x,k)=>{ const L=Math.max(...x.o.map(visLen)), lim=D.opt.mcols>1?[5,13]:[13,30]; return `<div class="mq"><span class="no">${toBn(n+k)}.</span><div>${rich(x.text)}${tagOf(D,x)}<div class="mo c${L<=lim[0]?4:L<=lim[1]?2:1}">${x.o.map((o,j)=>`<span><em>(${KKG[j]})</em> ${esc(o)}</span>`).join('')}</div></div></div>`; });
-    if(it.stem){ const a=n,b=n+g.length-1; h+=`<div class="mst"><div class="msh">নিচের উদ্দীপকটি পড়ো এবং ${a===b?toBn(a):b===a+1?toBn(a)+' ও '+toBn(b):toBn(a)+'–'+toBn(b)} নম্বর প্রশ্নের উত্তর দাও:</div><div class="msb">${rich(it.stem)}</div></div>`; }
-    h+=q.join(''); n+=g.length; i+=g.length; } return {h,n}; }
-const cqHTML=(it,n)=>`<div class="cq"><div class="cs"><span class="no">${toBn(n)}.</span><div>${rich(it.stem)}</div></div>${it.p.map((p,i)=>`<div class="cl"><span class="no">${KKG[i]}.</span><div>${rich(p.t)}</div><b>${toBn(it.m[i])}</b></div>`).join('')}</div>`;
-function wrHTML(it,n){ return `<div class="wr">${it.alts.map((a,i)=>{ const L=a.list?Math.max(...a.list.map(x=>visLen(x.q))):0, ll=a.long||L>22;
-  return `<div class="wa">${i?'<div class="or">অথবা,</div>':''}<div class="cl"><span class="no">${i?'':toBn(n)+'.'}</span><div>${it.alts.length>1?`(${KKG[i]}) `:''}${rich(a.t)}</div><b>${i?'':toBn(it.m)}</b></div>${a.para?`<div class="para">${rich(a.para)}</div>`:''}${a.list?(ll?`<div class="ll">${a.list.map((x,k)=>`<div><span>${a.lab==='k'?KHA[k]+'.':ROM[k]+'.'}</span><div>${rich(x.q)}</div></div>`).join('')}</div>`:`<div class="para lf">${a.list.map(x=>esc(x.q)).join(', ')}।</div>`):''}</div>`; }).join('')}</div>`; }
-function paperHTML(D,set){
-  let out='', n=1;
-  D.parts.forEach((p,pi)=>{ const first=!D.join||!pi; n=1; const col=p.k==='mcq'?D.opt.mcols:D.opt.cols;
-    out+=`<section class="part ${first?'np':''}">${first?headHTML(D,p,set):''}${D.join&&p.title?`<div class="pst">${esc(p.title)}</div>`:''}${noteHTML(p.note)}<div class="body k${col}">`;
-    partItems(D,p,set).forEach(s=>{ if(s.t) out+=`<div class="sh">${esc(s.t)}</div>`; if(p.k==='mcq'){ const r=mcqHTML(D,s.items,n); out+=r.h; n=r.n; } else s.items.forEach(it=>{ out+=p.k==='cq'?cqHTML(it,n):wrHTML(it,n); n++; }); });
-    out+='</div></section>'; });
+const tagOf=(O,it)=>O.tags&&it.tags&&it.tags.length?` <span class="tg">[${esc(it.tags.slice(0,2).join('; '))}]</span>`:'';
+// প্রতিটি “একক” (unit) এক কলামে অখণ্ড থাকে; fine থাকলে জায়গা কম পড়লে ছোট এককে ভাঙা যায়
+function mcqUnits(O,items,colMM){
+  const out=[], per=colMM/(O.size*.3528*.62); let n=1, i=0;
+  const one=(x,k)=>{ const L=Math.max(...x.o.map(visLen)), c=O.mo!=='auto'?+O.mo:L*4+16<=per?4:L*2+8<=per?2:1; return `<div class="mq"><span class="no">${toBn(k)}.</span><div>${rich(x.text)}${tagOf(O,x)}<div class="mo c${c}">${x.o.map((o,j)=>`<span><em>(${KKG[j]})</em> ${esc(o)}</span>`).join('')}</div></div></div>`; };
+  while(i<items.length){ const it=items[i], g=[it]; if(it.grp) while(items[i+g.length]&&items[i+g.length].grp===it.grp) g.push(items[i+g.length]);
+    let pre=''; if(it.stem){ const a=n,b=n+g.length-1; pre=`<div class="mst"><div class="msh">নিচের উদ্দীপকটি পড়ো এবং ${a===b?toBn(a):b===a+1?toBn(a)+' ও '+toBn(b):toBn(a)+'–'+toBn(b)} নম্বর প্রশ্নের উত্তর দাও:</div><div class="msb">${rich(it.stem)}</div></div>`; }
+    g.forEach((x,k)=>out.push({at:x._at,brk:x.brk,xg:x.xg,html:(k?'':pre)+one(x,n+k),last:1})); n+=g.length; i+=g.length; }
   return out; }
+function cqUnits(O,it,n){ const st=`<div class="cs"><span class="no">${toBn(n)}.</span><div>${rich(it.stem)}${tagOf(O,it)}</div></div>`, L=it.p.map((p,i)=>`<div class="cl s"><span class="no">${KKG[i]}.</span><div>${rich(p.t)}</div><b>${toBn(it.m[i])}</b></div>`);
+  const fine=[{html:st+L[0]},...L.slice(1).map(h=>({html:h}))]; return [{html:st+L.join(''),fine}]; }
+function wrUnits(O,it,n){
+  return it.alts.map((a,i)=>{ const L=a.list?Math.max(...a.list.map(x=>visLen(x.q))):0, ll=a.long||L>22;
+    const hd=`${i?'<div class="or">অথবা,</div>':''}<div class="cl"><span class="no">${i?'':toBn(n)+'.'}</span><div>${it.alts.length>1?`(${KKG[i]}) `:''}${rich(a.t)}</div><b>${i?'':toBn(it.m)}</b></div>${a.para?`<div class="para">${rich(a.para)}</div>`:''}`;
+    if(!a.list||!a.list.length) return {html:hd}; if(!ll) return {html:hd+`<div class="para lf">${a.list.map(x=>esc(x.q)).join(', ')}।</div>`};
+    const rows=a.list.map((x,k)=>`<div class="ll"><span>${a.lab==='k'?KHA[k]+'.':ROM[k]+'.'}</span><div>${rich(x.q)}</div></div>`); return {html:hd+rows.join(''),fine:[{html:hd+rows[0]},...rows.slice(1).map(h=>({html:h}))]}; }); }
+// একটি সেটের পুরো প্রশ্নপত্র → প্রবাহের তালিকা
+function flowsOf(D,set,O){
+  const W=(O.land?PSIZE[O.paper][1]:PSIZE[O.paper][0])-2*O.mg;
+  return D.parts.map((p,pi)=>{ const k=Math.max(1,+(p.k==='mcq'?O.mcols:O.cols)||1), cw=(W-(k-1)*O.cgap)/k, first=!D.join||!pi; let U=[], n=1;
+    const secs=p.secs.map((s,si)=>({...s,items:s.items.map((x,ii)=>({...x,_at:`${pi}:${si}:${ii}`}))}));
+    (p.k==='mcq'?secs.map(s=>({...s,items:setItems(s.items,set,String(PP&&PP.id||0)).map(x=>set?{...x,brk:0,xg:0}:x)})):secs).forEach(s=>{ let v=[];
+      if(p.k==='mcq') v=mcqUnits(O,s.items,cw); else s.items.forEach(it=>{ let u=p.k==='cq'?cqUnits(O,it,n):wrUnits(O,it,n); if(!O.keep) u=u.flatMap(x=>x.fine||[x]); u=u.map(x=>({...x,at:it._at})); u[0].brk=it.brk; u[u.length-1].last=1; u[u.length-1].xg=it.xg; v.push(...u); n++; });
+      if(s.t&&v.length){ const h=`<div class="sh">${esc(s.t)}</div>`; v[0]={...v[0],html:h+v[0].html,...(v[0].fine?{fine:v[0].fine.map((f,i)=>i?f:{html:h+f.html})}:{})}; } U.push(...v); });
+    return {fresh:first,head:first?headHTML(D,p,set,O):'',mid:(D.join&&p.title?`<div class="pst">${esc(p.title)}</div>`:'')+noteHTML(p.note),cols:k,cw,units:U}; }).filter(f=>f.units.length||f.head); }
+
+// ── পাতায় সাজানো: মেপে মেপে কলাম ভরা হয়, তাই প্রিভিউ আর ছাপা হুবহু এক ──
+const cssv=O=>`--fs:${O.size}pt;--lh:${O.lh};--ws:${O.ws}em;--gap:${O.gap}em`;
+function measurer(O){ const m=document.createElement('div'); m.className='sheet fs mz f-'+O.font; m.style.cssText=cssv(O); document.body.appendChild(m);
+  return {h:(l,w)=>{ m.style.width=w*MM+'px'; m.innerHTML=l.map(x=>`<div class="u">${x}</div>`).join(''); return [...m.children].map(e=>e.getBoundingClientRect().height); },end:()=>m.remove()}; }
+const uh=(u,O)=>u.html+(u.last?`<div class="ug" style="height:calc(var(--gap) + ${(+u.xg||0)}em)"></div>`:'');
+function layout(D,set,O){
+  const [pw,ph]=O.land?[PSIZE[O.paper][1],PSIZE[O.paper][0]]:PSIZE[O.paper], W=pw-2*O.mg, H=(ph-2*O.mg-.6)*MM, M=measurer(O), pages=[], gp=O.size*O.gap*96/72; let pg=null, used=0, grp=0;
+  const np=()=>{ pg={parts:[],grp}; pages.push(pg); used=0; };
+  const fillC=(U,i,h,k)=>{ const c=[]; let j=i; for(let q=0;q<k;q++){ let y=0; const l=[]; while(j<U.length){ const u=U[j]; if(u.brk&&j>i&&(l.length||u.brk==='page')) break; if(y+u.h-(u.last?gp:0)>h+.5) break; l.push(u); y+=u.h; j++; } c.push(l); if(U[j]&&U[j].brk==='page'&&j>i) break; } return {c,j}; };
+  try{ flowsOf(D,set,O).forEach(f=>{
+    if(f.fresh||!pg){ grp++; np(); }
+    const put=h=>{ if(!h) return 0; const y=M.h([h],W)[0]; return y; };
+    let U=f.units, hs=M.h(U.map(u=>uh(u,O)),f.cw); U=U.flatMap((u,i)=>{ if(u.fine&&hs[i]>H*.62){ const l=u.fine.map((x,j)=>({...x,at:u.at,...(j?{}:{brk:u.brk}),...(j===u.fine.length-1?{last:u.last,xg:u.xg}:{})})); const h2=M.h(l.map(x=>uh(x,O)),f.cw); return l.map((x,j)=>({...x,h:h2[j]})); } return [{...u,h:hs[i]}]; });
+    const hh=put(f.head), mh=put(f.mid), need=hh+mh+Math.min(U.length?U[0].h:0,H*.5); if(used&&used+need>H) np();
+    if(f.head){ pg.parts.push({w:f.head}); used+=hh; } if(f.mid){ pg.parts.push({w:f.mid}); used+=mh; }
+    let i=0; while(i<U.length){ let av=H-used; let r=fillC(U,i,av,f.cols);
+      if(r.j===i){ if(used>0&&(U[i].h<=H||used>H*.3)){ np(); continue; } r={c:[[U[i]]],j:i+1}; }   // এক কলামের চেয়েও বড় একক: একাই বসে
+      if(r.j>=U.length&&f.cols>1&&!U.slice(i).some((u,x)=>x&&u.brk)){ let lo=0, hi=av; for(let t=0;t<14;t++){ const m=(lo+hi)/2; fillC(U,i,m,f.cols).j>=U.length?hi=m:lo=m; } r=fillC(U,i,hi,f.cols); }
+      const hgt=Math.max(...r.c.map(l=>l.reduce((a,u)=>a+u.h,0))); while(r.c.length<f.cols) r.c.push([]);
+      pg.parts.push({c:r.c,cw:f.cw,h:Math.min(hgt,av)}); used+=hgt; i=r.j; if(i<U.length) np(); } }); }finally{ M.end(); }
+  return {pages,pw,ph}; }
+function pagesHTML(L,O){ const cnt={}, tot={}; L.pages.forEach(p=>tot[p.grp]=(tot[p.grp]||0)+1);
+  return L.pages.map(p=>{ cnt[p.grp]=(cnt[p.grp]||0)+1; return `<div class="pgx" style="width:${L.pw}mm;height:${L.ph-.5}mm;padding:${O.mg}mm">${p.parts.map(x=>x.w?`<div class="u">${x.w}</div>`:`<div class="cr ${O.rule&&x.c.filter(l=>l.length).length>1?'rl':''}" style="gap:${O.cgap}mm;--cg:${O.cgap}mm;min-height:${x.h.toFixed(1)}px">${x.c.map(l=>`<div class="cc" style="width:${x.cw}mm">${l.map(u=>`<div class="u" ${u.at?`data-at="${u.at}"`:''}>${uh(u,O)}</div>`).join('')}</div>`).join('')}</div>`).join('')}${O.pnum&&tot[p.grp]>1?`<div class="pno" style="bottom:${Math.max(2,O.mg/2-2)}mm">${toBn(cnt[p.grp])}</div>`:''}</div>`; }).join(''); }
+const setList=D=>Array.from({length:optOf(D).sets},(_,i)=>i);
+const pageCount=(D,O)=>Math.max(...setList(D).map(s=>layout(D,s,O).pages.length));
+// নির্দিষ্ট পৃষ্ঠায় আঁটানো: আগে ফাঁক, তারপর অক্ষর কমে; দরকারে শিরোনাম ছোট হয়, প্রশ্ন ভাঙতে দেওয়া হয়, শেষে কলাম বাড়ে
+function fitPages(D,N){
+  const O=optOf(D), base={...O,size:D.base||PDEF.size,lh:PDEF.lh,ws:0,gap:PDEF.gap,mg:PDEF.mg,cgap:PDEF.cgap}, mix=(a,b,t)=>a+(b-a)*t, r=(x,n)=>Math.round(x*n)/n;
+  const at=(b,t)=>{ const a=Math.min(1,t*2), c=Math.max(0,t*2-1); return {...b,lh:r(mix(PDEF.lh,1.2,a),100),gap:r(mix(PDEF.gap,.15,a),100),mg:r(mix(PDEF.mg,7,a),2),cgap:r(mix(PDEF.cgap,5,a),2),ws:r(mix(0,-.04,a),100),size:r(mix(b.size,8,c),4)}; };
+  for(const b of [base,{...base,head:'mini'},{...base,head:'mini',keep:0},{...base,head:'mini',keep:0,cols:Math.max(2,+O.cols),mcols:Math.max(3,+O.mcols)}]){ if(pageCount(D,at(b,1))>N) continue; let lo=0, hi=1; if(pageCount(D,at(b,0))<=N) hi=0; else for(let i=0;i<7;i++){ const m=(lo+hi)/2; pageCount(D,at(b,m))<=N?hi=m:lo=m; } return {ok:1,o:at(b,hi),mini:b.head!==O.head,split:b.keep!==O.keep}; }
+  return {ok:0,min:pageCount(D,at({...base,head:'mini',keep:0,cols:Math.max(2,+O.cols),mcols:Math.max(3,+O.mcols)},1))}; }
 
 // ── উত্তরমালা ──
 function keyHTML(D){
   const H=D.head; let out=`<section class="part np"><div class="ph"><div class="p2 b">উত্তরমালা — ${esc(H.exam)}</div><div class="p3">${esc(H.subject)}${H.cls?' · '+esc(H.cls):''} · শুধু শিক্ষকের জন্য</div></div>`, n=1;
   D.parts.forEach(p=>{ n=1; if(p.title||D.parts.length>1) out+=`<div class="pst">${esc(p.title||'লিখিত')}</div>`;
-    if(p.k==='mcq'){ const N=p.secs.reduce((a,s)=>a+s.items.length,0), S=Array.from({length:D.opt.sets},(_,i)=>partItems(D,p,i).flatMap(s=>s.items)), per=15;
+    if(p.k==='mcq'){ const N=p.secs.reduce((a,s)=>a+s.items.length,0), S=Array.from({length:optOf(D).sets},(_,i)=>partItems(D,p,i).flatMap(s=>s.items)), per=15;
       for(let a=0;a<N;a+=per){ const ix=Array.from({length:Math.min(per,N-a)},(_,k)=>a+k), pad=t=>`<${t}></${t}>`.repeat(N>per?per-ix.length:0); out+=`<table class="kt"><tr><th>প্রশ্ন</th>${ix.map(i=>`<th>${toBn(n+i)}</th>`).join('')}${pad('th')}</tr>${S.map((l,s)=>`<tr><td>${S.length>1?'সেট '+setN(s):'উত্তর'}</td>${ix.map(i=>`<td><b>${KKG[l[i].o.indexOf(l[i].a)]||'?'}</b></td>`).join('')}${pad('td')}</tr>`).join('')}</table>`; }
       const ex=S[0].map((x,i)=>x.ex?`<div class="ke"><b>${toBn(n+i)}.</b> ${esc(x.a)} — ${rich(x.ex)}</div>`:'').join(''); if(ex) out+=`<div class="pst sm">ব্যাখ্যা${S.length>1?' (সেট ক-এর ক্রম)':''}</div><div class="body k2 kx">${ex}</div>`; n+=N; }
     else p.secs.forEach(s=>{ if(s.t) out+=`<div class="sh">${esc(s.t)}</div>`; s.items.forEach(it=>{
-      if(p.k==='cq') out+=`<div class="ka"><b>${toBn(n)}. ${it.ch?esc(chName(it.ch)):''}</b>${it.p.map((x,i)=>x.a?`<div>${KKG[i]}. ${rich(x.a)}</div>`:'').join('')}</div>`;
+      if(p.k==='cq') out+=`<div class="ka"><b>${toBn(n)}. ${it.ch?esc(nmOf(it.ch)):''}</b>${it.p.map((x,i)=>x.a?`<div>${KKG[i]}. ${rich(x.a)}</div>`:'').join('')}</div>`;
       else out+=`<div class="ka"><b>${toBn(n)}. ${esc((slotOf(it.slot)||{t:''}).t)}</b>${it.alts.map((a,i)=>`<div>${it.alts.length>1?`(${KKG[i]}) `:''}${a.list?a.list.map((x,k)=>x.a?`${a.lab==='k'?KHA[k]:ROM[k]}. ${plain(x.q)===x.q?esc(x.q):rich(x.q)} → <b>${esc(x.a)}</b>`:'').filter(Boolean).join('; '):a.a?rich(a.a):'<i>মুক্ত উত্তর</i>'}</div>`).join('')}</div>`;
       n++; }); }); });
   return out+'</section>'; }
@@ -69,38 +117,59 @@ function omrSVG(o){ // o:{head,n,digits,set,sets,ans}
   if(!o.key){ ln(14,H-13.5,54,H-13.5); tx(34,H-9.5,3,'পরীক্ষার্থীর স্বাক্ষর','middle'); ln(W-54,H-13.5,W-14,H-13.5); tx(W-34,H-9.5,3,'কক্ষ পরিদর্শকের স্বাক্ষর','middle'); }
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${T.join('')}</svg>`; }
 const mcqAll=(D,set)=>D.parts.filter(p=>p.k==='mcq').flatMap(p=>partItems(D,p,set).flatMap(s=>s.items));
-function omrPages(D,key){ const n=PV.n||mcqAll(D,0).length, base={head:D.head,n,digits:D.omr.digits,sets:D.opt.sets}, two=D.omr.per===2; let l;
-  if(key) l=(PV.set==='all'?Array.from({length:D.opt.sets},(_,i)=>i):[PV.set]).map(s=>omrSVG({...base,key:1,set:s,ans:mcqAll(D,s).map(q=>q.o.indexOf(q.a))}));
+function omrPages(D,key){ const n=PV.n||mcqAll(D,0).length, base={head:D.head,n,digits:D.omr.digits,sets:optOf(D).sets}, two=D.omr.per===2; let l;
+  if(key) l=(PV.set==='all'?setList(D):[PV.set]).map(s=>omrSVG({...base,key:1,set:s,ans:mcqAll(D,s).map(q=>q.o.indexOf(q.a))}));
   else { const one=omrSVG(base); return `<div class="om ${two?'o2':''}">${one}${two?one:''}</div>`; }
   if(!two) return l.map(s=>`<div class="om">${s}</div>`).join(''); let h=''; for(let i=0;i<l.length;i+=2) h+=`<div class="om o2">${l[i]}${l[i+1]||''}</div>`; return h; }
 
 // ── প্রিভিউ ও ছাপা ──
 const FN={q:'প্রশ্নপত্র',key:'উত্তরমালা',omr:'OMR শিট',omrkey:'OMR উত্তর-ছাঁচ'};
+const STEPS=[['size','অক্ষর',.5,6,20,v=>toBn(v)],['lh','লাইনের ফাঁক',.04,1,2.4,v=>toBn(v.toFixed(2))],['ws','শব্দের ফাঁক',.02,-.12,.6,v=>(v>0?'+':v<0?'−':'')+toBn(Math.abs(Math.round(v*100)))],['gap','প্রশ্নের ফাঁক',.1,0,4,v=>toBn(v.toFixed(1))],['mg','পাতার মার্জিন',1,5,30,v=>toBn(v)+' মিমি'],['cgap','কলামের ফাঁক',1,2,20,v=>toBn(v)+' মিমি']];
 function openPrint(kind,D0){
-  const D=D0||PP.data; PV.kind=kind; PV.set=0; if(!D0) PV.n=0; const isO=kind==='omr'||kind==='omrkey', save=()=>{ if(!D0) psave(1); };
-  const hasM=D.parts.some(p=>p.k==='mcq'); if(isO&&!PV.n&&!mcqAll(D,0).length) return toast('এই প্রশ্নপত্রে বহুনির্বাচনি প্রশ্ন নেই','err');
-  if(kind!=='q'&&kind!=='omr'&&hasM&&mcqAll(D,0).some(q=>q.o.indexOf(q.a)<0)) toast('কোনো একটি বহুনির্বাচনি প্রশ্নে সঠিক উত্তর ঠিক করা নেই','err');
+  const D=D0||PP.data; PV.kind=kind; PV.set=0; if(!D0) PV.n=0; const isO=kind==='omr'||kind==='omrkey', isQ=kind==='q', save=()=>{ if(!D0) psave(1); };
+  const hasM=D.parts.some(p=>p.k==='mcq'), hasW=D.parts.some(p=>p.k!=='mcq'); if(isO&&!PV.n&&!mcqAll(D,0).length) return toast('এই প্রশ্নপত্রে বহুনির্বাচনি প্রশ্ন নেই','err');
+  if(!isQ&&kind!=='omr'&&hasM&&mcqAll(D,0).some(q=>q.o.indexOf(q.a)<0)) toast('কোনো একটি বহুনির্বাচনি প্রশ্নে সঠিক উত্তর ঠিক করা নেই','err');
   const w=document.createElement('div'); w.id='pv'; const grp=(id,l,v)=>`<div class="chips" id="${id}">${l.map(([a,b])=>`<button class="chip ${String(a)===String(v)?'on':''}" data-v="${a}">${b}</button>`).join('')}</div>`;
-  const sets=D.opt.sets>1&&hasM&&(kind==='q'||kind==='omrkey');
-  w.innerHTML=`<div class="pvb"><div class="row" style="flex-wrap:nowrap"><button class="btn sm" id="pvx">← ফিরুন</button><b style="flex:1;text-align:center">${FN[kind]}</b><button class="btn sm primary" id="pvp">⬇ PDF / প্রিন্ট</button></div>
-   <div class="row pvo">${sets?grp('pvs',[...Array.from({length:D.opt.sets},(_,i)=>[i,'সেট '+setN(i)]),['all','সব সেট']],0):''}${kind==='q'?`<button class="btn sm" id="pvm">অ−</button><button class="btn sm" id="pvq">অ+</button>`:''}${kind==='q'&&D.parts.some(p=>p.k!=='mcq')?grp('pvc',[[1,'১ কলাম'],[2,'২ কলাম']],D.opt.cols):''}${isO?grp('pvd',[[1,'পাতায় ১টি'],[2,'পাতায় ২টি']],D.omr.per)+(kind==='omr'?`<label class="small">রোল <select id="pvr" class="in" style="width:auto;display:inline-block;padding:4px">${[2,3,4,5,6,7,8].map(x=>`<option value="${x}" ${x===D.omr.digits?'selected':''}>${toBn(x)} অঙ্ক</option>`).join('')}</select></label>`:''):''}<span class="small muted" id="pvn"></span></div>
-   <div class="small muted">পরের পর্দায় প্রিন্টার হিসেবে <b>Save as PDF</b> বাছলে PDF নামবে।</div></div><div class="pvw"><div id="pvd0"></div></div><style id="pvst"></style>`;
-  document.body.appendChild(w); document.body.classList.add('pvon'); const q=id=>w.querySelector('#'+id), old=document.title;
-  function draw(){ const land=isO&&D.omr.per===2; q('pvst').textContent=isO?`@page{size:A4 ${land?'landscape':'portrait'};margin:0}`:`@page{size:A4;margin:12mm 12mm 14mm;@bottom-center{content:counter(page,bengali);font-size:9pt}}`;
-    const el=q('pvd0'); el.className='sheet '+(isO?'os '+(land?'land':''):'fs f-'+D.opt.font); el.style.setProperty('--fs',D.opt.size+'pt');
-    el.innerHTML=isO?omrPages(D,kind==='omrkey'):kind==='key'?keyHTML(D):PV.set==='all'?Array.from({length:D.opt.sets},(_,i)=>paperHTML(D,i)).join(''):paperHTML(D,PV.set);
-    const vw=Math.min(window.innerWidth-16,900), pw=(land?297:210)*96/25.4; el.style.zoom=Math.min(1,vw/pw);
-    if(!isO){ let mm=0; el.querySelectorAll('.part.np').forEach(s=>{ let h=0, x=s; do{ h+=x.offsetHeight; x=x.nextElementSibling; }while(x&&!x.classList.contains('np')); mm+=Math.max(1,Math.ceil(h/((297-26)*96/25.4)-.04)); }); q('pvn').textContent='প্রায় '+toBn(mm)+' পৃষ্ঠা'; } }
+  const nset=optOf(D).sets, sets=nset>1&&hasM&&(isQ||kind==='omrkey');
+  w.innerHTML=`<div class="pvb"><div class="row" style="flex-wrap:nowrap"><button class="btn sm" id="pvx">← ফিরুন</button><b style="flex:1;text-align:center">${FN[kind]} <span class="small muted" id="pvn"></span></b><button class="btn sm primary" id="pvp">⬇ PDF / প্রিন্ট</button></div>
+   <div class="row pvo">${isQ?`<span class="small">পৃষ্ঠায় আঁটান:</span><div class="chips" id="pvf">${[1,2,3,4].map(n=>`<button class="chip" data-v="${n}">${toBn(n)}</button>`).join('')}</div><button class="btn sm" id="pvl">⚙ সাজানো</button>`:''}${sets?grp('pvs',[...setList(D).map(i=>[i,'সেট '+setN(i)]),['all','সব সেট']],0):''}${isO?grp('pvd',[[1,'পাতায় ১টি'],[2,'পাতায় ২টি']],D.omr.per)+(kind==='omr'?`<label class="small">রোল <select id="pvr" class="in" style="width:auto;display:inline-block;padding:4px">${[2,3,4,5,6,7,8].map(x=>`<option value="${x}" ${x===D.omr.digits?'selected':''}>${toBn(x)} অঙ্ক</option>`).join('')}</select></label>`:''):''}</div>
+   <div id="pvc" class="pvc" hidden></div></div><div class="pvw"><div id="pvd0"></div><p class="pvh">${isQ?'কোনো প্রশ্নে চাপ দিলে সেটি এখানেই সম্পাদনা, সরানো বা নতুন পাতায় নেওয়া যাবে।<br>':''}PDF পেতে “PDF / প্রিন্ট” চেপে প্রিন্টার হিসেবে <b>Save as PDF</b> বাছুন।</p></div><div class="pvi" id="pvi" hidden></div><style id="pvst"></style>`;
+  document.body.appendChild(w); document.body.classList.add('pvon'); const q=id=>w.querySelector('#'+id), old=document.title; let sel=null;
+  function draw(){ const O=optOf(D), land=isO&&D.omr.per===2, [a,b]=PSIZE[O.paper], pw=isQ?(O.land?b:a):land?297:210, ph=isQ?(O.land?a:b):land?210:297;
+    q('pvst').textContent=kind==='key'?'@page{size:A4;margin:12mm}':`@page{size:${pw}mm ${ph}mm;margin:0}`;
+    const el=q('pvd0'); el.className='sheet '+(isO?'os '+(land?'land':''):isQ?'fs pgs f-'+O.font:'fs ks f-'+O.font); el.style.cssText=isO?'':isQ?cssv(O)+`;width:${pw}mm`:`--fs:${Math.min(11,O.size)}pt;--lh:1.44;--ws:0em;--gap:.5em`;
+    if(isQ){ const Ls=(PV.set==='all'?setList(D):[PV.set]).map(s=>layout(D,s,O)); el.innerHTML=Ls.map(L=>pagesHTML(L,O)).join(''); const n=Ls[0].pages.length; q('pvn').textContent='· '+toBn(n)+' পৃষ্ঠা'+(Ls.length>1?' × '+toBn(Ls.length)+' সেট':''); w.querySelectorAll('#pvf .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===n)); if(sel) mark(); }
+    else el.innerHTML=isO?omrPages(D,kind==='omrkey'):keyHTML(D);
+    el.style.zoom=Math.min(1,Math.min(window.innerWidth-16,900)/(pw*MM)); if(!q('pvc').hidden) ctl(); }
+  function ctl(){ const O=optOf(D), sg=(k,l,opts)=>`<div class="pcr"><span>${l}</span><div class="chips">${opts.map(([v,t])=>`<button class="chip" data-o="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`.replace(/<button class="chip" data-o="(\w+)" data-v="([^"]*)"/g,(m,a,b)=>String(O[a])===b?m.replace('class="chip"','class="chip on"'):m);
+    const y=q('pvc').scrollTop; q('pvc').innerHTML=`<div class="pst2">${STEPS.map(([k,l,,,,f])=>`<div class="stp"><span>${l}</span><button class="btn sm" data-s="${k}:-1" aria-label="${l} কমান">−</button><b>${f(+O[k])}</b><button class="btn sm" data-s="${k}:1" aria-label="${l} বাড়ান">+</button></div>`).join('')}</div>
+      ${hasW?sg('cols','সৃজনশীল/লিখিত',[[1,'১ কলাম'],[2,'২ কলাম'],[3,'৩ কলাম']]):''}${hasM?sg('mcols','বহুনির্বাচনি',[[1,'১ কলাম'],[2,'২ কলাম'],[3,'৩ কলাম'],[4,'৪ কলাম']])+sg('mo','বিকল্পের সাজ',[['auto','নিজে থেকে'],[4,'এক লাইনে ৪টি'],[2,'দুটি করে'],[1,'নিচে নিচে']]):''}
+      ${sg('keep','প্রশ্ন ভাঙা',[[1,'পুরো প্রশ্ন একসঙ্গে'],[0,'ভাঙতে দিন (জায়গা বাঁচে)']])}${sg('head','শিরোনাম',[['full','পূর্ণ'],['mini','সংক্ষিপ্ত']])}${D.parts.length>1?`<div class="pcr"><span>অংশগুলো</span><div class="chips"><button class="chip ${D.join?'':'on'}" data-jn="0">আলাদা কাগজে</button><button class="chip ${D.join?'on':''}" data-jn="1">একই কাগজে</button></div></div>`:''}
+      ${sg('paper','কাগজ',[['A4','A4'],['Legal','Legal'],['Letter','Letter'],['A5','A5']])}${sg('land','দিক',[[0,'লম্বালম্বি'],[1,'আড়াআড়ি']])}${sg('font','হরফ',[['serif','বইয়ের মতো'],['sans','সাধারণ']])}${sg('rule','কলামের মাঝে দাগ',[[1,'থাকবে'],[0,'থাকবে না']])}${sg('pnum','পৃষ্ঠা নম্বর',[[1,'থাকবে'],[0,'থাকবে না']])}
+      <button class="btn sm" data-reset>↺ সব মাপ আগের মতো করুন</button>`; q('pvc').scrollTop=y; }
+  const setO=(k,v)=>{ D.opt[k]=v; if(k==='size') D.base=v; save(); draw(); };
+  if(isQ){ q('pvl').onclick=()=>{ q('pvc').hidden=!q('pvc').hidden; q('pvl').classList.toggle('primary',!q('pvc').hidden); if(!q('pvc').hidden) ctl(); };
+    q('pvc').onclick=e=>{ const s=e.target.closest('[data-s]'), o=e.target.closest('[data-o]'), j=e.target.closest('[data-jn]'), O=optOf(D);
+      if(s){ const [k,d]=s.dataset.s.split(':'), [, ,st,mn,mx]=STEPS.find(x=>x[0]===k); setO(k,Math.round(Math.min(mx,Math.max(mn,+O[k]+st*d))*100)/100); } else if(o){ const v=o.dataset.v; setO(o.dataset.o,/^\d+$/.test(v)?+v:v); } else if(j){ D.join=+j.dataset.jn; save(); draw(); }
+      else if(e.target.closest('[data-reset]')){ ['size','lh','ws','gap','mg','cgap','head','keep','mo','paper','land'].forEach(k=>D.opt[k]=PDEF[k]); D.base=PDEF.size; save(); draw(); } };
+    q('pvf').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const N=+b.dataset.v, F=fitPages(D,N), sep=D.join?1:D.parts.length;
+      if(!F.ok) return toast(N<sep?`অংশগুলো আলাদা কাগজে আছে, তাই অন্তত ${toBn(sep)} পৃষ্ঠা লাগবে। “⚙ সাজানো” থেকে “একই কাগজে” বাছলে কমানো যাবে।`:`এত প্রশ্ন ${toBn(N)} পৃষ্ঠায় পড়ার মতো মাপে ধরবে না; সবচেয়ে কমে ${toBn(F.min)} পৃষ্ঠা। কয়েকটি প্রশ্ন কমান বা কলাম বাড়িয়ে দেখুন।`,'err');
+      Object.assign(D.opt,F.o); save(); draw(); toast(`${toBn(pageCount(D,optOf(D)))} পৃষ্ঠায় সাজানো হয়েছে। অক্ষরের মাপ ${toBn(F.o.size)}${F.o.size<9?' — একটু ছোট, ছাপার আগে দেখে নিন':''}`,F.o.size<9?'':'ok'); };
+    if(!D0) q('pvd0').onclick=e=>{ const u=e.target.closest('[data-at]'); if(!u) return; sel=sel===u.dataset.at?null:u.dataset.at; mark(); }; }
+  function mark(){ w.querySelectorAll('.u.sel').forEach(x=>x.classList.remove('sel')); const b=q('pvi'); if(!sel){ b.hidden=true; return; } w.querySelectorAll(`[data-at="${sel}"]`).forEach(x=>x.classList.add('sel')); const it=itemAt(sel); if(!it){ sel=null; b.hidden=true; return; }
+    b.hidden=false; b.innerHTML=`<button class="btn sm" data-i="ed">✏️ সম্পাদনা</button><button class="btn sm" data-i="re">🔄 বদলান</button><button class="btn sm" data-i="up">↑</button><button class="btn sm" data-i="dn">↓</button><button class="btn sm ${it.brk==='page'?'primary':''}" data-i="page">নতুন পাতা থেকে</button><button class="btn sm ${it.brk==='col'?'primary':''}" data-i="col">নতুন কলাম থেকে</button><button class="btn sm" data-i="x-">ফাঁক −</button><button class="btn sm" data-i="x+">নিচে ফাঁক +</button><button class="btn sm" data-i="rm">🗑 বাদ</button><button class="btn sm" data-i="no">✕</button>`; }
+  q('pvi').onclick=async e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const op=b.dataset.i, it=itemAt(sel), done=at=>{ if(at!==undefined) sel=at; save(); drawItems(); draw(); mark(); };
+    if(op==='no'){ sel=null; return mark(); } if(op==='page'||op==='col'){ if(it.brk===op) delete it.brk; else it.brk=op; return done(); }
+    if(op==='x+'||op==='x-'){ it.xg=Math.min(30,Math.max(0,(+it.xg||0)+(op==='x+'?1:-1))); return done(); } b.disabled=true; await itemOp(op,sel,done); b.disabled=false; };
   const pick=(id,cb)=>{ const c=q(id); if(c) c.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b)); cb(b.dataset.v); draw(); }; };
-  pick('pvs',v=>{ PV.set=v==='all'?'all':+v; }); pick('pvc',v=>{ D.opt.cols=+v; save(); }); pick('pvd',v=>{ D.omr.per=+v; save(); });
-  if(q('pvm')) q('pvm').onclick=()=>{ D.opt.size=Math.max(8,+D.opt.size-.5); save(); draw(); }; if(q('pvq')) q('pvq').onclick=()=>{ D.opt.size=Math.min(16,+D.opt.size+.5); save(); draw(); };
+  pick('pvs',v=>{ PV.set=v==='all'?'all':+v; }); pick('pvd',v=>{ D.omr.per=+v; save(); });
   if(q('pvr')) q('pvr').onchange=()=>{ D.omr.digits=+q('pvr').value; save(); draw(); };
   const close=()=>{ w.remove(); document.body.classList.remove('pvon'); document.title=old; window.removeEventListener('hashchange',close); }; q('pvx').onclick=close; window.addEventListener('hashchange',close);
-  q('pvp').onclick=async()=>{ document.title=[D.head.exam,D.head.subject,FN[kind]+(sets&&PV.set!=='all'?' সেট '+setN(PV.set):'')].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g,' '); try{ await document.fonts.ready; }catch(e){} window.print(); };
+  q('pvp').onclick=async()=>{ sel=null; mark(); document.title=[D.head.exam,D.head.subject,FN[kind]+(sets&&PV.set!=='all'?' সেট '+setN(PV.set):'')].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g,' '); try{ await document.fonts.ready; }catch(e){} window.print(); };
   draw(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(w.isConnected) draw(); });
 }
 function blankOmr(){
   const h=store.get('bc_phead',{}), w=sheet('ফাঁকা OMR শিট',`<label class="f">প্রতিষ্ঠানের নাম</label><input class="in" data-f="inst" value="${esc(h.inst||'কলারোয়া সরকারি কলেজ, কলারোয়া, সাতক্ষীরা')}"><label class="f">পরীক্ষার নাম</label><input class="in" data-f="exam" placeholder="ফাঁকা রাখা যায়"><label class="f">বিষয়</label><input class="in" data-f="subject" value="বাংলা"><label class="f">প্রশ্নসংখ্যা</label><input class="in num" data-f="n" inputmode="numeric" value="৩০"><button class="btn primary" data-ok style="width:100%;margin-top:14px">OMR দেখুন</button>`);
   const g=k=>w.querySelector(`[data-f="${k}"]`).value.trim();
-  w.querySelector('[data-ok]').onclick=()=>{ const n=num(g('n')); if(n<5||n>100) return toast('প্রশ্নসংখ্যা ৫ থেকে ১০০ দিন','err'); const D={head:{inst:g('inst'),exam:g('exam'),cls:'',subject:g('subject')},parts:[],opt:{sets:1,font:'sans',size:11},omr:{digits:3,per:1}}; w.remove(); PV.n=n; openPrint('omr',D); };
+  w.querySelector('[data-ok]').onclick=()=>{ const n=num(g('n')); if(n<5||n>100) return toast('প্রশ্নসংখ্যা ৫ থেকে ১০০ দিন','err'); const D={head:{inst:g('inst'),exam:g('exam'),cls:'',subject:g('subject')},parts:[],opt:{sets:1,font:'sans'},omr:{digits:3,per:1}}; w.remove(); PV.n=n; openPrint('omr',D); };
 }
