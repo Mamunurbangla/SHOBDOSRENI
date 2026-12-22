@@ -166,8 +166,9 @@ function viewImport(){
   <label class="f">অথবা লেখাটি এখানে পেস্ট করুন</label><textarea class="in" id="itext" style="min-height:160px;font-family:monospace;font-size:13px" placeholder='[{"kind":"mcq","chapter_id":"g_oporichita","text":"…","options":["…","…","…","…"],"answer":"…"}]'></textarea>
   <div id="iinfo" class="small muted" style="margin-top:6px"></div>
   <button class="btn primary" id="igo" style="width:100%;margin-top:12px">খসড়া হিসেবে যোগ করুন</button><div id="ires" style="margin-top:12px"></div></div>`;
-  let rows=null, LES=null;
-  const parse=txt=>{ try{ const j=JSON.parse(txt); LES=null;
+  let rows=null, LES=null, WRT=null;
+  const parse=txt=>{ try{ const j=JSON.parse(txt); LES=null; WRT=null;
+    if(j&&j.type==='written'&&Array.isArray(j.items)){ WRT=j.items; rows=null; $('iinfo').innerHTML='এটি <b>সৃজনশীল ও লিখিত ভান্ডারের</b> ফাইল — '+toBn(j.items.length)+'টি প্রশ্ন। এগুলো শুধু প্রশ্নপত্র তৈরিতে লাগবে, শিক্ষার্থীরা দেখবে না।'; return; }
     if(j&&j.type==='lessons'&&Array.isArray(j.lessons)){ LES=j; rows=null; $('iinfo').innerHTML='এটি <b>শিখি পাঠের</b> ফাইল — <b>'+esc(chName(j.chapter_id))+'</b> অধ্যায়ের '+toBn(j.lessons.length)+'টি পাঠ। আমদানি করলে এই অধ্যায়ের আগের শিখি পাঠ বদলে যাবে এবং সঙ্গে সঙ্গে শিক্ষার্থীরা দেখতে পাবে।'; return; }
     rows=Array.isArray(j)?j:(j.questions||null); if(!Array.isArray(rows)) throw 0;
     const by={}; rows.forEach(r=>{ by[r.chapter_id]=(by[r.chapter_id]||0)+1; });
@@ -177,6 +178,9 @@ function viewImport(){
   $('ifile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ $('itext').value=rd.result; parse(rd.result); }; rd.readAsText(f,'utf-8'); };
   $('itext').oninput=()=>parse($('itext').value);
   $('igo').onclick=async()=>{
+    if(WRT){ const btn=$('igo'); btn.disabled=true; $('ires').innerHTML='<span class="spin"></span>';
+      try{ const r=await importWritten(WRT); $('ires').innerHTML=`<div class="info">✅ ${toBn(r.a)}টি প্রশ্ন ভান্ডারে যোগ হয়েছে।${r.d?' '+toBn(r.d)+'টি আগে থেকেই ছিল।':''}${r.b?' '+toBn(r.b)+'টি যোগ হয়নি।':''} <a href="#/papers">প্রশ্নপত্র তৈরি করুন</a></div>`; }
+      catch(e){ $('ires').innerHTML=''; perr(e); } btn.disabled=false; return; }
     if(LES){ const btn=$('igo'); btn.disabled=true;
       try{ const r=await A('admin_import_lessons',{p:LES}); $('ires').innerHTML=`<div class="info">✅ ${esc(chName(r.chapter))} অধ্যায়ে ${toBn(r.count)}টি শিখি পাঠ যোগ হয়েছে। শিক্ষার্থীর অ্যাপে অধ্যায়টি খুললেই “শিখি” দেখা যাবে।</div>`; }
       catch(e){ toast(errMsg(e),'err'); } btn.disabled=false; return; }

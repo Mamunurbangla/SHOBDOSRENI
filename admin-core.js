@@ -1,6 +1,6 @@
 /* বাংলা চর্চা — শিক্ষক প্যানেল · admin-core.js
    মূল: ধ্রুবক, সাধারণ সহায়ক, লগইন
-   ক্রম: admin-core.js → admin-today.js → admin-newtest.js → admin-test.js → admin-bank.js → admin-students.js → admin-settings.js (admin.html-এ এই ক্রমেই লোড হয়) */
+   ক্রম: admin-core.js → admin-today.js → admin-newtest.js → admin-test.js → admin-bank.js → admin-students.js → admin-paper.js → admin-print.js → admin-written.js → admin-fromfile.js → admin-settings.js (admin.html-এ এই ক্রমেই লোড হয়) */
 'use strict';
 const {CLASSES,GROUPS,LEVELS,store,toBn,toEn,esc,sentence,plain,cfg,auth,toast,confirmBox,fmtDateTime,serverNow,fmtClock}=SS;
 const $v=document.getElementById('view');
@@ -73,9 +73,9 @@ function viewLogin(){
 $('logout').onclick=async()=>{ await auth.signOut(); location.hash=''; location.reload(); };
 
 function route(){
-  clearTimers();
+  clearTimers(); $v.onclick=null; $v.onchange=null;
   const p=(location.hash||'#/live').slice(2).split('/');
-  const tab={new:'tests',test:'tests',import:'bank',learnset:'bank',reports:'bank',student:'students',roster:'students',practice:'settings'}[p[0]]||p[0]||'live';
+  const tab={new:'tests',test:'tests',import:'bank',learnset:'bank',reports:'bank',student:'students',roster:'students',practice:'settings',paper:'papers',written:'papers',fromfile:'papers'}[p[0]]||p[0]||'live';
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   window.scrollTo(0,0);
   switch(p[0]){
@@ -86,6 +86,10 @@ function route(){
     case 'import': return viewImport();
     case 'learnset': return viewLearnSet();
     case 'reports': return viewReports();
+    case 'papers': return viewPapers();
+    case 'paper': return p[1]==='new'?viewPaperNew(p[2]):viewPaper(+p[1]);
+    case 'written': return viewWritten();
+    case 'fromfile': return viewFromFile();
     case 'students': return viewStudents();
     case 'student': return viewStudent(+p[1]);
     case 'roster': return viewRoster();
