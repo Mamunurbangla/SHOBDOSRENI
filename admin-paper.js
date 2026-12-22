@@ -36,17 +36,17 @@ const APS={
   opopro2:{ch:['b_opoproyog'],l:'অনুচ্ছেদ শুদ্ধ করা',para:true,req:{kinds:['fix'],minlen:20},f:r=>({t:'নিচের অনুচ্ছেদের অপপ্রয়োগগুলো শুদ্ধ করে লেখো:',para:(r.payload.tokens||[]).join(' '),a:r.akey.full,qid:r.id})},
   poribhasha:{ch:['b_paribhashik'],l:'পারিভাষিক শব্দ',t:n=>`যেকোনো ${n} শব্দের পারিভাষিক রূপ লেখো:`,req:{kinds:['mcq'],styles:['apply'],cats:['ইংরেজি থেকে বাংলা']},f:r=>mk(quoted(r.text),r.answer,r)}
 };
-const WSL={shobdo_t:'শব্দশ্রেণি (বর্ণনামূলক)',bakko_t:'বাক্যতত্ত্ব (বর্ণনামূলক)',onubad:'অনুবাদ',dinlipi:'দিনলিপি',protibedon:'প্রতিবেদন',email:'বৈদ্যুতিন চিঠি/খুদে বার্তা',abedon:'আবেদনপত্র/পত্র',sarangsho:'সারাংশ/সারমর্ম',bhab:'ভাবসম্প্রসারণ',songlap:'সংলাপ',golpo:'খুদে গল্প',probondho:'প্রবন্ধ',onno:'অন্যান্য লিখিত'};
+const WSL={uccharon_t:'উচ্চারণ (বর্ণনামূলক)',banan_t:'বানান (বর্ণনামূলক)',shobdo_t:'শব্দশ্রেণি (বর্ণনামূলক)',shobdo_p:'শব্দশ্রেণি (অনুচ্ছেদ)',upsorgo_t:'উপসর্গ (বর্ণনামূলক)',somash_t:'সমাস (বর্ণনামূলক)',protyoy_t:'প্রত্যয় (বর্ণনামূলক)',bakko_t:'বাক্যতত্ত্ব (বর্ণনামূলক)',opopro_t:'অপপ্রয়োগ (বর্ণনামূলক)',opopro_p:'অপপ্রয়োগ (অনুচ্ছেদ)',onubad:'অনুবাদ',dinlipi:'দিনলিপি',protibedon:'প্রতিবেদন',email:'বৈদ্যুতিন চিঠি/খুদে বার্তা',abedon:'আবেদনপত্র/পত্র',sarangsho:'সারাংশ/সারমর্ম',bhab:'ভাবসম্প্রসারণ',songlap:'সংলাপ',golpo:'খুদে গল্প',probondho:'প্রবন্ধ',onno:'অন্যান্য লিখিত'};
 /* alts: প্রতিটি ঘরে ‘ক’ ও ‘অথবা খ’ — প্রতিটির সম্ভাব্য উৎস (প্রথমটি ডিফল্ট) */
 const SLOTS=[
-  {id:'uccharon',g:'gram',t:'উচ্চারণ',ch:['b_uccharon'],m:5,n:8,of:5,a:['card:b_uccharon'],b:['uccharon']},
-  {id:'banan',g:'gram',t:'বানান',ch:['b_banan'],m:5,n:8,of:5,a:['card:b_banan'],b:['banan']},
-  {id:'shobdo',g:'gram',t:'ব্যাকরণিক শব্দশ্রেণি',ch:['b_shobdo'],m:5,n:8,of:5,a:['w:shobdo_t'],b:['shobdo','shobdo2']},
-  {id:'gothon',g:'gram',t:'শব্দগঠন (উপসর্গ, সমাস, প্রত্যয়)',ch:['b_upsorgo','b_somash','b_protyoy'],m:5,n:8,of:5,a:['card:b_upsorgo','card:b_protyoy','card:b_somash'],b:['somash','protyoy','upsorgo']},
+  {id:'uccharon',g:'gram',t:'উচ্চারণ',ch:['b_uccharon'],m:5,n:8,of:5,a:['w:uccharon_t','card:b_uccharon'],b:['uccharon']},
+  {id:'banan',g:'gram',t:'বানান',ch:['b_banan'],m:5,n:8,of:5,a:['w:banan_t','card:b_banan'],b:['banan']},
+  {id:'shobdo',g:'gram',t:'ব্যাকরণিক শব্দশ্রেণি',ch:['b_shobdo'],m:5,n:8,of:5,a:['w:shobdo_t'],b:['shobdo','shobdo2','w:shobdo_p']},
+  {id:'gothon',g:'gram',t:'শব্দগঠন (উপসর্গ, সমাস, প্রত্যয়)',ch:['b_upsorgo','b_somash','b_protyoy'],m:5,n:8,of:5,a:['w:upsorgo_t','w:protyoy_t','w:somash_t','card:b_upsorgo','card:b_protyoy','card:b_somash'],b:['somash','protyoy','upsorgo']},
   {id:'bakko',g:'gram',t:'বাক্যতত্ত্ব',ch:['b_bakko'],m:5,n:8,of:5,a:['w:bakko_t'],b:['bakko']},
-  {id:'opopro',g:'gram',t:'অপপ্রয়োগ ও শুদ্ধ প্রয়োগ',ch:['b_opoproyog'],m:5,n:8,of:5,a:['opopro2'],b:['opopro']},
-  {id:'protyoy',g:'gram',t:'প্রকৃতি-প্রত্যয় (আলাদা প্রশ্ন)',ch:['b_protyoy'],m:5,n:8,of:5,a:['card:b_protyoy'],b:['protyoy'],off:true},
-  {id:'somash',g:'gram',t:'সমাস (আলাদা প্রশ্ন)',ch:['b_somash'],m:5,n:8,of:5,a:['card:b_somash'],b:['somash'],off:true},
+  {id:'opopro',g:'gram',t:'অপপ্রয়োগ ও শুদ্ধ প্রয়োগ',ch:['b_opoproyog'],m:5,n:8,of:5,a:['opopro2','w:opopro_p','w:opopro_t'],b:['opopro']},
+  {id:'protyoy',g:'gram',t:'প্রকৃতি-প্রত্যয় (আলাদা প্রশ্ন)',ch:['b_protyoy'],m:5,n:8,of:5,a:['w:protyoy_t','card:b_protyoy'],b:['protyoy'],off:true},
+  {id:'somash',g:'gram',t:'সমাস (আলাদা প্রশ্ন)',ch:['b_somash'],m:5,n:8,of:5,a:['w:somash_t','card:b_somash'],b:['somash'],off:true},
   {id:'poribhasha',g:'nir',t:'পারিভাষিক শব্দ / অনুবাদ',m:10,n:15,of:10,a:['poribhasha'],b:['w:onubad']},
   {id:'dinlipi',g:'nir',t:'দিনলিপি / প্রতিবেদন',m:10,a:['w:dinlipi'],b:['w:protibedon']},
   {id:'email',g:'nir',t:'বৈদ্যুতিন চিঠি / আবেদনপত্র',m:10,a:['w:email'],b:['w:abedon']},
@@ -55,6 +55,8 @@ const SLOTS=[
   {id:'probondho',g:'nir',t:'প্রবন্ধ',m:20,n:5,of:1,a:['wl:probondho'],b:[]}
 ];
 const slotOf=id=>SLOTS.find(s=>s.id===id);
+// ব্যাকরণের বর্ণনামূলক প্রশ্ন: ভান্ডারে থাকলে সেখান থেকে (w:…_t), না থাকলে প্রশ্নব্যাংকের কার্ড থেকে (card:b_…)
+const thSrc=s=>{ const m=/^(?:card:b_|w:)(uccharon|banan|upsorgo|somash|protyoy)(?:_t)?$/.exec(s||''); return !m?s:WR['wr:'+m[1]+'_t']?'w:'+m[1]+'_t':'card:b_'+m[1]; };
 const srcLabel=s=>s.startsWith('card:')?'বর্ণনামূলক: '+chName(s.slice(5)):s.startsWith('w')?WSL[s.split(':')[1]]:APS[s].l;
 
 let PP=null, ppT=null, WR={}, WP={};   // WR: ভান্ডারে সংখ্যা, WP: তার মধ্যে বিগত সালের
@@ -92,9 +94,9 @@ function defCfg(tpl,exam,cum){
   const has=p=>CH.some(c=>c.part===p&&chs.includes(c.id)), full=has('upanyas')&&has('natok');
   const cq=cls?{gadya:[1,0],kobita:[0,0],natok:[0,0],upanyas:[0,0]}:full?{gadya:[4,2],kobita:[3,2],natok:[2,1],upanyas:[2,1]}:{gadya:[has('gadya')?6:0,3],kobita:[has('kobita')?5:0,3],natok:[has('natok')?2:0,1],upanyas:[has('upanyas')?2:0,1]};
   const mc=cls?{gadya:10,kobita:0,natok:0,upanyas:0,byakoron:0}:full?{gadya:12,kobita:10,natok:4,upanyas:4,byakoron:0}:{gadya:16,kobita:14,natok:0,upanyas:0,byakoron:0};
-  const sl={}; SLOTS.forEach(s=>{ sl[s.id]={on:!s.off&&(!s.ch||s.ch.some(c=>chs.includes(c))),m:s.m,n:s.n||0,of:s.of||0,alt:s.b.length?'both':'a',a:s.a[0],b:s.b[0]||''};
-    if(s.id==='gothon'){ sl.gothon.a=(['b_upsorgo','b_protyoy','b_somash'].filter(c=>chs.includes(c)).map(c=>'card:'+c))[0]||s.a[0]; sl.gothon.b=chs.includes('b_somash')?'somash':chs.includes('b_protyoy')?'protyoy':'upsorgo'; } });
-  if(!['b_bakko','b_opoproyog'].some(c=>chs.includes(c))){ if(chs.includes('b_upsorgo')){ sl.gothon.a='card:b_upsorgo'; sl.gothon.b='upsorgo'; ['somash','protyoy'].forEach(k=>{ sl[k].on=chs.includes('b_'+k); }); } }
+  const sl={}; SLOTS.forEach(s=>{ sl[s.id]={on:!s.off&&(!s.ch||s.ch.some(c=>chs.includes(c))),m:s.m,n:s.n||0,of:s.of||0,alt:s.b.length?'both':'a',a:thSrc(s.a[0]),b:s.b[0]||''};
+    if(s.id==='gothon'){ sl.gothon.a=thSrc((['b_upsorgo','b_protyoy','b_somash'].filter(c=>chs.includes(c)).map(c=>'card:'+c))[0]||s.a[0]); sl.gothon.b=chs.includes('b_somash')?'somash':chs.includes('b_protyoy')?'protyoy':'upsorgo'; } });
+  if(!['b_bakko','b_opoproyog'].some(c=>chs.includes(c))){ if(chs.includes('b_upsorgo')){ sl.gothon.a=thSrc('card:b_upsorgo'); sl.gothon.b='upsorgo'; ['somash','protyoy'].forEach(k=>{ sl[k].on=chs.includes('b_'+k); }); } }
   return {tpl:T.id,exam,cum:cum?1:0,chs,on:Object.fromEntries(['cq','mcq','gram','nir'].map(k=>[k,T.on.includes(k)])),
     cq:{rows:cq,ans:cls?1:7},mcq:{rows:mc,mix:{general:50,multi:20,stim:30,gyan:0,onudhabon:0},board:0},slots:sl,join:T.join?1:0,mode:cls?'pick':'syl',pick:[],per:{},tot:{cq:cls?1:cq.gadya[0]+cq.kobita[0]+cq.natok[0]+cq.upanyas[0],mcq:cls?10:30},past:0};
 }
@@ -113,7 +115,7 @@ async function viewPaperNew(tpl){
   function syncPick(){ const g=C.pick.filter(isG), l=C.pick.filter(id=>!isG(id)); C.chs=C.pick.filter(id=>!id.startsWith(TPX));
     if(!touched&&C.pick.length&&(T.id==='class')){ C.on.gram=g.length>0; C.on.cq=l.length>0; C.on.mcq=l.length>0; }
     SLOTS.filter(s=>s.g==='gram').forEach(s=>{ C.slots[s.id].on=!s.off&&s.ch.some(c=>g.includes(c)); });
-    const sg=['b_upsorgo','b_somash','b_protyoy'].filter(c=>g.includes(c)); if(sg.length){ C.slots.gothon.a='card:'+sg[0]; C.slots.gothon.b=sg.length>1&&sg[0]==='b_upsorgo'?sg[1].slice(2):sg[0].slice(2); if(sg.length===3) C.slots.protyoy.on=true; }
+    const sg=['b_upsorgo','b_somash','b_protyoy'].filter(c=>g.includes(c)); if(sg.length){ C.slots.gothon.a=thSrc('card:'+sg[0]); C.slots.gothon.b=sg.length>1&&sg[0]==='b_upsorgo'?sg[1].slice(2):sg[0].slice(2); if(sg.length===3) C.slots.protyoy.on=true; }
     spread(0,1); spread(1,1); }
   function draw(){
     const pk=C.mode==='pick', chk=(k,t,d)=>`<label class="cbx sw"><input type="checkbox" data-on="${k}" ${C.on[k]?'checked':''}><span><b>${t}</b> <span class="small muted">${d}</span></span></label>`;
@@ -339,6 +341,7 @@ function editItem(it,cb,title){
     else { x=readW(); if(!x.alts[0].t) return toast('প্রশ্ন লিখুন','err'); }
     w.remove(); cb(x); };
 }
+const thBadge=b=>b&&b.th?`<span class="badge b-g">🏷 ${esc(b.th)}</span>`:'';   // প্রশ্নের বিষয় (শুধু প্যানেলে দেখা যায়, ছাপায় না)
 const newCq=ch=>({k:'cq',ch:ch||null,stem:'',m:[1,2,3,4],p:[0,1,2,3].map(()=>({t:'',a:''}))});
 function addItem(k,cb){
   const srcs=k==='wr'?SLOTS.map(s=>[s.id,s.t]):null; const lit=CH.filter(c=>k==='cq'?c.paper===1:true);
@@ -347,14 +350,14 @@ function addItem(k,cb){
   const q=id=>w.querySelector('#'+id);
   q('ado').onclick=()=>{ w.remove(); const it=k==='mcq'?{k,st:'own',text:'',o:['','','',''],a:'',ex:'',tags:[]}:k==='cq'?newCq():{k,slot:'',m:10,alts:[{t:'',a:''}]};
     editItem(it,x=>{ cb([x]); if(k==='cq') saveCqBank(x); },'নিজের প্রশ্ন'); };
-  if(k==='wr'){ q('adr').onclick=async()=>{ const s=slotOf(q('ads').value), srcs2=[s.a[0],s.b[0]].filter(Boolean); try{ const R=await pick1(srcs2.map((x,i)=>srcReq('a'+i,x,s.n||0))); const alts=srcs2.map((x,i)=>srcAlt(x,R['a'+i],s.n||0,s.of||0)).filter(Boolean); if(!alts.length) return toast('ভান্ডারে এই ধরনের প্রশ্ন নেই','err'); w.remove(); cb([{k,slot:s.id,m:s.m,n:s.n,of:s.of,alts}]); }catch(e){ perr(e); } }; return; }
+  if(k==='wr'){ q('adr').onclick=async()=>{ const s=slotOf(q('ads').value), srcs2=[thSrc(s.a[0]),s.b[0]].filter(Boolean); try{ const R=await pick1(srcs2.map((x,i)=>srcReq('a'+i,x,s.n||0))); const alts=srcs2.map((x,i)=>srcAlt(x,R['a'+i],s.n||0,s.of||0)).filter(Boolean); if(!alts.length) return toast('ভান্ডারে এই ধরনের প্রশ্ন নেই','err'); w.remove(); cb([{k,slot:s.id,m:s.m,n:s.n,of:s.of,alts}]); }catch(e){ perr(e); } }; return; }
   const U=usedIds(); let L=[], T0=0;
   const load=async()=>{ const my=++T0; q('adl').innerHTML='<span class="spin"></span>'; try{
       if(k==='cq') L=(await A('admin_wq_list',{p:{kind:'cq',...wqAt(q('adc').value),past:q('adp').checked?'1':''}})).filter(x=>!U.wexclude.includes(x.id));
       else if(q('adc').value.startsWith(TPX)) L=(await A('admin_wq_list',{p:{kind:'mcq',...wqAt(q('adc').value),q:q('adq').value.trim()}})).filter(x=>!U.wexclude.includes(x.id)).map(w2q);
       else L=(await A('admin_qlist',{p:{chapter:q('adc').value,status:'approved',kind:'mcq',style:q('adt').value,q:q('adq').value.trim(),limit:150}})).items.filter(x=>x.active&&!U.exclude.includes(x.id));
     }catch(e){ perr(e); L=[]; } if(my!==T0) return;
-    q('adl').innerHTML=L.map((r,i)=>`<div class="qitem">${k==='cq'?`<div class="stem">${rich(r.body.stem)}</div><div class="small">গ. ${rich(r.body.p[2])}<br>ঘ. ${rich(r.body.p[3])}</div>`:`${r.stem?`<div class="stem small">${rich(r.stem)}</div>`:''}<div>${rich(r.text)}</div><div class="opts small">${(r.options||[]).map(o=>`<span class="${o===r.answer?'c':''}">${esc(o)}</span>`).join('')}</div>`}<button class="btn sm primary" data-i="${i}" style="margin-top:6px">+ যোগ</button></div>`).join('')||'<p class="muted">এখানে আর কোনো প্রশ্ন নেই।</p>'; };
+    q('adl').innerHTML=L.map((r,i)=>`<div class="qitem">${k==='cq'?`${thBadge(r.body)}<div class="stem">${rich(r.body.stem)}</div><div class="small">গ. ${rich(r.body.p[2])}<br>ঘ. ${rich(r.body.p[3])}</div>`:`${r.stem?`<div class="stem small">${rich(r.stem)}</div>`:''}<div>${rich(r.text)}</div><div class="opts small">${(r.options||[]).map(o=>`<span class="${o===r.answer?'c':''}">${esc(o)}</span>`).join('')}</div>`}<button class="btn sm primary" data-i="${i}" style="margin-top:6px">+ যোগ</button></div>`).join('')||'<p class="muted">এখানে আর কোনো প্রশ্ন নেই।</p>'; };
   q('adl').onclick=async e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const r=L[+b.dataset.i]; b.disabled=true; try{ cb([k==='cq'?await fillCq(r):mkMcq(r,null,manyCh())]); b.textContent='✓ যোগ হয়েছে'; }catch(er){ b.disabled=false; perr(er); } };
   q('adc').onchange=load; if(q('adp')) q('adp').onchange=load; if(q('adt')){ q('adt').onchange=load; let t; q('adq').oninput=()=>{ clearTimeout(t); t=setTimeout(load,500); }; } load();
 }
