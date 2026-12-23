@@ -1,7 +1,7 @@
-/* বাংলা চর্চা — English Literature ও English Grammar বিভাগের সাধারণ অংশ (lit.js)
+/* বাংলা চর্চা — English Literature আর Grammar & Vocabulary বিভাগের সাধারণ অংশ (lit.js)
    শিক্ষার্থীর অ্যাপ ও শিক্ষক প্যানেল দুই জায়গাতেই cds.js-এর ঠিক পরে লোড হয়।
    অধ্যায়ের নাম, টপিক বাছাইয়ের তালিকা, আর পর্দা ও ছাপা দুই জায়গার পাঠের ছাঁচ এখানে।
-   দুই বিভাগ একই ছাঁচ (mkSec) থেকে তৈরি: LIT আর GRM। পাঠের লেখা (lit-lessons.js, gram-lessons.js)
+   দুই বিভাগ একই ছাঁচ (mkSec) থেকে তৈরি: LIT আর GRM। পাঠের লেখা (lit-lessons.js, gram-lessons.js, voc-lessons.js)
    বড় ফাইল, তাই দরকার হলে তবেই আনা হয়। */
 'use strict';
 const mkSec=o=>{
@@ -9,8 +9,10 @@ const mkSec=o=>{
   const ALL=G.flatMap(g=>g.ch), is=id=>o.re.test(id||''), name=id=>T[id]?T[id][0]:id;
   const key=(ch,cat)=>ch+'|'+cat, un=k=>{ const i=k.indexOf('|'); return [k.slice(0,i),k.slice(i+1)]; };
   // ── পাঠ আনা ──
-  let P=null; const list=o.list;
-  const load=()=>list().length?Promise.resolve(list()):P||(P=new Promise((ok,no)=>{ const me=document.querySelector('script[src*="lit.js"]'), s=document.createElement('script'); s.src=me?me.getAttribute('src').replace('lit.js',o.file):o.file; s.onload=()=>ok(list()); s.onerror=()=>{ P=null; s.remove(); no({code:'network'}); }; document.head.appendChild(s); }));
+  let P=null, AL=null; const list=()=>AL||[];
+  const add=f=>new Promise((ok,no)=>{ const me=document.querySelector('script[src*="lit.js"]'), s=document.createElement('script'); s.src=me?me.getAttribute('src').replace('lit.js',f):f; s.onload=ok; s.onerror=()=>{ s.remove(); no({code:'network'}); }; document.head.appendChild(s); });
+  // আগে আসা ফাইল দ্বিতীয়বার আনা হয় না (একই const দুবার হলে ভুল হয়)
+  const got={}, load=()=>AL?Promise.resolve(AL):P||(P=Promise.all(o.file.map(f=>got[f]||(got[f]=add(f).catch(e=>{ delete got[f]; throw e; })))).then(()=>AL=o.list(),e=>{ P=null; throw e; }));
   const les=k=>{ const [c,t]=un(k); return list().find(l=>l.c===c&&l.t===t); };
   // টপিকের ক্রম পাঠের ক্রম; পাঠ না থাকা টপিক শেষে
   const cats=c=>{ const o=list().filter(l=>l.c===c.id).map(l=>l.t), at=x=>o.indexOf(x)<0?999:o.indexOf(x); return Object.entries(c.cats||{}).sort((a,b)=>at(a[0])-at(b[0])||(a[0]<b[0]?-1:1)); };
@@ -22,10 +24,14 @@ const mkSec=o=>{
   const fact=q=>{ const a=`<b>${esc(q.answer)}</b>`, x=CDS.parse(q.explain)||{}, t=String(q.text).trim(), qu=/^(‘.+’) — (In which play|Who wrote or said|This line)/.exec(t);
     let h=qu?`${esc(qu[1])} → ${a}`:t.includes('——')?esc(t).replace('——',a):/—$/.test(t)?esc(t.replace(/\s*—$/,''))+' '+a:`${esc(t)} → ${a}`;
     if(t.includes('____')){ const k=(t.match(/_{3,}/g)||[]).length, p=String(q.answer).split(/\s*(?:,|;|\/|…|\.\.\.|&)\s*/); let i=0; h=k===1?esc(t).replace(/_{3,}/,()=>a):p.length===k?esc(t).replace(/_{3,}/g,()=>`<b>${esc(p[i++])}</b>`):`${esc(t)} → ${a}`; }
+    h=h.replace(/\[\[(.+?)\]\]/g,'<u>$1</u>');
     return `<div class="lz-f">${h}${x.b&&!o.plain?` <span>(${esc(x.b.replace(/।$/,''))})</span>`:''}</div>`; };
+  // শব্দের এক সারি: [শব্দ, পদ, বাংলা, English অর্থ, উদাহরণ, সমার্থক, বিপরীত]
+  const vrow=([w,p,b,d,e,s,a])=>`<div class="lz-v"><b>${esc(w)}</b>${p?` <i>${esc(p)}</i>`:''}${b?` <em>${esc(b)}</em>`:''}${d?`<span>${esc(d)}</span>`:''}${e?`<span class="ex">${esc(e)}</span>`:''}${s||a?`<span class="sa">${s?'= '+esc(s):''}${s&&a?' &nbsp; ':''}${a?'≠ '+esc(a):''}</span>`:''}</div>`;
   // o: {tab: তালিকা দেখাবে, qs: ঝালাইয়ের প্রশ্ন}
   const html=(l,o)=>{ const n=y=>y?toBn(y):''; let h='';
     if(l.p.length) h+=`<ul class="lz-p">${l.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    if(l.v) h+=l.v.map(vrow).join('');
     if(l.x) h+=`<div class="lz-x">${l.x.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`;
     if(o.tab&&l.w) h+=`<div class="lz-h">রচনার তালিকা</div>`+l.w.map(([a,r])=>`${l.w.length>1?`<div class="lz-a">${esc(a)}</div>`:''}${r.map(x=>`<div class="lz-r"><b>${esc(x[0])}</b> <span>${esc([x[1],n(x[2])].filter(Boolean).join(', '))}${x[3]?' · '+esc(x[3]):''}</span></div>`).join('')}`).join('');
     if(o.tab&&l.h) h+=`<div class="lz-h">চরিত্রের তালিকা</div>`+l.h.map(x=>`<div class="lz-r"><b>${esc(x[0])}</b> <span>${esc(x[1])} (${esc(x[2])})${x[3]?' · '+esc(x[3]):''}</span></div>`).join('');
@@ -46,11 +52,13 @@ const mkSec=o=>{
     draw(); return {draw,count,clear(){ Object.keys(sel).forEach(k=>delete sel[k]); draw(); cb(); }}; };
   // বাছাইয়ের নাম: এক টপিক হলে টপিক, এক অধ্যায়ের সব হলে অধ্যায়
   const title=(ks,chs)=>{ if(ks.length===1) return un(ks[0])[1]; const c=[...new Set(ks.map(k=>un(k)[0]))]; if(c.length===1){ const x=(chs||[]).find(y=>y.id===c[0]); return x&&Object.keys(x.cats).length===ks.length?name(c[0]):ks.length<=3?ks.map(k=>un(k)[1]).join(', '):name(c[0]); } return ks.length<=3?ks.map(k=>un(k)[1]).join(', '):''; };
+  // শিরোনামের নাম: বাছাই পুরোটাই এক ভাগের হলে (যেমন শুধু শব্দভান্ডার) সেই ভাগের নাম
+  const tt=ks=>{ const x=(o.split||[]).find(s=>ks.length&&ks.every(k=>s.re.test(k))); return x?x.f:o.t; };
   const tagNo=t=>+SS.toEn((/^[০-৯]+/.exec(t)||['0'])[0]);
-  return {k:o.k,t:o.t,s:o.s,i:o.i,paper:o.paper,tag:o.tag,plain:!!o.plain,list,T,G,ALL,is,name,key,un,load,les,cats,html,fact,picker,title,tagNo};
+  return {k:o.k,t:o.t,s:o.s,i:o.i,paper:o.paper,tag:o.tag,plain:!!o.plain,list,split:o.split,tt,T,G,ALL,is,name,key,un,load,les,cats,html,fact,picker,title,tagNo};
 };
 // T-এ id: [English নাম, বাংলা পরিচয়]
-const LIT=mkSec({k:'lit',t:'English Literature',s:'সাহিত্য',i:'📜',paper:4,re:/^l_/,tag:'BCS',file:'lit-lessons.js',list:()=>typeof LIT_LESSONS==='undefined'?[]:LIT_LESSONS,ph:'টপিক খুঁজুন: Keats, Hamlet, elegy…',
+const LIT=mkSec({k:'lit',t:'English Literature',s:'সাহিত্য',i:'📜',paper:4,re:/^l_/,tag:'BCS',file:['lit-lessons.js'],list:()=>LIT_LESSONS,ph:'টপিক খুঁজুন: Keats, Hamlet, elegy…',
   T:{
     l_age:['Literary Periods & Movements','যুগবিভাগ, সাল ও আন্দোলন'], l_old:['Old & Middle English','৪৫০–১৫০০ · Beowulf, Chaucer'],
     l_eliz:['Elizabethan Age','১৫৫৮–১৬০৩ · Marlowe, Spenser, Sidney'], l_shak:['William Shakespeare','নাটক, সনেট, কাহিনি'],
@@ -66,7 +74,8 @@ const LIT=mkSec({k:'lit',t:'English Literature',s:'সাহিত্য',i:'�
     {t:'বিশ্বসাহিত্য ও পুরস্কার',i:'🌍',ch:['l_ame','l_wor','l_nob']},
     {t:'উক্তি, চরিত্র, পরিভাষা ও নাম',i:'💬',ch:['l_quo','l_cha','l_ter','l_fig','l_tit']}]});
 // গ্রামারের অধ্যায় e_, শব্দভান্ডারের অধ্যায় v_; অনুমতি ও সার্ভারের ফাংশন একই
-const GRM=mkSec({k:'gram',t:'English Grammar',s:'গ্রামার',i:'✍️',paper:5,re:/^[ev]_/,tag:'',plain:1,file:'gram-lessons.js',list:()=>typeof GRAM_LESSONS==='undefined'?[]:GRAM_LESSONS,ph:'টপিক খুঁজুন: tense, narration, of…',
+const GRM=mkSec({k:'gram',t:'Grammar & Vocabulary',s:'গ্রামার ও শব্দ',i:'✍️',paper:5,re:/^[ev]_/,tag:'',plain:1,file:['gram-lessons.js','voc-lessons.js'],list:()=>GRAM_LESSONS.concat(VOC_LESSONS),
+  split:[{t:'✍️ গ্রামার',f:'English Grammar',re:/^e_/},{t:'🔤 Vocabulary',f:'English Vocabulary',re:/^v_/}],ph:'টপিক খুঁজুন: tense, idiom, Word Smart…',
   T:{
     e_pos:['Parts of Speech & Word Formation','পদ চেনা ও শব্দ গঠন'], e_noun:['Noun, Number, Gender & Case','বিশেষ্য, বচন, লিঙ্গ ও কারক'],
     e_art:['Articles & Determiners','a, an, the ও few, little, much'], e_pro:['Pronoun','সর্বনাম'],
@@ -88,5 +97,5 @@ const GRM=mkSec({k:'gram',t:'English Grammar',s:'গ্রামার',i:'✍�
     {t:'ভুল ধরা ও লেখা',i:'🔎',ch:['e_err','e_com']},
     {t:'Vocabulary',i:'🔤',ch:['v_ws','v_syn','v_ant','v_idi','v_one','v_spl','v_ana','v_con','v_pro']}]});
 const SECS={lit:LIT,gram:GRM}, secOf=id=>LIT.is(id)?LIT:GRM.is(id)?GRM:null;
-// বাংলার বাইরের যেকোনো বিভাগের নাম (CDS English, English Literature, English Grammar)
+// বাংলার বাইরের যেকোনো বিভাগের নাম (CDS English, English Literature, Grammar & Vocabulary)
 const xName=id=>{ const s=secOf(id); return s?s.name(id):CDS.name(id); };

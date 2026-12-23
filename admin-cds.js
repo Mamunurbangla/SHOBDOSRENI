@@ -3,11 +3,11 @@
    সার্ভারের ফাংশন: admin_cds {p:{on|student,allow|approve}} → {on,total,drafts,students:[{id,name,roll,class,grp,cds}]}
    ক্রম: … admin-fromfile → admin-cds → admin-settings */
 'use strict';
-// তিন বিভাগের (CDS English, English Literature ও English Grammar) চালু/বন্ধ ও অনুমতির পাতা একই ছাঁচে
+// তিন বিভাগের (CDS English, English Literature ও Grammar & Vocabulary) চালু/বন্ধ ও অনুমতির পাতা একই ছাঁচে
 const SECX={
   cds:{fn:'admin_cds',t:'CDS English',s:'CDS',sql:'update9.sql',is:id=>CDS.is(id),ids:()=>CDS.G.flatMap(g=>g.ch),sub:id=>CDS.T[id][1],paper:'📄 CDS প্রশ্নপত্র তৈরি',file:'CDS প্রশ্ন'},
   lit:{fn:'admin_lit',t:'English Literature',s:'সাহিত্যের',sql:'update10.sql',is:id=>LIT.is(id),ids:()=>LIT.ALL,sub:id=>LIT.T[id][1],paper:'📖 শিখি PDF ও প্রশ্নপত্র',file:'English Literature প্রশ্ন'},
-  gram:{fn:'admin_gram',t:'English Grammar',s:'গ্রামার',sql:'update11.sql',is:id=>GRM.is(id),ids:()=>GRM.ALL,sub:id=>GRM.T[id][1],paper:'📖 শিখি PDF ও প্রশ্নপত্র',file:'English Grammar প্রশ্ন'}};
+  gram:{fn:'admin_gram',t:'Grammar & Vocabulary',s:'গ্রামার ও শব্দের',sql:'update11.sql',is:id=>GRM.is(id),ids:()=>GRM.ALL,sub:id=>GRM.T[id][1],paper:'📖 শিখি PDF ও প্রশ্নপত্র',file:'English Grammar প্রশ্ন ও English Vocabulary প্রশ্ন'}};
 const secErr=(e,k)=>new RegExp(SECX[k].fn+'|schema cache|Could not find','i').test(String(e&&e.message||''))?`${SECX[k].t} বিভাগটি সার্ভারে চালু হয়নি। আগে Supabase-এ ${SECX[k].sql} চালান।`:errMsg(e);
 const viewCdsAdmin=()=>viewSecAdmin('cds');
 

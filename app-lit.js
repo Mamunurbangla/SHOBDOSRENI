@@ -1,5 +1,5 @@
 /* বাংলা চর্চা — শিক্ষার্থীর অ্যাপ · app-lit.js
-   English Literature ও English Grammar বিভাগ: প্রথম পাতা, অধ্যায় ও টপিক, শেখা, নিজের মতো পরীক্ষা, আগের প্রশ্ন, ব্যাখ্যাসহ পড়া
+   English Literature আর Grammar & Vocabulary বিভাগ: প্রথম পাতা, অধ্যায় ও টপিক, শেখা, নিজের মতো পরীক্ষা, আগের প্রশ্ন, ব্যাখ্যাসহ পড়া
    শুধু শিক্ষক আর শিক্ষক যাদের অনুমতি দিয়েছেন তারা দেখে; যাচাই হয় সার্ভারে (lit_me, lit_start, lit_check, lit_read; gram_…)।
    দুই বিভাগ একই ছাঁচ (mkSecApp) থেকে তৈরি। ক্রম: … app-cds → app-lit → app-main */
 'use strict';
@@ -37,7 +37,10 @@ async function route2(p){
   }
 }
 
+// গ্রামার ও Vocabulary আলাদা করে দেখার বোতাম; যেটি শেষে বেছেছিলে সেটিই থাকে
+const parts=()=>(S.split||[]).filter(s=>LD.chapters.some(c=>s.re.test(c.id)));
 function home(){
+  const pt=parts(), pi=pt.length>1?Math.min(pt.length-1,+store.get('bc_'+S.k+'pt',0)||0):-1, inp=id=>pi<0||pt[pi].re.test(id);
   const w=WB?Object.keys(WB.by).filter(S.is).reduce((a,k)=>a+WB.by[k],0):0, tg=Object.keys(LD.tags).length;
   $view.innerHTML=`<div class="chero"><h2>${S.t}</h2><p>${o.hero}</p>
     <button class="btn block cgo" id="day">আজকের ২০টি প্রশ্ন</button></div>
@@ -46,8 +49,10 @@ function home(){
     <a class="tile" href="${H}/bcs"><div class="ic" style="background:var(--blue-soft)">🏛️</div><div><h3>আগের BCS প্রশ্ন</h3><p>${toBn(tg)}টি পরীক্ষার ${S.s} অংশ</p></div></a>
     <button class="tile" id="lw" ${w?'':'disabled'}><div class="ic" style="background:var(--bad-soft)">📕</div><div><h3>${S.s}${o.er} ভুল</h3><p>${w?toBn(w)+'টি জমা আছে, আবার দাও':'এখনো কোনো ভুল জমা নেই'}</p></div></button>
   </div>
-  ${S.G.map(g=>{ const l=g.ch.map(chOf).filter(Boolean); return l.length?`<div class="h3">${g.i} ${esc(g.t)}</div>${l.map(c=>`<a class="tile" href="${H}/ch/${c.id}"><div><h3>${esc(c.name)}</h3><p>${esc(S.T[c.id][1])} · ${toBn(Object.keys(c.cats).length)}টি টপিক, ${toBn(c.n)}টি প্রশ্ন</p></div><div class="rt">${WB&&WB.by[c.id]?`<span class="tag r">ভুল ${toBn(WB.by[c.id])}</span>`:'›'}</div></a>`).join('')}`:''; }).join('')}`;
-  $('day').onclick=()=>run('আজকের ২০টি',{n:20});
+  ${pi<0?'':`<div class="chips" id="hpt" style="margin:14px 0 0">${pt.map((s,i)=>`<button class="chip ${i===pi?'on':''}" aria-pressed="${i===pi}" data-v="${i}">${s.t} <small>${toBn(LD.chapters.reduce((a,c)=>a+(s.re.test(c.id)?c.n:0),0))}</small></button>`).join('')}</div>`}
+  ${S.G.map(g=>{ const l=g.ch.filter(inp).map(chOf).filter(Boolean); return l.length?`<div class="h3">${g.i} ${esc(g.t)}</div>${l.map(c=>`<a class="tile" href="${H}/ch/${c.id}"><div><h3>${esc(c.name)}</h3><p>${esc(S.T[c.id][1])} · ${toBn(Object.keys(c.cats).length)}টি টপিক, ${toBn(c.n)}টি প্রশ্ন</p></div><div class="rt">${WB&&WB.by[c.id]?`<span class="tag r">ভুল ${toBn(WB.by[c.id])}</span>`:'›'}</div></a>`).join('')}`:''; }).join('')}`;
+  $('day').onclick=()=>run('আজকের ২০টি',pi<0?{n:20}:{chapters:LD.chapters.map(c=>c.id).filter(inp),n:20});
+  if($('hpt')) $('hpt').onclick=e=>{ const b=e.target.closest('.chip'); if(b){ const y=scrollY; store.set('bc_'+S.k+'pt',+b.dataset.v); home(); scrollTo(0,y); } };
   $('lw').onclick=()=>run(S.s+o.er+' ভুলগুলো',{chapters:LD.chapters.map(c=>c.id),n:Math.min(50,w)},{mode:'wrong',kind:'wrong'});
   if(!WB) refreshWB().then(x=>{ if(x&&x.total&&location.hash===H) home(); });
 }
@@ -123,7 +128,7 @@ return {S,on:isOn,ch:chOf,load,tile,run,route:route2,er:o.er};
 };
 const SAPP={
   lit:mkSecApp(LIT,{er:'ের',sub:'যুগ, লেখক, উক্তি, চরিত্র, আগের BCS প্রশ্ন',hero:'BCS-এর জন্য যুগ, লেখক আর টপিক ধরে পড়ো, তারপর MCQ দিয়ে যাচাই করো।',old:'কোন BCS-এ ইংরেজি সাহিত্য থেকে কী এসেছিল।',bcs:1,rev:()=>'দ্রুত ঝালাই: প্রশ্নে আসা সব তথ্য দেখো'}),
-  gram:mkSecApp(GRM,{er:'ের',sub:'নিয়ম শেখা, টপিক ধরে MCQ, আগের পরীক্ষার প্রশ্ন',hero:'প্রতিটি নিয়ম উদাহরণসহ পড়ো, তারপর ওই টপিকের MCQ দিয়ে যাচাই করো।',old:'কোন BCS-এ ইংরেজি গ্রামার থেকে কী এসেছিল।',bcs:2,rev:n=>'দ্রুত ঝালাই: '+(n>100?'১০০টি':'সব')+' প্রশ্নের বাক্য উত্তরসহ দেখো'})};
+  gram:mkSecApp(GRM,{er:'ের',sub:'নিয়ম, শব্দ, idiom শেখা আর টপিক ধরে MCQ',hero:'নিয়ম আর শব্দ উদাহরণসহ পড়ো, তারপর ওই টপিকের MCQ দিয়ে যাচাই করো।',old:'কোন BCS-এ ইংরেজি গ্রামার ও শব্দভান্ডার থেকে কী এসেছিল।',bcs:2,rev:n=>'দ্রুত ঝালাই: '+(n>100?'১০০টি':'সব')+' প্রশ্নের বাক্য উত্তরসহ দেখো'})};
 const SKEYS=Object.keys(SAPP), loadSecs=()=>Promise.all(SKEYS.map(k=>SAPP[k].load()));
 const secAppOf=id=>{ const s=secOf(id); return s?SAPP[s.k]:null; };
 // সার্ভারের কোন ফাংশন: pr_, cds_, lit_ বা gram_
