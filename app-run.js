@@ -214,7 +214,7 @@ async function runClick(e){
 async function checkOne(i){
   const q=R.items[i];
   $view.querySelectorAll('#qbox button').forEach(x=>x.disabled=true);
-  try{ const r=await call('pr_check',{p:{s:tok(),d:DEV,items:[{q:q.id,a:R.ans[i]??null}]}}); if(!r.ok) throw r.error; R.res[i]=r.results[0]; }
+  try{ const r=await call(R.cfg.cds?'cds_check':'pr_check',{p:{s:tok(),d:DEV,items:[{q:q.id,a:R.ans[i]??null}]}}); if(!r.ok) throw r.error; R.res[i]=r.results[0]; }
   catch(e){ toast(errMsg(e),'err'); }
   if(R&&!R.done){ renderRunQ();
     const res=R.res[i]; if(res&&res.g&&!res.g.blank&&!(R.tal||(R.tal=new Set())).has(i)){ R.tal.add(i); onAnswer(resState(q,res)==='r',$view.querySelector('.card')); } }
@@ -226,7 +226,7 @@ async function finishRun(){
   try{
     for(let k=0;k<pend.length;k+=100){
       const part=pend.slice(k,k+100);
-      const r=await call('pr_check',{p:{s:tok(),d:DEV,items:part.map(i=>({q:R.items[i].id,a:R.ans[i]??null}))}});
+      const r=await call(R.cfg.cds?'cds_check':'pr_check',{p:{s:tok(),d:DEV,items:part.map(i=>({q:R.items[i].id,a:R.ans[i]??null}))}});
       if(!r.ok) throw r.error;
       const by={}; r.results.forEach(x=>by[x.q]=x); part.forEach(i=>{ R.res[i]=by[R.items[i].id]; });
     }

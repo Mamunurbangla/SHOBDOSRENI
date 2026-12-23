@@ -32,6 +32,7 @@ const ERR={
   not_found:'এই শ্রেণি-বিভাগ-রোলে কোনো অ্যাকাউন্ট নেই। আগে অ্যাকাউন্ট খোলো।', locked:'অনেকবার ভুল হয়েছে। ১০ মিনিট পর আবার চেষ্টা করো।',
   batch:'শ্রেণির তথ্য পাওয়া যায়নি — স্যারকে জানাও।', old:'পুরোনো পিন ভুল।', session:'আবার লগইন করো।',
   device:'ফোনের তথ্য পড়া যাচ্ছে না। পাতাটি আবার খোলো।',
+  no_cds:'CDS English বিভাগটি তোমার জন্য এখন চালু নেই।',
   in_test:'তোমার একটি টেস্ট চলছে। টেস্ট শেষ না হওয়া পর্যন্ত চর্চা বন্ধ থাকবে।',
   network:'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করো।',
   server:'সার্ভার এখন ব্যস্ত। কয়েক সেকেন্ড পর আবার চেষ্টা করো।',
@@ -63,7 +64,7 @@ function renderHeader(){
 }
 async function refreshWB(){
   if(!SES){ WB=null; renderHeader(); return null; }
-  try{ const r=await call('wb_summary',{p_token:tok()}); if(r&&r.ok){ WB={chapters:r.chapters,mastered:r.mastered,total:r.chapters.reduce((a,c)=>a+c.n,0),by:{}}; r.chapters.forEach(c=>WB.by[c.chapter]=c.n); } }catch(e){}
+  try{ const [r,cd]=await Promise.all([call('wb_summary',{p_token:tok()}),loadCds()]); if(r&&r.ok){ if(!cd) r.chapters=r.chapters.filter(c=>!CDS.is(c.chapter)); WB={chapters:r.chapters,mastered:r.mastered,total:r.chapters.reduce((a,c)=>a+c.n,0),by:{}}; r.chapters.forEach(c=>WB.by[c.chapter]=c.n); } }catch(e){}
   renderHeader(); return WB;
 }
 const activity=()=>R&&!R.done?('চর্চা: '+R.cfg.label):T?'স্যারের টেস্ট':null;

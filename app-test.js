@@ -87,7 +87,7 @@ async function loadAttempt(){
   T.title=r.title||T.title;
   if(r.state==='submitted') return showSubmitted();
   if(r.state==='waiting') return showWaiting(r);
-  T.state='running'; T.items=r.items; T.deadline=Date.parse(r.deadline);
+  T.state='running'; T.items=r.items.map(CDS.tidy); T.deadline=Date.parse(r.deadline);
   T.info={name:r.name,roll:r.roll};
   const local=store.get('ss_ans_'+T.token,null);
   T.answers=Object.assign({},r.answers||{},local&&local.answers||{});

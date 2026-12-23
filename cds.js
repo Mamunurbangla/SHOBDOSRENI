@@ -77,5 +77,9 @@ return {
   graph: svg(400, 240, `<path d="M60 200H385" marker-end="url(#ar)"/><path d="M60 200V18" marker-end="url(#ar)"/><path d="M60 200 110 40H260L310 200" stroke-width="3"/><path d="M110 40V200M260 40V200" stroke-dasharray="5 5"/><path d="M55 160h10M55 120h10M55 80h10M55 40h10M110 196v8M160 196v8M210 196v8M260 196v8M310 196v8M360 196v8"/>` + [[5, 165], [10, 125], [15, 85], [20, 45]].map(a => T(46, a[1], a[0], 'end')).join('') + [0, 5, 10, 15, 20, 25, 30].map((v, i) => T(60 + i * 50, 220, v)).join('') + T(220, 238, 't (s)') + T(20, 24, 'F (N)', 'start')),
 };
   })();
-  return {T,G,CAT,PAPERS,MIX,is,name,fixed,en,strip,parse,num,exHTML,langHTML,applyLang,figs};
+  // স্যারের টেস্টে সার্ভার বিকল্প এলোমেলো করে; "No error", "1 and 2 only" ধরনের বিকল্প আবার নিজের জায়গায় বসে
+  const tidy=q=>{ if(!q||!is(q.chapter)||!Array.isArray(q.options)||!fixed(q.chapter,q.options)) return q;
+    const at=o=>FIX.test(String(o).trim())?1e6:q.chapter==='c_se'?(i=>i<0?1e5:i)(String(q.text).indexOf(o)):0;
+    return {...q,options:q.options.slice().sort((a,b)=>at(a)-at(b)||(a<b?-1:a>b?1:0))}; };
+  return {T,G,CAT,PAPERS,MIX,is,name,tidy,fixed,en,strip,parse,num,exHTML,langHTML,applyLang,figs};
 })();
