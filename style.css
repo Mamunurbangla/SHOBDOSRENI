@@ -33,7 +33,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{font-family:"Noto Sans Bengali","Hind Siliguri","SolaimanLipi","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%;transition:background .25s,color .25s;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans Bengali","Hind Siliguri","SolaimanLipi","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%;transition:background .25s,color .25s;-webkit-tap-highlight-color:transparent;overflow-wrap:break-word}
 a{color:var(--pri-2)}
 button{font:inherit;cursor:pointer;color:inherit}
 .wrap{max-width:680px;margin:0 auto;padding:12px 14px 104px}

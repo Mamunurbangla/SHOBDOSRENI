@@ -26,10 +26,15 @@ async function viewLearnSet(){
 }
 
 // ───────── আজকের চিত্র ─────────
+// মাসে একবার ব্যাকআপের কথা মনে করানো
+const bkDue=ov=>{ const t=ov.settings&&ov.settings.last_backup; if(!t) return ov.questions>500?'এখনো পুরো ব্যাকআপ নামানো হয়নি।':''; const d=Math.floor((serverNow()-Date.parse(t))/864e5); return d>=30?'শেষ ব্যাকআপ '+toBn(d)+' দিন আগের।':''; };
+// পুরো ক্লাসের হিসাব ভারী; ৩০ সেকেন্ডের হালনাগাদে নয়, ৫ মিনিটে একবার আনা হয়
+let LHV=null;
+async function liveHeavy(soft){ if(soft&&LHV&&Date.now()-LHV.at<3e5) return LHV.v; const v=await Promise.all([A('admin_hard_questions',{p_batch:null}),A('admin_class_chapters',{p_batch:null})]); LHV={v,at:Date.now()}; return v; }
 async function viewLive(soft){
   if(!soft) loading();
   let lv,ov,hard,cc;
-  try{ [lv,ov,hard,cc]=await Promise.all([A('admin_live'),A('admin_overview'),A('admin_hard_questions',{p_batch:null}),A('admin_class_chapters',{p_batch:null}),chapters()]); }
+  try{ [lv,ov,[hard,cc]]=await Promise.all([A('admin_live'),A('admin_overview'),liveHeavy(soft),chapters()]); }
   catch(e){ if(!soft) fail(e); return; }
   if(location.hash&&!location.hash.startsWith('#/live')&&location.hash!=='#/') return;
   const y=window.scrollY, t=lv.today;
@@ -41,6 +46,7 @@ async function viewLive(soft){
   let h=`<h2 class="h2">আজকের চিত্র</h2>
   <div class="stats"><div class="stat"><b>${toBn(lv.online.length)}</b>এখন অ্যাপে</div><div class="stat"><b>${toBn(lv.in_test)}</b>এখন টেস্টে</div>
   <div class="stat"><b>${toBn(t.active)}</b>আজ চর্চা করেছে</div><div class="stat"><b>${mins(t.seconds)} মি.</b>আজ মোট সময়</div><div class="stat"><b>${toBn(t.answered)}</b>আজ উত্তর</div><div class="stat"><b>${toBn(lv.accounts)}</b>অ্যাকাউন্ট</div></div>
+  ${bkDue(ov)?`<div class="note" style="margin-top:10px">💾 ${esc(bkDue(ov))} <a href="#/settings">সেটিংস থেকে ব্যাকআপ নামান</a></div>`:''}
   ${ov.drafts||ov.reports?`<div class="row" style="margin-top:10px">${ov.drafts?`<a class="btn" href="#/bank" id="gdraft">📝 অনুমোদনের অপেক্ষায় ${toBn(ov.drafts)}টি প্রশ্ন</a>`:''}${ov.reports?`<a class="btn" href="#/reports">⚑ শিক্ষার্থীদের রিপোর্ট ${toBn(ov.reports)}টি</a>`:''}</div>`:''}
   <div class="grid2"><div class="card"><b><span class="dot"></span>এখন অ্যাপে আছে (${toBn(lv.online.length)})</b>
   ${lv.online.length?`<table class="tb" style="margin-top:6px"><tr><th>শিক্ষার্থী</th><th>কী করছে</th></tr>${lv.online.map(s=>`<tr class="click" data-st="${s.id}"><td>${esc(s.name)}<div class="small muted">${esc((s.class||'')+' · '+s.grp+' · রোল '+toBn(s.roll))}</div></td><td class="small">${esc(s.activity||'অ্যাপ খোলা')}<div class="muted">${ago(s.last_seen)}</div></td></tr>`).join('')}</table>`:'<p class="muted small">এখন কেউ অ্যাপে নেই।</p>'}

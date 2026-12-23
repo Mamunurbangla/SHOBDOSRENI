@@ -143,7 +143,7 @@ function viewRegister(){
   if(SES){ location.hash='#/me'; return; }
   $view.innerHTML=`<h2 class="h2">অ্যাকাউন্ট খোলো</h2><div class="card">${idFields(lastId())}
   <label class="f" for="an">নাম</label><input class="in" id="an" maxlength="60" autocomplete="name">
-  <label class="f" for="ad">জন্মতারিখ <span class="small muted">(পিন ভুলে গেলে লাগবে)</span></label><input class="in" id="ad" type="date" min="1990-01-01" max="2015-12-31">
+  <label class="f" for="ad">জন্মতারিখ <span class="small muted">(পিন ভুলে গেলে লাগবে)</span></label><input class="in" id="ad" type="date" min="1960-01-01" max="${new Date().getFullYear()-8}-12-31">
   <label class="f" for="ap">৪ অঙ্কের একটি পিন বানাও</label><input class="in pin-in" id="ap" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
   <label class="f" for="ap2">পিনটি আবার লেখো</label><input class="in pin-in" id="ap2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
   <div class="info" style="margin-top:14px"><b>জেনে রাখো:</b> তোমার চর্চার হিসাব — কত প্রশ্নের উত্তর দিয়েছ, কোন অধ্যায়ে কী ভুল হচ্ছে, কতক্ষণ চর্চা করেছ, কখন অ্যাপ খোলা ছিল — স্যার দেখতে পাবেন, যাতে দুর্বল জায়গায় সাহায্য করতে পারেন। অন্য শিক্ষার্থীরা তা দেখবে না।
@@ -157,7 +157,10 @@ function viewRegister(){
     const bad=!v.name?ERR.name:!/^\d{4}-\d{2}-\d{2}$/.test(v.dob)?'জন্মতারিখ দাও।':v.pin.length!==4?ERR.pin:v.pin!==toEn($('ap2').value).replace(/\D/g,'')?'দুইবারের পিন মেলেনি।':!$('aok').checked?'“বুঝেছি” ঘরে টিক দাও।':null;
     if(bad){ er.innerHTML=`<div class="badbox">${esc(bad)}</div>`; return; }
     $('go').disabled=true; er.innerHTML='<span class="spin"></span>';
-    try{ const r=await rpcRetry('st_register',{p:v}); if(!r.ok) throw r.error;
+    try{ let r=await rpcRetry('st_register',{p:v});
+      // নেট কেটে গিয়ে আবার পাঠানো হলে অ্যাকাউন্ট আগেই খোলা হয়ে থাকতে পারে; একই পিন মিললে সোজা ঢুকে যাবে
+      if(!r.ok&&r.error==='exists'){ const l=await rpcRetry('st_login',{p:v}); if(l&&l.ok) r=l; }
+      if(!r.ok) throw r.error;
       store.set('bc_lastid',{class:v.class,grp:v.grp,roll:v.roll}); setSes({token:r.token,me:r.me}); toast('অ্যাকাউন্ট খোলা হয়েছে','ok'); location.hash='#/'; }
     catch(e){ $('go').disabled=false; er.innerHTML=`<div class="badbox">${esc(errMsg(e))}</div>`; }
   };

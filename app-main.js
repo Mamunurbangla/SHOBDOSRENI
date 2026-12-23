@@ -3,6 +3,8 @@
    ক্রম: app-core → app-game → app-home → app-run → app-me → app-test → app-main (index.html-এ এই ক্রমেই লোড হয়) */
 'use strict';
 // ───── শুরু ─────
+if(!window.APP_FAIL){
 initTheme(); applyMeta(); renderHeader();
-route();
+route(); window.APP_READY=1;
 if(SES){ rpc('st_me',{p_token:tok()}).then(r=>{ if(r&&r.ok){ SES.me=r.me; store.set('bc_ses',SES); renderHeader(); } else if(r&&r.error==='session') setSes(null); }).catch(()=>{}); refreshWB(); rpc('st_ping',{p_token:tok(),p_activity:null}).catch(()=>{}); }
+}

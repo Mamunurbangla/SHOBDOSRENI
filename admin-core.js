@@ -17,7 +17,7 @@ const KINDS={mcq:'বহুনির্বাচনি',identify:'নিম্�
 const TYPE_ORDER=['mcq:general','mcq:multi','mcq:stim','mcq:gyan','mcq:onudhabon','mcq:apply','identify:general','two:apply','two:general','pick:apply','pick:general','fix:apply','fix:general','card:general'];
 const typeLabel=k=>{ const [kind,style]=k.split(':'); return kind==='mcq'?(style==='general'?'সাধারণ বহুনির্বাচনি':STYLES[style]||style):(KINDS[kind]||kind); };
 const typeSort=(a,b)=>{ const x=TYPE_ORDER.indexOf(a), y=TYPE_ORDER.indexOf(b); return (x<0?99:x)-(y<0?99:y); };
-const A=(fn,args)=>auth.rpc(fn,args||{});
+const A=(fn,args,opts)=>auth.rpc(fn,args||{},opts);
 const errMsg=e=>{ if(!e) return 'সমস্যা হয়েছে'; if(e.code==='signed_out') return 'আবার লগইন করুন।'; if(e.code==='network') return 'ইন্টারনেট সংযোগ নেই।';
   const m=String(e.message||e);
   const map={not_admin:'আপনি অ্যাডমিন নন।',no_questions:'এই বাছাইয়ে প্রশ্ন পাওয়া যায়নি।',answer_not_in_options:'সঠিক উত্তরটি বিকল্পগুলোর মধ্যে নেই।',need_options:'বিকল্পগুলো দিন।',need_marker:'বাক্যে [[ ]] দিয়ে নিম্নরেখ অংশ দেখান।',need_tokens:'অনুচ্ছেদ লিখুন।',need_targets:'অন্তত একটি সঠিক শব্দ চিহ্নিত করুন।',need_errors:'অন্তত একটি ভুল অংশ চিহ্নিত করুন।',bad_error_options:'প্রতিটি ভুল অংশের শুদ্ধ রূপ ও বিকল্প দিন।',need_model:'নমুনা উত্তর লিখুন।',missing_text:'প্রশ্ন লিখুন।',bad_chapter:'অধ্যায় বাছাই করুন।',batch_in_use:'এই ব্যাচ এখনো একাদশ বা দ্বাদশে আছে — মোছা যাবে না।',bad_map:'ব্যাচের সাল ঠিক নয়।',bad_pin:'পিন হবে ৪ অঙ্কের।'};

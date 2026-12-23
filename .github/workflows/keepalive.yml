@@ -1,25 +1,36 @@
+# Supabase-এর ফ্রি প্ল্যানে ৭ দিন কেউ না ঢুকলে সার্ভার থেমে যায়। তাই প্রতিদিন একবার ডাকা হয়।
+# বাইরের কোনো action ব্যবহার করা হয়নি, যাতে বছর পরেও পুরোনো হয়ে বন্ধ না হয়।
 name: keep-alive
 on:
   schedule:
-    - cron: '17 3 */3 * *'
+    - cron: '17 3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - name: Get code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" app
       - name: Ping Supabase
+        working-directory: app
         run: |
           URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' config.js | head -1)
           KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' config.js | head -1)
-          curl -fsS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          curl -fsS --retry 5 --retry-delay 30 --retry-all-errors --max-time 60 -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
       - name: Keep repository active
+        if: always()
+        working-directory: app
         run: |
+          # ৬০ দিন কোনো কমিট না থাকলে GitHub এই কাজ বন্ধ করে দেয়; তাই সপ্তাহে একবার তারিখ লেখা হয়
+          if [ $(( $(date +%s) - $(date -d "$(cat .github/last-ping.txt)" +%s 2>/dev/null || echo 0) )) -lt 518400 ]; then exit 0; fi
           date -u > .github/last-ping.txt
           git config user.name "keepalive-bot"
           git config user.email "keepalive-bot@users.noreply.github.com"
           git add .github/last-ping.txt
-          git commit -m "keep alive" || true
+          git commit -m "keep alive"
           git push || true

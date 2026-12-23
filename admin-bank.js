@@ -185,11 +185,11 @@ function viewImport(){
       try{ const r=await A('admin_import_lessons',{p:LES}); $('ires').innerHTML=`<div class="info">✅ ${esc(chName(r.chapter))} অধ্যায়ে ${toBn(r.count)}টি শিখি পাঠ যোগ হয়েছে। শিক্ষার্থীর অ্যাপে অধ্যায়টি খুললেই “শিখি” দেখা যাবে।</div>`; }
       catch(e){ toast(errMsg(e),'err'); } btn.disabled=false; return; }
     if(!rows||!rows.length) return toast('আগে ফাইল দিন','err');
-    const btn=$('igo'); btn.disabled=true; let added=0, bad=[];
-    try{ for(let i=0;i<rows.length;i+=500){ const r=await A('admin_import',{p_rows:rows.slice(i,i+500),p_status:'draft'}); added+=r.added; r.bad.forEach(b=>bad.push({row:b.row+i,error:b.error})); $('ires').innerHTML='<span class="spin"></span> '+toBn(Math.min(rows.length,i+500))+'/'+toBn(rows.length); } }
+    const btn=$('igo'); btn.disabled=true; let added=0, dup=0, bad=[];
+    try{ for(let i=0;i<rows.length;i+=500){ const r=await A('admin_import',{p_rows:rows.slice(i,i+500),p_status:'draft'}); added+=r.added; dup+=r.dup||0; r.bad.forEach(b=>bad.push({row:b.row+i,error:b.error})); $('ires').innerHTML='<span class="spin"></span> '+toBn(Math.min(rows.length,i+500))+'/'+toBn(rows.length); } }
     catch(e){ toast(errMsg(e),'err'); }
     btn.disabled=false; CH=null; badges();
-    $('ires').innerHTML=`<div class="info">${toBn(added)}টি প্রশ্ন খসড়া হিসেবে যোগ হয়েছে। <a href="#/bank" id="igob">প্রশ্নব্যাংকে দেখুন</a></div>${bad.length?`<div class="note" style="margin-top:8px">${toBn(bad.length)}টি সারি যোগ হয়নি:<br>${bad.slice(0,30).map(b=>'সারি '+toBn(b.row)+': '+esc(errMsg(b.error))).join('<br>')}</div>`:''}`;
+    $('ires').innerHTML=`<div class="info">${toBn(added)}টি প্রশ্ন খসড়া হিসেবে যোগ হয়েছে।${dup?' '+toBn(dup)+'টি আগে থেকেই ছিল, তাই আবার যোগ হয়নি।':''} <a href="#/bank" id="igob">প্রশ্নব্যাংকে দেখুন</a></div>${bad.length?`<div class="note" style="margin-top:8px">${toBn(bad.length)}টি সারি যোগ হয়নি:<br>${bad.slice(0,30).map(b=>'সারি '+toBn(b.row)+': '+esc(errMsg(b.error))).join('<br>')}</div>`:''}`;
     const gb=$('igob'); if(gb) gb.onclick=()=>store.set('bc_bankf',{status:'draft'});
   };
 }

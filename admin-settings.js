@@ -2,6 +2,43 @@
    সেটিংস ও প্যানেল চালু (boot)
    ক্রম: admin-core.js → admin-today.js → admin-newtest.js → admin-test.js → admin-bank.js → admin-students.js → admin-settings.js (admin.html-এ এই ক্রমেই লোড হয়) */
 'use strict';
+// ───────── ব্যাকআপ ─────────
+// ফাইলটি একটি JSON তালিকা, প্রতি লাইনে এক ভাগ; তাই বড় হলেও ভাগ ভাগ করে নামে ও ফেরে
+const BKN={questions:'প্রশ্ন',qstat:'অগ্রগতি',students:'শিক্ষার্থী',attempts:'টেস্টের উত্তর',lessons:'শিখি পাঠ',papers:'প্রশ্নপত্র'};
+let bkBusy=false;
+const bkBar=(done,all,t)=>{ const el=$('sbr'); if(el) el.innerHTML=`<div class="info"><span class="spin"></span> ${esc(t)} — ${toBn(all?Math.min(100,Math.floor(done*100/all)):0)}%<div class="small muted">শেষ না হওয়া পর্যন্ত এই পাতা খোলা রাখুন।</div></div>`; };
+const bkEnd=h=>{ const el=$('sbr'); if(el) el.innerHTML=h; };
+const bkSave=(parts,name)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },60000); };
+async function backupRun(){
+  if(bkBusy) return; bkBusy=true; $('sbk').disabled=true;
+  const d=new Date(serverNow()), name='bangla-chorcha-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  const O={tries:6,timeout:60000};
+  try{
+    const m=await A('admin_backup_part',{p:{}},O), all=m.tables.reduce((a,t)=>a+t.n,0), got={}; let done=0;
+    const parts=['[\n'+JSON.stringify({app:'bangla-chorcha',version:m.version,at:m.now,tables:m.tables})];
+    for(const t of m.tables){ let from=0; got[t.t]=0;
+      while(from!=null){ bkBar(done,all,(BKN[t.t]||'তথ্য')+' নামছে'); const r=await A('admin_backup_part',{p:{t:t.t,from}},O);
+        if(r.rows.length) parts.push(',\n'+JSON.stringify({t:t.t,rows:r.rows})); got[t.t]+=r.rows.length; done+=r.rows.length; from=r.next==null?null:r.next; }
+      if(got[t.t]<t.n) throw new Error('ব্যাকআপ অসম্পূর্ণ রয়ে গেছে। আবার চেষ্টা করুন।'); }
+    parts.push('\n]\n'); bkSave(parts,name); await A('admin_backup_done').catch(()=>{});
+    bkEnd(`<div class="info">✅ ব্যাকআপ নেমেছে: প্রশ্ন ${toBn(got.questions)}টি, শিক্ষার্থী ${toBn(got.students)} জন, চর্চার হিসাব ${toBn(got.qstat)}টি।<br><span class="small">ফোনের Downloads ফোল্ডারে <b>${esc(name)}</b> ফাইলটি গুগল ড্রাইভে তুলে রাখুন।</span></div>`);
+  }catch(e){
+    if(/admin_backup_part/.test(e.message||'')) bkEnd('<div class="note">নতুন ব্যাকআপ চালু করতে Supabase-এ update12.sql একবার চালাতে হবে।</div>');
+    else bkEnd(`<div class="note">${esc(errMsg(e))} ব্যাকআপ নামেনি, আবার চেষ্টা করুন।</div>`); }
+  bkBusy=false; const b=$('sbk'); if(b) b.disabled=false;
+}
+async function restoreRun(f){
+  if(bkBusy) return; bkEnd('<span class="spin"></span>');
+  let L; try{ L=(await f.text()).split('\n').map(x=>x.trim().replace(/,$/,'')).filter(x=>x&&x!=='['&&x!==']'); const h=JSON.parse(L[0]); if(h.app!=='bangla-chorcha'||!(h.version>=4)) throw 0;
+    if(!(await confirmBox('ব্যাকআপ থেকে ফেরাবেন?',fmtDateTime(h.at)+'-এর ব্যাকআপ। যা হারিয়ে গেছে শুধু তা ফিরবে; এখন অ্যাপে যা আছে তা বদলাবে বা মুছবে না। আপনি নিজে কিছু মুছে থাকলে সেগুলোও ফিরে আসবে।','ফেরান','না'))) return bkEnd('');
+  }catch(e){ bkEnd('<div class="note">এটি এই অ্যাপের নতুন ব্যাকআপ ফাইল নয়, তাই কিছু বদলানো হয়নি।</div>'); return; }
+  bkBusy=true; const n={}; let lost=0;
+  try{ for(let i=1;i<L.length;i++){ const c=JSON.parse(L[i]); bkBar(i-1,L.length-1,(BKN[c.t]||'তথ্য')+' ফিরছে'); const r=await A('admin_restore_part',{p:c},{tries:6,timeout:60000}); n[c.t]=(n[c.t]||0)+r.added; lost+=r.lost||0; }
+    CH=null; badges(); const x=Object.keys(BKN).filter(k=>n[k]).map(k=>BKN[k]+' '+toBn(n[k])+'টি');
+    bkEnd(`<div class="info">✅ ফেরানো শেষ। ${x.length?'ফিরেছে: '+x.join(', ')+'।':'কিছু হারায়নি, সব আগে থেকেই আছে।'}${lost?` ${toBn(lost)}টি সারি ফেরেনি, কারণ সেগুলোর মূল প্রশ্ন বা শিক্ষার্থী নেই।`:''}${n.students?'<br><span class="small">ফিরে আসা শিক্ষার্থীদের “শিক্ষার্থী” পাতা থেকে নতুন পিন দিতে হবে।</span>':''}</div>`);
+  }catch(e){ bkEnd(`<div class="note">${/restore_mismatch/.test(e.message||'')?'এই ব্যাকআপের তথ্য এখনকার অ্যাপের সঙ্গে মেলে না (একই নম্বরে অন্য শিক্ষার্থী বা প্রশ্ন আছে), তাই থামা হয়েছে।':esc(errMsg(e))+' একই ফাইল আবার দিলে যেখানে থেমেছে তার পর থেকে বাকিটা ফিরবে।'}</div>`); }
+  bkBusy=false;
+}
 // ───────── সেটিংস ─────────
 async function viewSettings(){
   loading();
@@ -36,8 +73,8 @@ async function viewSettings(){
   <label class="cbx"><input type="checkbox" id="smn" ${s.maintenance===true?'checked':''}>অ্যাপ সাময়িক বন্ধ রাখুন</label>
   <input class="in" id="smm" style="margin-top:8px" value="${esc(s.maint_msg||'')}" placeholder="যেমন: নতুন প্রশ্ন যোগ হচ্ছে, সন্ধ্যা ৭টায় আবার চালু হবে।">
   <button class="btn primary" id="smns" style="margin-top:8px">সংরক্ষণ করুন</button></div>
-  <div class="card"><b>ব্যাকআপ</b><p class="small muted">সব প্রশ্ন, অধ্যায়, সেটিংস, শিক্ষার্থী তালিকা ও অ্যাকাউন্টের তালিকা একটি ফাইলে নেমে আসবে। মাসে অন্তত একবার নামিয়ে কম্পিউটার বা গুগল ড্রাইভে রেখে দিন। প্রশ্নগুলো দরকার হলে এই ফাইল থেকেই “আমদানি” করা যাবে। (শিক্ষার্থীদের পিন ব্যাকআপে থাকে না।)</p>
-  <button class="btn acc" id="sbk">⬇ ব্যাকআপ নামান</button></div>
+  <div class="card" id="sbkc"><b>ব্যাকআপ</b>${s.last_backup?`<p class="small muted" style="margin:6px 0 0">শেষ ব্যাকআপ: ${esc(fmtDateTime(s.last_backup))}</p>`:''}<p class="small muted">সব প্রশ্ন, শিখি পাঠ, সেটিংস, শিক্ষার্থী, অনুমতি, অগ্রগতি, ভুলের খাতা, টেস্টের ফল ও প্রশ্নপত্র একটি ফাইলে নামবে। মাসে একবার নামিয়ে গুগল ড্রাইভে রাখুন। শিক্ষার্থীদের নাম-রোল আছে বলে ফাইলটি কাউকে পাঠাবেন না। (পিন এতে থাকে না।)</p>
+  <div class="row"><button class="btn acc" id="sbk">⬇ ব্যাকআপ নামান</button><label class="btn" for="srf">⬆ ব্যাকআপ থেকে ফেরান</label><input type="file" id="srf" hidden></div><div id="sbr" style="margin-top:10px"></div></div>
   <div class="card"><b>জায়গা (বিনামূল্যের সীমা ${mb(sg.limit_bytes)} MB)</b>
   <div class="barline" style="margin:8px 0"><i class="${pct>80?'lo':pct>60?'md':''}" style="width:${Math.max(1,pct)}%"></i></div>
   <div class="small">ব্যবহার হয়েছে ${mb(sg.db_bytes)} MB (${toBn(pct)}%) · প্রশ্ন ${toBn(sg.rows.questions)} · অ্যাকাউন্ট ${toBn(sg.rows.students)} · উত্তরের হিসাব ${toBn(sg.rows.qstat)} · টেস্টের প্রচেষ্টা ${toBn(sg.rows.attempts)}</div>
@@ -60,12 +97,10 @@ async function viewSettings(){
     if(!m['একাদশ'].length||!m['দ্বাদশ'].length) return toast('প্রতিটি শ্রেণির জন্য অন্তত একটি পরীক্ষা বাছুন','err'); SV([['class_exams',m]]); };
   $('smns').onclick=async()=>{ if($('smn').checked&&!(await confirmBox('অ্যাপ বন্ধ রাখবেন?','শিক্ষার্থীরা অনুশীলন করতে পারবে না, যতক্ষণ না আপনি আবার টিক তুলে দেন।','বন্ধ রাখুন','না',true))) return;
     SV([['maintenance',$('smn').checked],['maint_msg',$('smm').value.trim()]]); };
-  $('sbk').onclick=async()=>{ try{ const b=await A('admin_backup'); const d=new Date(serverNow()); const ymd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    const blob=new Blob([JSON.stringify(b,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bangla-chorcha-backup-'+ymd+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
-    toast('ব্যাকআপ নেমেছে — প্রশ্ন '+toBn(b.questions.length)+'টি','ok'); }catch(e){ toast(errMsg(e),'err'); } };
+  $('sbk').onclick=backupRun; $('srf').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) restoreRun(f); };
   $('cgo').onclick=async()=>{ const k=$('ck'), d=$('cd');
     if(!(await confirmBox('মুছবেন?',k.options[k.selectedIndex].text+' — '+d.options[d.selectedIndex].text+'। এটি আর ফেরানো যাবে না।','মুছুন','না',true))) return;
     try{ const r=await A('admin_cleanup',{p_kind:k.value,p_days:+d.value}); toast(toBn(r.deleted)+'টি সারি মুছে ফেলা হয়েছে','ok'); viewSettings(); }catch(e){ toast(errMsg(e),'err'); } };
 }
 
-boot();
+if(!window.APP_FAIL){ boot(); window.APP_READY=1; }

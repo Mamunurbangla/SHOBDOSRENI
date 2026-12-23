@@ -130,20 +130,30 @@
       const s = auth.session();
       if (!s) return null;
       if (s.expires_at - Date.now() > 90 * 1000) return s.access_token;
+      // একসঙ্গে অনেক ডাক এলেও নবায়ন একবারই হয়
+      if (!auth._p) auth._p = auth._refresh(s).finally(() => { auth._p = null; });
+      return auth._p;
+    },
+    async _refresh(s) {
       const c = cfg();
+      let refused = false;
       try {
         const res = await fetch(c.url + '/auth/v1/token?grant_type=refresh_token', {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': c.key },
           body: JSON.stringify({ refresh_token: s.refresh_token })
         });
+        if (!res.ok) { refused = res.status >= 400 && res.status < 500 && res.status !== 429 && res.status !== 408; throw new Error('refresh'); }
         const data = await res.json();
-        if (!res.ok) throw new Error('refresh');
         auth._save(data);
         return data.access_token;
       } catch (e) {
+        // আরেকটি ট্যাবে এর মধ্যে নবায়ন হয়ে থাকলে সেটিই চলবে
+        const n = auth.session();
+        if (n && n.refresh_token !== s.refresh_token && n.expires_at > Date.now()) return n.access_token;
         if (s.expires_at > Date.now()) return s.access_token;
-        store.del('ss_admin_session');
-        return null;
+        // শুধু সার্ভার মানা করলে লগআউট; নেট না থাকলে লগইন থেকে যায়
+        if (refused) { store.del('ss_admin_session'); return null; }
+        const err = new Error('network'); err.code = 'network'; throw err;
       }
     },
     async signOut() {
@@ -151,10 +161,10 @@
       store.del('ss_admin_session');
       if (s) { try { await fetch(c.url + '/auth/v1/logout', { method: 'POST', headers: { 'apikey': c.key, 'Authorization': 'Bearer ' + s.access_token } }); } catch (e) { /* ignore */ } }
     },
-    async rpc(fn, args) {
+    async rpc(fn, args, opts) {
       const t = await auth.token();
       if (!t) { const e = new Error('signed_out'); e.code = 'signed_out'; throw e; }
-      return rpcRetry(fn, args, { token: t, tries: 3 });
+      return rpcRetry(fn, args, Object.assign({ tries: 3 }, opts, { token: t }));
     }
   };
 
