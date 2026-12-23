@@ -26,6 +26,9 @@
 | `app-run.js` | প্রশ্ন দেখানো, চর্চা চালানো, উত্তর যাচাই, ফলাফল |
 | `app-me.js` | ভুলের খাতা, অগ্রগতি, লগইন-অ্যাকাউন্ট, শিখি অংশ |
 | `app-test.js` | স্যারের টেস্ট (কোড দিয়ে ঢোকা, সময়, জমা, ফল) |
+| `app-cds.js`, `app-lit.js` | CDS English; English Literature ও English Grammar (একই ছাঁচ `mkSecApp`)। শুধু অনুমতি পাওয়া শিক্ষার্থী দেখে |
+| `cds.js`, `lit.js` | তিন বিভাগের অধ্যায়ের নাম ও পাঠের ছাঁচ (`CDS`, `LIT`, `GRM`); দুই পাতাতেই লাগে |
+| `lit-lessons.js`, `gram-lessons.js` | Literature ও Grammar-এর শিখি পাঠ। পাতা খুললে তবেই লোড হয় |
 | `app-main.js` | সব ফাইল লোড হওয়ার পর অ্যাপ চালু করে |
 | `common.js` | দুই পাতার সাধারণ কোড: `SS.rpc`, `toast`, `confirmBox`, বাংলা সংখ্যা `toBn` |
 | `config.js` | Supabase-এর ঠিকানা ও publishable key |
@@ -45,6 +48,8 @@
 | `admin-print.js`, `admin-print.css` | ছাপার পাতা: মাপ-ফাঁক-কলাম (`PDEF`, `STEPS`), পাতায় সাজানো (`layout`), নির্দিষ্ট পৃষ্ঠায় আঁটানো (`fitPages`), উত্তরমালা, OMR |
 | `admin-written.js` | সৃজনশীল ও লিখিত প্রশ্নের ভান্ডার |
 | `admin-fromfile.js` | নিজের নির্দেশে প্রশ্ন বানানো ও বিগত সালের প্রশ্ন তোলা (Claude-এর জন্য নির্দেশনা `filePrompt`/`pastPrompt`, উত্তর পড়া `readPaperJson`) |
+| `admin-cds.js`, `admin-lit.js` | CDS, Literature, Grammar: চালু/বন্ধ, নাম-রোল ধরে অনুমতি, শিখি PDF, টপিক ধরে প্রশ্নপত্র |
+| `admin-wrong.js` | শিক্ষার্থীর ভুলের রেকর্ড: ভুল প্রশ্নের PDF, ওই টপিকের শিখি PDF, আবার পরীক্ষার প্রশ্নপত্র |
 | `admin-settings.js` | সেটিংস, প্যানেল চালু (`boot()`) |
 | `xlsx.js` | Excel ফাইলে ফল নামানো |
 

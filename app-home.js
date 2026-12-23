@@ -15,7 +15,7 @@ function viewHome(){
     <div class="row"><a class="btn primary" href="#/register">অ্যাকাউন্ট খোলো</a><a class="btn" href="#/login">লগইন</a></div></div>`}
   <a class="tile" href="#/p1"><div class="ic" style="background:var(--pri-soft)">📘</div><div><h3>বাংলা প্রথম পত্র</h3><p>গদ্য, কবিতা, উপন্যাস ও নাটক — শিখি, বহুনির্বাচনি, জ্ঞানমূলক, অনুধাবন</p></div><div class="rt">›</div></a>
   <a class="tile" href="#/p2"><div class="ic" style="background:var(--acc-soft)">📗</div><div><h3>বাংলা দ্বিতীয় পত্র</h3><p>ব্যাকরণ — সমাস, প্রত্যয়, শব্দশ্রেণি, বানান, অপপ্রয়োগ…</p></div><div class="rt">›</div></a>
-  <div id="cdsT">${cdsTile()}</div><div id="litT">${litTile()}</div>
+  <div id="cdsT">${cdsTile()}</div>${SKEYS.map(k=>`<div id="${k}T">${SAPP[k].tile()}</div>`).join('')}
   <div class="tiles2">
     <a class="tile" href="#/model"><div class="ic" style="background:var(--blue-soft)">📝</div><div><h3>মডেল টেস্ট</h3><p>বোর্ডের অনুপাতে প্রশ্ন</p></div></a>
     <a class="tile" href="#/build"><div class="ic" style="background:var(--plum-soft)">🧩</div><div><h3>নিজের মতো টেস্ট</h3><p>অধ্যায়, ধরন, সময় বেছে নাও</p></div></a>
@@ -25,7 +25,7 @@ function viewHome(){
   <a class="tile" href="#/progress"><div class="ic" style="background:var(--pri-soft)">🏅</div><div><h3>আমার ব্যাজ ও অগ্রগতি</h3><p>${toBn(badgeList(gs).filter(b=>b.on).length)}/${toBn(BADGES.length)}টি ব্যাজ পেয়েছ${me?' — অধ্যায়ভিত্তিক হিসাবও দেখো':''}</p></div><div class="rt">›</div></a>`;
   bindHero();
   if(SES) loadCds().then(()=>{ const b=$('cdsT'); if(b) b.innerHTML=cdsTile(); });
-  if(SES) loadLit().then(()=>{ const b=$('litT'); if(b) b.innerHTML=litTile(); });
+  if(SES) SKEYS.forEach(k=>SAPP[k].load().then(()=>{ const b=$(k+'T'); if(b) b.innerHTML=SAPP[k].tile(); }));
   const firstTime=store.get('bc_badges_seen',null)===null;
   if(me){
     refreshWB().then(w=>{ const b=$('hwbn'); if(b&&w&&w.total) b.textContent=toBn(w.total)+'টি ভুল জমা আছে'; });

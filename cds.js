@@ -45,7 +45,7 @@ const CDS=(()=>{
   const PAPERS=[...YR,'NDA 2026 (I)'];
   // সাম্প্রতিক CDS প্রশ্নপত্রে (২০২৪–২৬) কোন ধরন গড়ে কয়টি করে আসে — মডেল টেস্টের অনুপাত
   const MIX={c_hm:12,c_ml:11,c_so:10,c_se:9,c_id:8,c_pr:8,c_cs:8,c_pw:8,c_wo:7,c_ps:6,c_rc:6,c_syn:5,c_ant:5,c_wm:5,c_cl:3,c_fb:3,c_dm:2,c_lw:2,c_si:1,c_tf:1};
-  const is=id=>/^c_/.test(id||''), any=id=>/^[cl]_/.test(id||''), name=id=>T[id]?T[id][0]:id;
+  const is=id=>/^c_/.test(id||''), any=id=>/^[clev]_/.test(id||''), name=id=>T[id]?T[id][0]:id;
   const FIX=/^(no error|no improvement|both\b|neither\b|none of|all of|all the|\d.* only$|only )/i;
   const fixed=(ch,o)=>['c_se','c_so','c_wo','c_ml','c_lw','c_ps'].includes(ch)||(o||[]).some(x=>FIX.test(String(x).trim()));
   const noBn=s=>!/[\u0980-\u09ff]/.test(String(s||''));

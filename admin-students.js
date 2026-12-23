@@ -66,13 +66,14 @@ async function viewStudent(id){
   const s=r.student; if(!s){ location.hash='#/students'; return; }
   $v.innerHTML=`<a href="#/students">← শিক্ষার্থী</a><h2 class="h2">${esc(s.name)}</h2>
   <p class="muted" style="margin-top:-4px">${esc((s.class||'পুরোনো ব্যাচ')+' · '+s.grp+' · রোল '+toBn(s.roll)+' · HSC '+toBn(s.batch))} · অ্যাকাউন্ট খোলা ${esc(fmtDateTime(s.created_at))} · শেষ এসেছে ${ago(s.last_seen)}</p>
-  <div id="scds"></div><div id="slit"></div>
+  <div class="card"><b>📕 ভুলের রেকর্ড</b><p class="small muted">কোন টপিকে বারবার ভুল হচ্ছে দেখুন। সেখান থেকেই ভুলগুলোর PDF, পড়ার PDF আর আবার পরীক্ষার প্রশ্নপত্র বানান।</p><a class="btn primary" href="#/wrong/${s.id}">ভুলের রেকর্ড খুলুন</a></div>
+  ${Object.keys(SECX).map(k=>`<div id="s${k}"></div>`).join('')}
   ${progressHTML(r)}
   <div class="card"><b>অ্যাকাউন্ট</b><p class="small muted">শিক্ষার্থী পিন ও জন্মতারিখ দুটোই ভুলে গেলে এখান থেকে নতুন পিন দিন।</p>
   <div class="row"><input class="in num" id="npin" inputmode="numeric" maxlength="4" placeholder="নতুন পিন"><button class="btn" id="spin">পিন বদলান</button><span style="flex:1"></span><button class="btn danger" id="sdel">অ্যাকাউন্ট মুছুন</button></div>
   <div class="row" style="margin-top:12px">${s.disabled?'<span class="badge b-draft">অ্যাকাউন্ট স্থগিত আছে</span>':''}<button class="btn" id="sdis">${s.disabled?'অ্যাকাউন্ট আবার চালু করুন':'অ্যাকাউন্ট স্থগিত করুন'}</button></div>
   <p class="small muted" style="margin:4px 0 0">স্থগিত থাকলে শিক্ষার্থী লগইন বা অনুশীলন করতে পারবে না; তার হিসাব মুছবে না।</p></div>`;
-  secStudentCard('cds',id,$('scds')); secStudentCard('lit',id,$('slit'));
+  Object.keys(SECX).forEach(k=>secStudentCard(k,id,$('s'+k)));
   $('sdis').onclick=async()=>{ const on=!s.disabled; if(on&&!(await confirmBox('অ্যাকাউন্ট স্থগিত করবেন?','শিক্ষার্থী সঙ্গে সঙ্গে লগআউট হয়ে যাবে।','স্থগিত করুন','না',true))) return;
     try{ await A('admin_student_disable',{p_id:id,p_on:on}); toast(on?'স্থগিত করা হয়েছে':'আবার চালু হয়েছে','ok'); viewStudent(id); }catch(e){ toast(errMsg(e),'err'); } };
   $('spin').onclick=async()=>{ const p=toEn($('npin').value).replace(/\D/g,''); if(p.length!==4) return toast('৪ অঙ্কের পিন দিন','err');

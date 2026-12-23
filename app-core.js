@@ -34,6 +34,7 @@ const ERR={
   device:'ফোনের তথ্য পড়া যাচ্ছে না। পাতাটি আবার খোলো।',
   no_cds:'CDS English বিভাগটি তোমার জন্য এখন চালু নেই।',
   no_lit:'English Literature বিভাগটি তোমার জন্য এখন চালু নেই।',
+  no_gram:'English Grammar বিভাগটি তোমার জন্য এখন চালু নেই।',
   in_test:'তোমার একটি টেস্ট চলছে। টেস্ট শেষ না হওয়া পর্যন্ত চর্চা বন্ধ থাকবে।',
   network:'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করো।',
   server:'সার্ভার এখন ব্যস্ত। কয়েক সেকেন্ড পর আবার চেষ্টা করো।',
@@ -65,7 +66,7 @@ function renderHeader(){
 }
 async function refreshWB(){
   if(!SES){ WB=null; renderHeader(); return null; }
-  try{ const [r,cd,lt]=await Promise.all([call('wb_summary',{p_token:tok()}),loadCds(),loadLit()]); if(r&&r.ok){ r.chapters=r.chapters.filter(c=>(cd||!CDS.is(c.chapter))&&(lt||!LIT.is(c.chapter))); WB={chapters:r.chapters,mastered:r.mastered,total:r.chapters.reduce((a,c)=>a+c.n,0),by:{}}; r.chapters.forEach(c=>WB.by[c.chapter]=c.n); } }catch(e){}
+  try{ const [r,cd]=await Promise.all([call('wb_summary',{p_token:tok()}),loadCds(),loadSecs()]); if(r&&r.ok){ r.chapters=r.chapters.filter(c=>(cd||!CDS.is(c.chapter))&&(!secOf(c.chapter)||secAppOf(c.chapter).on())); WB={chapters:r.chapters,mastered:r.mastered,total:r.chapters.reduce((a,c)=>a+c.n,0),by:{}}; r.chapters.forEach(c=>WB.by[c.chapter]=c.n); } }catch(e){}
   renderHeader(); return WB;
 }
 const activity=()=>R&&!R.done?('চর্চা: '+R.cfg.label):T?'স্যারের টেস্ট':null;
@@ -79,7 +80,7 @@ async function ensureMeta(force){
   return META;
 }
 function applyMeta(){ if(!META) return; if(META.app_name){ $('appname').textContent=META.app_name; document.title=META.app_name; } if(META.college) $('college').textContent=META.college; }
-const chap=id=>META&&META.chapters.find(c=>c.id===id)||typeof cdsCh==='function'&&cdsCh(id)||typeof litCh==='function'&&litCh(id)||undefined;
+const chap=id=>META&&META.chapters.find(c=>c.id===id)||typeof cdsCh==='function'&&cdsCh(id)||typeof secAppOf==='function'&&secAppOf(id)&&secAppOf(id).ch(id)||undefined;
 const qCount=c=>Object.values(c.counts||{}).reduce((a,b)=>a+b,0);
 const scope=()=>{ const s=store.get('bc_scope',{exam:'half',cum:true}); const a=(typeof allowedExams==='function'&&META)?allowedExams():null; if(a&&!a.includes(s.exam)) s.exam=a[a.length-1]; return s; };
 const inScope=(c,sc)=>sc.cum?EXO[c.exam]<=EXO[sc.exam]:c.exam===sc.exam;
@@ -122,9 +123,9 @@ async function route(){
   window.scrollTo(0,0); lock(false);
   $view.classList.remove('enter'); void $view.offsetWidth; $view.classList.add('enter');
   if(!cfg().ok){ $view.innerHTML='<div class="card"><h2>অ্যাপ এখনো চালু হয়নি</h2><p>'+esc(ERR.config)+'</p></div>'; return; }
-  document.body.classList.toggle('cds',parts[0]==='cds'||parts[0]==='lit'||parts[0]==='lrn'&&CDS.is(parts[1])||parts[0]==='run'&&!!(R&&R.cfg.cds));
+  document.body.classList.toggle('cds',parts[0]==='cds'||!!SECS[parts[0]]||parts[0]==='lrn'&&CDS.is(parts[1])||parts[0]==='run'&&!!(R&&R.cfg.cds));
   if(parts[0]==='teacher') return teacherEntry(parts[1],parts[2]);
-  const needMeta=['','p1','p2','ch','cds','lit','lrn','build','model','wb','progress'].includes(parts[0]);
+  const needMeta=['','p1','p2','ch','cds','lit','gram','lrn','build','model','wb','progress'].includes(parts[0]);
   if(needMeta&&!META){ loading(); try{ await ensureMeta(); }catch(e){ return failBox(e); } }
   else if(needMeta) ensureMeta().catch(()=>{});
   if(META&&META.maintenance&&!(SES&&SES.me&&SES.me.is_teacher)&&!['test','mytests'].includes(parts[0])){
@@ -136,8 +137,8 @@ async function route(){
     case 'p1': return viewPaper(1);
     case 'p2': return viewPaper(2);
     case 'cds': return routeCds(parts);
-    case 'lit': return routeLit(parts);
-    case 'ch': if(LIT.is(parts[1])){ location.replace('#/lit/ch/'+parts[1]); return; } if(CDS.is(parts[1])){ location.replace('#/cds'+(parts[1]==='c_gram'?'':'/ch/'+parts[1])); return; } return viewChapter(decodeURIComponent(parts[1]||''));
+    case 'lit': case 'gram': return SAPP[parts[0]].route(parts);
+    case 'ch': if(secOf(parts[1])){ location.replace('#/'+secOf(parts[1]).k+'/ch/'+parts[1]); return; } if(CDS.is(parts[1])){ location.replace('#/cds'+(parts[1]==='c_gram'?'':'/ch/'+parts[1])); return; } return viewChapter(decodeURIComponent(parts[1]||''));
     case 'build': return viewBuild();
     case 'model': return viewModel();
     case 'run': return viewRun();
@@ -163,6 +164,6 @@ async function teacherEntry(t,to){
     if(r&&r.ok){ setSes({token:t,me:r.me}); toast('শিক্ষকের নিজের চর্চা — এর হিসাব ক্লাসের হিসাবে যোগ হবে না।','ok'); }
     else toast('লিংকটি আর কাজ করছে না। শিক্ষক প্যানেল থেকে আবার খোলো।','err');
   }catch(e){ toast(errMsg(e),'err'); }
-  history.replaceState(null,'',location.pathname+location.search+(to==='cds'||to==='lit'?'#/'+to:'#/'));
+  history.replaceState(null,'',location.pathname+location.search+(to==='cds'||SECS[to]?'#/'+to:'#/'));
   route();
 }
