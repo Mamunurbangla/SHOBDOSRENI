@@ -46,8 +46,9 @@ header.top .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap
 header.top h1{font-size:20px;margin:0;line-height:1.3;font-weight:700;letter-spacing:.01em}
 header.top .sub{font-size:12.5px;opacity:.9;line-height:1.35}
 header.top .home{background:rgba(255,255,255,.16);border:0;color:#fff;padding:6px;border-radius:12px;display:flex}
-header.top .acct{margin-left:auto;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .acct{margin-left:auto;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;max-width:42%;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.top .icb{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-size:17px;flex:none;padding:0}
+header.top .in>div{min-width:0}
 
 /* ── কার্ড ও টাইল ── */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:12px 0}
