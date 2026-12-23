@@ -3,8 +3,9 @@
    সার্ভারের ফাংশন: admin_cds {p:{on|student,allow|approve}} → {on,total,drafts,students:[{id,name,roll,class,grp,cds}]}
    ক্রম: … admin-fromfile → admin-cds → admin-settings */
 'use strict';
-// তিন বিভাগের (CDS English, English Literature ও Grammar & Vocabulary) চালু/বন্ধ ও অনুমতির পাতা একই ছাঁচে
+// চার বিভাগের (CDS English, বিসিএস বাংলা, English Literature ও Grammar & Vocabulary) চালু/বন্ধ ও অনুমতির পাতা একই ছাঁচে
 const SECX={
+  bng:{fn:'admin_bng',t:'বিসিএস বাংলা',s:'বিসিএস বাংলার',sql:'update13.sql',is:id=>BNG.is(id),ids:()=>BNG.ALL,sub:id=>BNG.T[id][1],paper:'📖 শিখি PDF ও প্রশ্নপত্র',file:'বিসিএস বাংলা প্রশ্ন'},
   cds:{fn:'admin_cds',t:'CDS English',s:'CDS',sql:'update9.sql',is:id=>CDS.is(id),ids:()=>CDS.G.flatMap(g=>g.ch),sub:id=>CDS.T[id][1],paper:'📄 CDS প্রশ্নপত্র তৈরি',file:'CDS প্রশ্ন'},
   lit:{fn:'admin_lit',t:'English Literature',s:'সাহিত্যের',sql:'update10.sql',is:id=>LIT.is(id),ids:()=>LIT.ALL,sub:id=>LIT.T[id][1],paper:'📖 শিখি PDF ও প্রশ্নপত্র',file:'English Literature প্রশ্ন'},
   gram:{fn:'admin_gram',t:'Grammar & Vocabulary',s:'গ্রামার ও শব্দের',sql:'update11.sql',is:id=>GRM.is(id),ids:()=>GRM.ALL,sub:id=>GRM.T[id][1],paper:'📖 শিখি PDF ও প্রশ্নপত্র',file:'English Grammar প্রশ্ন ও English Vocabulary প্রশ্ন'}};
@@ -21,7 +22,7 @@ async function viewSecAdmin(k){
   $v.innerHTML=`<h2 class="h2">${X.t}</h2>
   <div class="card"><b>আমার চর্চা</b><p class="small muted">আপনি সব সময় সবটাই করতে পারবেন। আপনার হিসাব ক্লাসের হিসাবে আসবে না।</p><div class="row"><button class="btn primary" id="cgo">▶ ${X.t} চর্চা শুরু করুন</button><a class="btn" href="#/paper/new/${k}">${X.paper}</a></div></div>
   <div class="card" id="csw"></div>
-  <div class="card"><b>কারা চর্চা করতে পারবে</b><p class="small muted">শুধু এখানে অনুমতি দেওয়া শিক্ষার্থীরাই ${X.t} দেখবে। বাকিরা শুধু বাংলা দেখবে।</p><div id="cal"></div>
+  <div class="card"><b>কারা চর্চা করতে পারবে</b><p class="small muted">শুধু এখানে অনুমতি দেওয়া শিক্ষার্থীরাই ${X.t} দেখবে। বাকিরা শুধু ক্লাসের বাংলা দেখবে।</p><div id="cal"></div>
     <label class="f">শিক্ষার্থী খুঁজে অনুমতি দিন</label><input class="in" id="cq" placeholder="নাম বা রোল লিখুন"><div class="row" style="margin-top:8px">${chipsHTML('cc',[['','সব শ্রেণি'],...LEVELS.map(x=>[x,x])],'')}</div><div class="row" style="margin-top:8px">${chipsHTML('cgx',[['','সব বিভাগ'],...GROUPS.map(x=>[x,x])],'')}</div><div id="csl" style="margin-top:8px"></div></div>
   <div class="card" id="cqs"></div>`;
   const draw=()=>{

@@ -14,7 +14,7 @@ async function viewWB(){
   if(!w){ return failBox('network'); }
   if(!w.total){ $view.innerHTML=`<h2 class="h2">ভুলের খাতা</h2><div class="card center"><div style="font-size:40px">🎉</div><p>খাতা এখন খালি। চর্চা বা টেস্টে ভুল হলে বা উত্তর না দিলে প্রশ্নটি নিজে থেকে এখানে জমা হবে।</p>${w.mastered?`<p class="small muted">এ পর্যন্ত শিখে ফেলেছ: ${toBn(w.mastered)}টি</p>`:''}</div>`; return; }
   await Promise.all([loadCds(),loadSecs()]);
-  const byPaper={1:[],2:[],3:[],4:[],5:[]};
+  const byPaper={1:[],2:[],3:[],4:[],5:[],6:[]};
   w.chapters.forEach(x=>{ const c=chap(x.chapter); if(c) byPaper[c.paper].push(x); });
   let h=`<h2 class="h2">ভুলের খাতা</h2><p class="small muted" style="margin-top:0">মোট ${toBn(w.total)}টি · শিখে ফেলেছ ${toBn(w.mastered)}টি। কোনো প্রশ্ন পরপর ${toBn(2)} বার ঠিক হলে “শিখে ফেলেছি” হয়ে খাতা থেকে সরে যায়।</p>
   <div class="card">`;
@@ -51,7 +51,7 @@ async function viewWBChapter(id){
     <div class="row" style="margin-top:8px"><button class="btn sm" data-show="${i}">উত্তর দেখো</button><button class="btn sm ghost" data-rm="${i}">খাতা থেকে সরাও</button></div><div class="ansbox" hidden></div></div>`;
   });
   $view.innerHTML=h;
-  $('wr').onclick=()=>startRun({label:'ভুলের খাতা · '+(c?c.name:''),spec:{chapters:[id],n:Math.min(100,items.length)},mode:'wrong',instant:true,kind:'wrong',cds:CDS.any(id),sec:secOf(id)?secOf(id).k:'',back:'#/wb/'+encodeURIComponent(id)});
+  $('wr').onclick=()=>startRun({label:'ভুলের খাতা · '+(c?c.name:''),spec:{chapters:[id],n:Math.min(100,items.length)},mode:'wrong',instant:true,kind:'wrong',cds:CDS.any(id)&&!BNG.is(id),sec:secOf(id)?secOf(id).k:'',back:'#/wb/'+encodeURIComponent(id)});
   $view.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{
     const q=items[+b.dataset.show], box=b.closest('.res').querySelector('.ansbox'), k=q.key||{};
     if(!box.hidden){ box.hidden=true; b.textContent='উত্তর দেখো'; return; }

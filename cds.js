@@ -45,21 +45,23 @@ const CDS=(()=>{
   const PAPERS=[...YR,'NDA 2026 (I)'];
   // সাম্প্রতিক CDS প্রশ্নপত্রে (২০২৪–২৬) কোন ধরন গড়ে কয়টি করে আসে — মডেল টেস্টের অনুপাত
   const MIX={c_hm:12,c_ml:11,c_so:10,c_se:9,c_id:8,c_pr:8,c_cs:8,c_pw:8,c_wo:7,c_ps:6,c_rc:6,c_syn:5,c_ant:5,c_wm:5,c_cl:3,c_fb:3,c_dm:2,c_lw:2,c_si:1,c_tf:1};
-  const is=id=>/^c_/.test(id||''), any=id=>/^[clev]_/.test(id||''), name=id=>T[id]?T[id][0]:id;
-  const FIX=/^(no error|no improvement|both\b|neither\b|none of|all of|all the|\d.* only$|only )/i;
-  const fixed=(ch,o)=>['c_se','c_so','c_wo','c_ml','c_lw','c_ps'].includes(ch)||(o||[]).some(x=>FIX.test(String(x).trim()));
+  const is=id=>/^c_/.test(id||''), bn6=id=>/^p[lom]_/.test(id||''), any=id=>/^[clev]_/.test(id||'')||bn6(id), name=id=>T[id]?T[id][0]:id;
+  const FIX=/^(no error|no improvement|both\b|neither\b|none of|all of|all the|\d.* only$|only )/i, FIXB=/সব ?(গুলো|কটি|ক’টি|কয়টি)|কোনো?টি(ই|র কোনোটিই)? ?নয়|উভয়|^[ওউ]পরের/;
+  const fixed=(ch,o)=>['c_se','c_so','c_wo','c_ml','c_lw','c_ps'].includes(ch)||(o||[]).some(x=>(bn6(ch)?FIXB:FIX).test(String(x).trim()));
   const noBn=s=>!/[\u0980-\u09ff]/.test(String(s||''));
-  const en=q=>any(q.chapter||q.chapter_id||q.ch)||noBn(q.text)&&(q.options||[]).every(noBn)&&/[a-z]/i.test(q.text||'');
+  const en=q=>{ const c=q.chapter||q.chapter_id||q.ch; return bn6(c)?false:any(c)||noBn(q.text)&&(q.options||[]).every(noBn)&&/[a-z]/i.test(q.text||''); };
   const strip=(ch,t)=>is(ch)?String(t).replace(/^(Synonym|Antonym|Idiom|Meaning): /,''):t;
   // ব্যাখ্যার ছাঁচ: “অর্থ: … / ব্যাখ্যা: … / Explanation: … / বিকল্পের অর্থ: … / সারাংশ: … / সতর্কতা: … / সূত্র: …”
   const KEY={'অর্থ':'m','ব্যাখ্যা':'b','Explanation':'e','বিকল্পের অর্থ':'o','সারাংশ':'p','সতর্কতা':'w','সূত্র':'s'};
-  const parse=x=>{ if(!/^Explanation: /m.test(x||'')) return null; const r={}; String(x).split('\n').forEach(l=>{ const m=/^([^:]{3,14}): (.*)$/.exec(l); if(m&&KEY[m[1]]) r[KEY[m[1]]]=m[2]; }); return r; };
+  // বিসিএস বাংলার ব্যাখ্যায় শুধু বাংলা থাকে: “ব্যাখ্যা: … / সতর্কতা: … / সূত্র: …”
+  const BX=/^ব্যাখ্যা: [^\n]*(\n(সতর্কতা|সূত্র): [^\n]*)*$/;
+  const parse=x=>{ if(!/^Explanation: /m.test(x||'')&&!BX.test(x||'')) return null; const r={}; String(x).split('\n').forEach(l=>{ const m=/^([^:]{3,14}): (.*)$/.exec(l); if(m&&KEY[m[1]]) r[KEY[m[1]]]=m[2]; }); return r; };
   const num=x=>{ const m=/প্রশ্ন ([০-৯]+)\s*$/.exec(x||''); return m?+SS.toEn(m[1]):0; };
   const LANG=[['bn','বাংলা'],['en','English'],['both','দুটোই']], lang=()=>store.get('bc_cdslang','bn');
   const applyLang=()=>{ document.body.dataset.cl=lang(); document.querySelectorAll('.cdl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cl===lang())); };
   const langHTML=()=>`<div class="cdl" role="group" aria-label="ব্যাখ্যার ভাষা">${LANG.map(([k,t])=>`<button type="button" data-cl="${k}" aria-pressed="${lang()===k}">${t}</button>`).join('')}</div>`;
-  const exHTML=(x,noLang)=>{ const r=parse(x); if(!r) return null; const row=(k,l,c)=>r[k]?`<div class="${c}"><b>${l}</b><span>${esc(r[k])}</span></div>`:'';
-    return `<div class="cdx">${noLang?'':langHTML()}${row('m','অর্থ','bn')}${row('b','ব্যাখ্যা','bn')}${row('e','Explanation','en')}${r.o?`<div class="bn"><b>বিকল্পের অর্থ</b><span>${r.o.split(' | ').map(esc).join('<br>')}</span></div>`:''}${r.p?`<details class="bn"><summary>Passage-এর সারাংশ (বাংলা)</summary><span>${esc(r.p)}</span></details>`:''}${r.w?`<div class="wn">⚠ ${esc(r.w)}</div>`:''}${r.s?`<div class="sr">${esc(r.s)}</div>`:''}</div>`; };
+  const exHTML=(x,noLang)=>{ const r=parse(x); if(!r) return null; const B=r.e?'bn':''; const row=(k,l,c)=>r[k]?`<div class="${c}"><b>${l}</b><span>${esc(r[k])}</span></div>`:'';
+    return `<div class="cdx">${noLang||!r.e?'':langHTML()}${row('m','অর্থ',B)}${row('b','ব্যাখ্যা',B)}${row('e','Explanation','en')}${r.o?`<div class="bn"><b>বিকল্পের অর্থ</b><span>${r.o.split(' | ').map(esc).join('<br>')}</span></div>`:''}${r.p?`<details class="bn"><summary>Passage-এর সারাংশ (বাংলা)</summary><span>${esc(r.p)}</span></details>`:''}${r.w?`<div class="wn">⚠ ${esc(r.w)}</div>`:''}${r.s?`<div class="sr">${esc(r.s)}</div>`:''}</div>`; };
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.cdl [data-cl]'); if(!b) return; e.stopPropagation(); store.set('bc_cdslang',b.dataset.cl); applyLang(); },true);
   if(document.body) applyLang(); else document.addEventListener('DOMContentLoaded',applyLang);
   const figs=(()=>{
@@ -79,7 +81,7 @@ return {
   })();
   // স্যারের টেস্টে সার্ভার বিকল্প এলোমেলো করে; "No error", "1 and 2 only" ধরনের বিকল্প আবার নিজের জায়গায় বসে
   const tidy=q=>{ if(!q||!any(q.chapter)||!Array.isArray(q.options)||!fixed(q.chapter,q.options)) return q;
-    const at=o=>FIX.test(String(o).trim())?1e6:q.chapter==='c_se'?(i=>i<0?1e5:i)(String(q.text).indexOf(o)):0;
+    const at=o=>(bn6(q.chapter)?FIXB:FIX).test(String(o).trim())?1e6:q.chapter==='c_se'?(i=>i<0?1e5:i)(String(q.text).indexOf(o)):0;
     return {...q,options:q.options.slice().sort((a,b)=>at(a)-at(b)||(a<b?-1:a>b?1:0))}; };
   return {T,G,CAT,PAPERS,MIX,is,any,name,tidy,fixed,en,strip,parse,num,exHTML,langHTML,applyLang,figs};
 })();

@@ -35,7 +35,7 @@ const tagOf=(O,it)=>O.tags&&it.tags&&it.tags.length?` <span class="tg">[${esc(it
 // প্রতিটি “একক” (unit) এক কলামে অখণ্ড থাকে; fine থাকলে জায়গা কম পড়লে ছোট এককে ভাঙা যায়
 function mcqUnits(O,items,colMM,n0,D){
   const out=[], per=colMM/(O.size*.3528*.62); let n=n0||1, i=0;
-  const one=(x,k)=>{ const L=Math.max(...x.o.map(visLen)), c=O.mo!=='auto'?+O.mo:L*4+16<=per?4:L*2+8<=per?2:1; return `<div class="mq"><span class="no">${dg(D,k)}.</span><div>${rich(x.text)}${tagOf(O,x)}<div class="mo c${c}">${x.o.map((o,j)=>`<span><em>(${optL(D,j)})</em> ${esc(o)}</span>`).join('')}</div></div></div>`; };
+  const one=(x,k)=>{ const L=Math.max(...x.o.map(visLen)), L4=Math.max(...x.o.map(o=>visLen(o)+.5*(String(o).match(/[\u0983\u09BE\u09BF\u09C0\u09C7-\u09CC]/g)||[]).length)), c=O.mo!=='auto'?+O.mo:L4*4+18<=per?4:L*2+8<=per?2:1; return `<div class="mq"><span class="no">${dg(D,k)}.</span><div>${rich(x.text)}${tagOf(O,x)}<div class="mo c${c}">${x.o.map((o,j)=>`<span><em>(${optL(D,j)})</em> ${esc(o)}</span>`).join('')}</div></div></div>`; };
   while(i<items.length){ const it=items[i], g=[it]; if(it.grp) while(items[i+g.length]&&items[i+g.length].grp===it.grp) g.push(items[i+g.length]);
     let pre=''; if(it.stem){ const a=n,b=n+g.length-1; pre=EN(D)?`<div class="mst"><div class="msh">Read the passage and answer question${a===b?' '+a:`s ${a}–${b}`}:</div><div class="msb">${rich(it.stem)}</div></div>`:`<div class="mst"><div class="msh">নিচের উদ্দীপকটি পড়ো এবং ${a===b?toBn(a):b===a+1?toBn(a)+' ও '+toBn(b):toBn(a)+'–'+toBn(b)} নম্বর প্রশ্নের উত্তর দাও:</div><div class="msb">${rich(it.stem)}</div></div>`; }
     g.forEach((x,k)=>out.push({at:x._at,brk:x.brk,xg:x.xg,html:(k?'':pre)+one(x,n+k),last:1})); n+=g.length; i+=g.length; }

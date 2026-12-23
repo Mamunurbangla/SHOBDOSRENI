@@ -34,6 +34,7 @@ const ERR={
   device:'ফোনের তথ্য পড়া যাচ্ছে না। পাতাটি আবার খোলো।',
   no_cds:'CDS English বিভাগটি তোমার জন্য এখন চালু নেই।',
   no_lit:'English Literature বিভাগটি তোমার জন্য এখন চালু নেই।',
+  no_bng:'বিসিএস বাংলা বিভাগটি তোমার জন্য এখন চালু নেই।',
   no_gram:'Grammar & Vocabulary বিভাগটি তোমার জন্য এখন চালু নেই।',
   in_test:'তোমার একটি টেস্ট চলছে। টেস্ট শেষ না হওয়া পর্যন্ত চর্চা বন্ধ থাকবে।',
   network:'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করো।',
@@ -124,9 +125,9 @@ async function route(){
   window.scrollTo(0,0); lock(false);
   $view.classList.remove('enter'); void $view.offsetWidth; $view.classList.add('enter');
   if(!cfg().ok){ $view.innerHTML='<div class="card"><h2>অ্যাপ এখনো চালু হয়নি</h2><p>'+esc(ERR.config)+'</p></div>'; return; }
-  document.body.classList.toggle('cds',parts[0]==='cds'||!!SECS[parts[0]]||parts[0]==='lrn'&&CDS.is(parts[1])||parts[0]==='run'&&!!(R&&R.cfg.cds));
+  document.body.classList.toggle('cds',parts[0]==='cds'||!!SECS[parts[0]]&&!SECS[parts[0]].bn||parts[0]==='lrn'&&CDS.is(parts[1])||parts[0]==='run'&&!!(R&&R.cfg.cds));
   if(parts[0]==='teacher') return teacherEntry(parts[1],parts[2]);
-  const needMeta=['','p1','p2','ch','cds','lit','gram','lrn','build','model','wb','progress'].includes(parts[0]);
+  const needMeta=['','p1','p2','ch','cds','bng','lit','gram','lrn','build','model','wb','progress'].includes(parts[0]);
   if(needMeta&&!META){ loading(); try{ await ensureMeta(); }catch(e){ return failBox(e); } }
   else if(needMeta) ensureMeta().catch(()=>{});
   if(META&&META.maintenance&&!(SES&&SES.me&&SES.me.is_teacher)&&!['test','mytests'].includes(parts[0])){
@@ -138,7 +139,7 @@ async function route(){
     case 'p1': return viewPaper(1);
     case 'p2': return viewPaper(2);
     case 'cds': return routeCds(parts);
-    case 'lit': case 'gram': return SAPP[parts[0]].route(parts);
+    case 'bng': case 'lit': case 'gram': return SAPP[parts[0]].route(parts);
     case 'ch': if(secOf(parts[1])){ location.replace('#/'+secOf(parts[1]).k+'/ch/'+parts[1]); return; } if(CDS.is(parts[1])){ location.replace('#/cds'+(parts[1]==='c_gram'?'':'/ch/'+parts[1])); return; } return viewChapter(decodeURIComponent(parts[1]||''));
     case 'build': return viewBuild();
     case 'model': return viewModel();

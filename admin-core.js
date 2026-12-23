@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 let refreshT=null, tickT=null, CH=null;
 const IDM={anonymous:'বেনামি (শুধু কোড)',either:'নাম বা রোল — যেকোনো একটি',both:'নাম ও রোল — দুটোই'};
 const STAT={ready:'প্রস্তুত (চালু হয়নি)',running:'চলছে',closed:'বন্ধ'};
-const PARTS={gadya:'গদ্য',kobita:'কবিতা',upanyas:'উপন্যাস',natok:'নাটক',byakoron:'ব্যাকরণ',cds:'CDS English',lit:'English Literature',gram:'Grammar & Vocabulary'};
+const PARTS={gadya:'গদ্য',kobita:'কবিতা',upanyas:'উপন্যাস',natok:'নাটক',byakoron:'ব্যাকরণ',cds:'CDS English',lit:'English Literature',gram:'Grammar & Vocabulary',bng:'বিসিএস বাংলা'};
 const EXAMS=[['half','অর্ধবার্ষিক'],['annual','বার্ষিক'],['test','নির্বাচনি']];
 const EXN={half:'অর্ধবার্ষিক',annual:'বার্ষিক',test:'নির্বাচনি'};
 const EXO={half:0,annual:1,test:2};
@@ -42,7 +42,7 @@ const chName=id=>{ if(CDS.any(id)) return xName(id); const c=CH&&CH.find(x=>x.id
 function chapterSelect(id,val,withAll){
   let h=`<select class="in" id="${id}">${withAll?'<option value="">সব অধ্যায়</option>':''}`;
   [1,2].forEach(p=>{ h+=`<optgroup label="বাংলা ${p===1?'প্রথম':'দ্বিতীয়'} পত্র">`+CH.filter(c=>c.paper===p).map(c=>`<option value="${c.id}" ${val===c.id?'selected':''}>${esc(c.name)} (${toBn(c.approved)}${c.draft?' + খসড়া '+toBn(c.draft):''})</option>`).join('')+'</optgroup>'; });
-  [['CDS English',CDS.is],['English Literature',LIT.is],['Grammar & Vocabulary',GRM.is]].forEach(([t,f])=>{ const cd=CH.filter(c=>f(c.id)); if(cd.length) h+=`<optgroup label="${esc(t)}">`+cd.map(c=>`<option value="${c.id}" ${val===c.id?'selected':''}>${esc(xName(c.id))} (${toBn(c.approved)}${c.draft?' + খসড়া '+toBn(c.draft):''})</option>`).join('')+'</optgroup>'; });
+  [['CDS English',CDS.is],...Object.values(SECS).map(S=>[S.t,S.is])].forEach(([t,f])=>{ const cd=CH.filter(c=>f(c.id)); if(cd.length) h+=`<optgroup label="${esc(t)}">`+cd.map(c=>`<option value="${c.id}" ${val===c.id?'selected':''}>${esc(xName(c.id))} (${toBn(c.approved)}${c.draft?' + খসড়া '+toBn(c.draft):''})</option>`).join('')+'</optgroup>'; });
   return h+'</select>';
 }
 
@@ -88,7 +88,7 @@ function route(){
     case 'learnset': return viewLearnSet();
     case 'reports': return viewReports();
     case 'cds': return viewCdsAdmin();
-    case 'lit': case 'gram': return viewSecAdmin(p[0]);
+    case 'bng': case 'lit': case 'gram': return viewSecAdmin(p[0]);
     case 'wrong': return viewWrong(+p[1]);
     case 'papers': return viewPapers();
     case 'paper': return p[1]==='new'?(p[2]==='cds'?viewCdsPaperNew():SECS[p[2]]?viewSecPaperNew(p[2]):viewPaperNew(p[2])):viewPaper(+p[1]);

@@ -3,7 +3,7 @@
    সার্ভারের ফাংশন: admin_wrong {} → {students}; {student} → {student,topics,items}  (শুধু পড়ে, কিছু বদলায় না)
    ক্রম: … admin-lit → admin-wrong → admin-settings */
 'use strict';
-const WS=[['bn','বাংলা'],['cds','CDS'],['lit','Literature'],['gram','Grammar']];
+const WS=[['bn','বাংলা'],['cds','CDS'],['bng','বিসিএস বাংলা'],['lit','Literature'],['gram','Grammar']];
 const wsOf=ch=>secOf(ch)?secOf(ch).k:CDS.is(ch)?'cds':'bn';
 const WL=[['wb','ভুলের খাতায় আছে'],['rep','বারবার ভুল (২+)'],['all','কখনো ভুল হয়েছে']];
 const wrErr=e=>/admin_wrong|schema cache|Could not find/i.test(String(e&&e.message||''))?'ভুলের রেকর্ড সার্ভারে চালু হয়নি। আগে Supabase-এ update11.sql চালান।':errMsg(e);
@@ -75,10 +75,10 @@ async function buildWrong(C,who,l,all){
     if(nw.length<C.fresh) miss.push(`একই টপিকের নতুন প্রশ্ন: ${toBn(C.fresh)}টির জায়গায় ${toBn(nw.length)}টি`); }
   // একই অনুচ্ছেদ বা উদ্দীপকের প্রশ্ন পাশাপাশি থাকে
   const g={}, bl=[]; [...old,...nw].forEach(q=>{ if(q.stem){ const k=q.chapter_id+q.stem; if(!g[k]) bl.push(g[k]=[]); g[k].push(q); } else bl.push([q]); });
-  const bn=[...old,...nw].some(q=>!CDS.any(q.chapter_id)), items=shuf(bl).flat().map(q=>mkMcq(q,null,true)), n=items.length, tot=r2(n*C.mk);
+  const bn=[...old,...nw].some(q=>!CDS.any(q.chapter_id)||BNG.is(q.chapter_id)), items=shuf(bl).flat().map(q=>mkMcq(q,null,true)), n=items.length, tot=r2(n*C.mk);
   const last=store.get(bn?'bc_phead':'bc_phead_en',{}), one=ks.length===1?ks[0].slice(ks[0].indexOf('|')+1):'', nm=who&&who!=='শিক্ষক'?who:'';
   const note=bn?`প্রতিটি প্রশ্নের মান ${toBn(C.mk)}। প্রতিটি প্রশ্নের একটিমাত্র সঠিক উত্তর আছে।${C.neg?' প্রতিটি ভুল উত্তরের জন্য অর্ধেক নম্বর কাটা যাবে।':''}`:`There are ${n} questions. Each question has only one correct answer. ${C.mk===1?'Each question carries 1 mark.':'All questions carry equal marks.'}${C.neg?' Half of the marks for a question will be deducted for each wrong answer.':''}`;
-  const time=bn?bnMin(C.min):enTime(C.min), sec=WS.map(x=>x[0]).filter(k=>[...old,...nw].some(q=>wsOf(q.chapter_id)===k)), sn={bn:'বাংলা',cds:'CDS English',lit:'English Literature',gram:'Grammar & Vocabulary'};
+  const time=bn?bnMin(C.min):enTime(C.min), sec=WS.map(x=>x[0]).filter(k=>[...old,...nw].some(q=>wsOf(q.chapter_id)===k)), sn={bn:'বাংলা',bng:'বিসিএস বাংলা',cds:'CDS English',lit:'English Literature',gram:'Grammar & Vocabulary'};
   const tops=sec.length===1&&SECS[sec[0]]?{mode:sec[0],tops:ks}:{mode:'wrong'};
   return {miss,data:{v:1,...(bn?{}:{lang:'en'}),mk:C.mk,cfg:{...tops,pick:[]},head:{inst:last.inst||(bn?'কলারোয়া সরকারি কলেজ, কলারোয়া, সাতক্ষীরা':'Kalaroa Government College, Kalaroa, Satkhira'),exam:(bn?'ভুল থেকে আবার পরীক্ষা':'Revision Test')+(nm?' — '+nm:''),year:'',cls:last.cls||'',subject:(sec.length===1?sn[sec[0]]:sec.map(k=>sn[k]).join(', '))+(one?': '+one:''),code:'',date:'',time,marks:bn?toBn(tot):tot},join:0,parts:[{k:'mcq',title:'',time,marks:bn?toBn(tot):tot,note,secs:[{t:'',d:'',ch:'',items}]}],opt:{font:'serif',size:bn?11:10.5,cols:1,mcols:2,tags:0,sets:1},omr:{digits:3,per:1}}};
 }

@@ -1,7 +1,7 @@
-/* বাংলা চর্চা — English Literature আর Grammar & Vocabulary বিভাগের সাধারণ অংশ (lit.js)
+/* বাংলা চর্চা — বিসিএস বাংলা, English Literature আর Grammar & Vocabulary বিভাগের সাধারণ অংশ (lit.js)
    শিক্ষার্থীর অ্যাপ ও শিক্ষক প্যানেল দুই জায়গাতেই cds.js-এর ঠিক পরে লোড হয়।
    অধ্যায়ের নাম, টপিক বাছাইয়ের তালিকা, আর পর্দা ও ছাপা দুই জায়গার পাঠের ছাঁচ এখানে।
-   দুই বিভাগ একই ছাঁচ (mkSec) থেকে তৈরি: LIT আর GRM। পাঠের লেখা (lit-lessons.js, gram-lessons.js, voc-lessons.js)
+   তিন বিভাগ একই ছাঁচ (mkSec) থেকে তৈরি: BNG, LIT আর GRM। পাঠের লেখা (bcs-lessons.js, lit-lessons.js, gram-lessons.js, voc-lessons.js)
    বড় ফাইল, তাই দরকার হলে তবেই আনা হয়। */
 'use strict';
 const mkSec=o=>{
@@ -28,14 +28,21 @@ const mkSec=o=>{
     return `<div class="lz-f">${h}${x.b&&!o.plain?` <span>(${esc(x.b.replace(/।$/,''))})</span>`:''}</div>`; };
   // শব্দের এক সারি: [শব্দ, পদ, বাংলা, English অর্থ, উদাহরণ, সমার্থক, বিপরীত]
   const vrow=([w,p,b,d,e,s,a])=>`<div class="lz-v"><b>${esc(w)}</b>${p?` <i>${esc(p)}</i>`:''}${b?` <em>${esc(b)}</em>`:''}${d?`<span>${esc(d)}</span>`:''}${e?`<span class="ex">${esc(e)}</span>`:''}${s||a?`<span class="sa">${s?'= '+esc(s):''}${s&&a?' &nbsp; ':''}${a?'≠ '+esc(a):''}</span>`:''}</div>`;
+  // “রচনার নাম (সাল): …” ধরনের অনুচ্ছেদে শুরুর নামটুকু মোটা
+  const para=x=>{ const m=/^(.{2,70}?): (?=\S)/.exec(x); return m&&!/।/.test(m[1])?`<b>${esc(m[1])}:</b> ${esc(x.slice(m[0].length))}`:esc(x); };
+  // বিসিএস বাংলার পাঠ: গুরুত্ব, অনুচ্ছেদ, লেখক ও উক্তির তালিকা, বেশি আসা প্রশ্ন
+  const bnTop=l=>(l.g?`<div class="lz-g">📊 ${esc(l.g)}</div>`:'')+(l.s||[]).map(([t,p,x])=>`<div class="lz-s">${esc(t)}</div>${p.map(y=>`<p>${para(y)}</p>`).join('')}${x?`<div class="lz-x">${x.map(y=>`<div>${esc(y)}</div>`).join('')}</div>`:''}`).join('');
+  const bnTab=l=>(l.a?`<div class="lz-h">লেখক পরিচিতি</div>`+l.a.map(([a,y,b,f])=>`<div class="lz-r"><b>${esc(a)}</b> <span>${esc([y,b].filter(Boolean).join(' · '))}${f?(y||b?' · ':'')+esc(f):''}</span></div>`).join(''):'')+(l.q?`<div class="lz-h">পরীক্ষায় আসা উক্তি ও পঙ্‌ক্তি</div>`+l.q.map(([t,a])=>`<div class="lz-r">‘${esc(t)}’ <b>— ${esc(a)}</b></div>`).join(''):'');
+  const bnTopQ=l=>l.m?`<div class="lz-h">সবচেয়ে বেশি আসা প্রশ্ন</div>`+l.m.map(([t,a,n,b])=>`<div class="lz-f">${esc(t)} → <b>${esc(a)}</b> <small>${b?`বিসিএসে ${toBn(b)} বার, `:''}মোট ${toBn(n)}টি পরীক্ষায়</small></div>`).join(''):'';
   // o: {tab: তালিকা দেখাবে, qs: ঝালাইয়ের প্রশ্ন}
-  const html=(l,o)=>{ const n=y=>y?toBn(y):''; let h='';
+  const html=(l,o)=>{ const n=y=>y?toBn(y):''; let h=bnTop(l);
     if(l.p.length) h+=`<ul class="lz-p">${l.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
     if(l.v) h+=l.v.map(vrow).join('');
     if(l.x) h+=`<div class="lz-x">${l.x.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`;
+    if(o.tab) h+=bnTab(l);
     if(o.tab&&l.w) h+=`<div class="lz-h">রচনার তালিকা</div>`+l.w.map(([a,r])=>`${l.w.length>1?`<div class="lz-a">${esc(a)}</div>`:''}${r.map(x=>`<div class="lz-r"><b>${esc(x[0])}</b> <span>${esc([x[1],n(x[2])].filter(Boolean).join(', '))}${x[3]?' · '+esc(x[3]):''}</span></div>`).join('')}`).join('');
     if(o.tab&&l.h) h+=`<div class="lz-h">চরিত্রের তালিকা</div>`+l.h.map(x=>`<div class="lz-r"><b>${esc(x[0])}</b> <span>${esc(x[1])} (${esc(x[2])})${x[3]?' · '+esc(x[3]):''}</span></div>`).join('');
-    const f=(o.qs||[]).filter(q=>!(o.tab&&covered(l,q))); if(f.length) h+=`<div class="lz-h">${PL?'প্রশ্নে যেভাবে আসে':'দ্রুত ঝালাই'}</div>`+f.map(fact).join('');
+    const f=(o.qs||[]).filter(q=>!(o.tab&&!PL&&covered(l,q))); if(f.length) h+=`<div class="lz-h">${PL?'প্রশ্নে যেভাবে আসে':'দ্রুত ঝালাই'}</div>`+f.map(fact).join(''); else h+=bnTopQ(l);
     return h; };
   // ── টপিক বাছাই: el-এ অধ্যায় ধরে টপিকের চিপ; sel হলো {key:1} ──
   const picker=(el,chs,sel,cb)=>{ let q='', open={};
@@ -55,7 +62,7 @@ const mkSec=o=>{
   // শিরোনামের নাম: বাছাই পুরোটাই এক ভাগের হলে (যেমন শুধু শব্দভান্ডার) সেই ভাগের নাম
   const tt=ks=>{ const x=(o.split||[]).find(s=>ks.length&&ks.every(k=>s.re.test(k))); return x?x.f:o.t; };
   const tagNo=t=>+SS.toEn((/^[০-৯]+/.exec(t)||['0'])[0]);
-  return {k:o.k,t:o.t,s:o.s,i:o.i,paper:o.paper,tag:o.tag,plain:!!o.plain,list,split:o.split,tt,T,G,ALL,is,name,key,un,load,les,cats,html,fact,picker,title,tagNo};
+  return {k:o.k,t:o.t,s:o.s,i:o.i,paper:o.paper,tag:o.tag,plain:!!o.plain,bn:!!o.bn,tabs:!o.plain||!!o.bn,list,split:o.split,tt,T,G,ALL,is,name,key,un,load,les,cats,html,fact,picker,title,tagNo};
 };
 // T-এ id: [English নাম, বাংলা পরিচয়]
 const LIT=mkSec({k:'lit',t:'English Literature',s:'সাহিত্য',i:'📜',paper:4,re:/^l_/,tag:'BCS',file:['lit-lessons.js'],list:()=>LIT_LESSONS,ph:'টপিক খুঁজুন: Keats, Hamlet, elegy…',
@@ -96,6 +103,26 @@ const GRM=mkSec({k:'gram',t:'Grammar & Vocabulary',s:'গ্রামার ও 
     {t:'Preposition ও Phrasal Verb',i:'🧷',ch:['e_pre','e_phv']},
     {t:'ভুল ধরা ও লেখা',i:'🔎',ch:['e_err','e_com']},
     {t:'Vocabulary',i:'🔤',ch:['v_ws','v_syn','v_ant','v_idi','v_one','v_spl','v_ana','v_con','v_pro']}]});
-const SECS={lit:LIT,gram:GRM}, secOf=id=>LIT.is(id)?LIT:GRM.is(id)?GRM:null;
-// বাংলার বাইরের যেকোনো বিভাগের নাম (CDS English, English Literature, Grammar & Vocabulary)
+// বিসিএস বাংলা: ভাষা pl_, প্রাচীন ও মধ্যযুগ po_, আধুনিক যুগ pm_ (প্রিলির ভাগ: ১৫ + ৫ + ১০)
+const BNG=mkSec({k:'bng',t:'বিসিএস বাংলা',s:'বাংলা',i:'🪔',paper:6,re:/^p[lom]_/,tag:'',plain:1,bn:1,file:['bcs-lessons.js'],list:()=>BCS_LESSONS,
+  split:[{t:'🗣️ ভাষা ও ব্যাকরণ',f:'বিসিএস বাংলা ভাষা',re:/^pl_/},{t:'📜 প্রাচীন ও মধ্যযুগ',f:'বিসিএস বাংলা সাহিত্য',re:/^po_/},{t:'🖋️ আধুনিক যুগ',f:'বিসিএস বাংলা সাহিত্য',re:/^pm_/}],ph:'টপিক খুঁজুন: চর্যাপদ, নজরুল, সমাস…',
+  T:{
+    pl_dhoni:['ভাষা, ধ্বনি ও বর্ণ','ভাষারীতি, উচ্চারণ, যুক্তবর্ণ, ধ্বনি পরিবর্তন'],
+    pl_banan:['বানান, শুদ্ধি ও প্রয়োগ','ণত্ব-ষত্ব, শুদ্ধ বাক্য, প্রয়োগ-অপপ্রয়োগ'],
+    pl_shobdo:['শব্দ ও শব্দ গঠন','উৎস, উপসর্গ, প্রত্যয়, সন্ধি, সমাস'],
+    pl_pod:['পদ, কারক ও বাক্য','পদ, কাল, কারক, বাক্য, যতিচিহ্ন'],
+    pl_ortho:['শব্দার্থ ও শব্দভান্ডার','সমার্থক, বিপরীত, পরিভাষা, এক কথা, বাগধারা'],
+    pl_alo:['ছন্দ, অলংকার ও রচনা','ছন্দ, রস, পত্র, সারাংশ'],
+    po_adi:['প্রাচীন যুগ','যুগবিভাগ, অন্ধকার যুগ, চর্যাপদ'],
+    po_moddho:['মধ্যযুগ','শ্রীকৃষ্ণকীর্তন, মঙ্গলকাব্য, আরাকান, লোকসাহিত্য'],
+    pm_unish:['উনিশ শতক','গদ্যের শুরু, বিদ্যাসাগর, মধুসূদন, বঙ্কিম, মীর'],
+    pm_robi:['রবীন্দ্রনাথ ও তাঁর সমকাল','রবীন্দ্রনাথ, প্রমথ চৌধুরী, শরৎচন্দ্র, রোকেয়া'],
+    pm_nojrul:['নজরুল থেকে তিরিশের দশক','নজরুল, জসীমউদ্‌দীন, জীবনানন্দ, মানিক'],
+    pm_bd:['বাংলাদেশের সাহিত্য','কবি, কথাসাহিত্যিক, নাট্যকার, একুশ, মুক্তিযুদ্ধ'],
+    pm_ek:['এক নজরে: পত্রিকা, উপাধি, উক্তি','পত্রিকা, ছদ্মনাম, উক্তি, চরিত্র, প্রথম'] },
+  G:[{t:'ভাষা ও ব্যাকরণ',i:'🗣️',ch:['pl_dhoni','pl_banan','pl_shobdo','pl_pod','pl_ortho','pl_alo']},
+    {t:'প্রাচীন ও মধ্যযুগ',i:'📜',ch:['po_adi','po_moddho']},
+    {t:'আধুনিক যুগ',i:'🖋️',ch:['pm_unish','pm_robi','pm_nojrul','pm_bd','pm_ek']}]});
+const SECS={bng:BNG,lit:LIT,gram:GRM}, secOf=id=>Object.values(SECS).find(s=>s.is(id))||null;
+// বাংলার বাইরের যেকোনো বিভাগের নাম (CDS English, বিসিএস বাংলা, English Literature, Grammar & Vocabulary)
 const xName=id=>{ const s=secOf(id); return s?s.name(id):CDS.name(id); };
