@@ -295,3 +295,8 @@ body[data-cl=bn] .cdx .en,body[data-cl=en] .cdx .bn{display:none}
 .cbar{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:4}.cnet{margin:10px 0 0;font-size:17px}
 a.chk{text-decoration:none;color:inherit}
 .dots.many{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 8px;position:relative}.dots.many .dot{flex:none}
+
+/* ── English Literature বিভাগ (lit.js, app-lit.js) ── */
+.lz{font-size:16.5px;line-height:1.65}.lz-p{margin:0;padding-left:20px}.lz-p li{margin:7px 0}.lz-x{background:var(--gold-soft);border-radius:12px;padding:10px 12px;margin:12px 0}.lz-x div+div{margin-top:6px}
+.lz-h{font-weight:700;color:var(--pri);margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.lz-h:first-child{border-top:0;padding-top:0;margin-top:0}.lz-a{font-weight:700;margin:10px 0 2px}.lz-r,.lz-f{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.lz-r span,.lz-f span{color:var(--muted);font-size:15px}
+.lpg{font-weight:700;margin:14px 0 4px}.lpk{border-bottom:1px solid var(--line);padding:4px 0}.lpk>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;padding:8px 0;font-weight:600;min-height:44px}.lpk summary small{display:block;font-weight:400;color:var(--muted);font-size:13.5px}.lpk summary em{font-style:normal;font-size:13.5px;color:var(--muted);flex:none}.lpk .btn.sm{margin-bottom:8px}.lpk .chips{padding-bottom:10px}.lpk .chip{text-align:left}.lpk .chip small{opacity:.75}

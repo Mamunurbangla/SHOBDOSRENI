@@ -121,7 +121,7 @@ async function viewCdsRead(a,b){
 
 // ফলের পাতায় CDS-এর নম্বর: ভুলে ১/৩ কাটা, পুরো প্রশ্নপত্রে ১০০ (NDA ৬০০)-তে
 function cdsScore(){
-  const c=R.cfg; if(!c.neg||!R.sum||!R.sum.m) return ''; const S=R.sum, net=S.s-S.bad/3, f=x=>toBn(String(Math.round(x*100)/100));
-  if(c.full){ const v=Math.round(net*c.full/S.m*100)/100, b=store.get('bc_cdsp',{}); if(b[c.tag]==null||b[c.tag]<v){ b[c.tag]=v; store.set('bc_cdsp',b); } }
-  return `<p class="cnet">ভুলে ১/৩ কাটার পর: <b>${f(net)}</b>/${toBn(S.m)}${c.full?` · পরীক্ষার নম্বর <b>${f(net*c.full/S.m)}</b>/${toBn(c.full)}`:''}</p>`;
+  const c=R.cfg; if(!c.neg||!R.sum||!R.sum.m) return ''; const S=R.sum, v=c.nv||1/3, net=S.s-S.bad*v, f=x=>toBn(String(Math.round(x*100)/100));
+  if(c.full){ const fv=Math.round(net*c.full/S.m*100)/100, b=store.get('bc_cdsp',{}); if(b[c.tag]==null||b[c.tag]<fv){ b[c.tag]=fv; store.set('bc_cdsp',b); } }
+  return `<p class="cnet">${c.nv?'ভুলে অর্ধেক':'ভুলে ১/৩'} কাটার পর: <b>${f(net)}</b>/${toBn(S.m)}${c.full?` · পরীক্ষার নম্বর <b>${f(net*c.full/S.m)}</b>/${toBn(c.full)}`:''}</p>`;
 }

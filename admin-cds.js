@@ -3,45 +3,50 @@
    সার্ভারের ফাংশন: admin_cds {p:{on|student,allow|approve}} → {on,total,drafts,students:[{id,name,roll,class,grp,cds}]}
    ক্রম: … admin-fromfile → admin-cds → admin-settings */
 'use strict';
-const cdsErr=e=>/admin_cds|schema cache|Could not find/i.test(String(e&&e.message||''))?'CDS বিভাগটি সার্ভারে চালু হয়নি — আগে Supabase-এ update9.sql চালান।':errMsg(e);
+// দুই বিভাগের (CDS English ও English Literature) চালু/বন্ধ ও অনুমতির পাতা একই ছাঁচে
+const SECX={
+  cds:{fn:'admin_cds',t:'CDS English',s:'CDS',sql:'update9.sql',is:id=>CDS.is(id),ids:()=>CDS.G.flatMap(g=>g.ch),sub:id=>CDS.T[id][1],paper:'📄 CDS প্রশ্নপত্র তৈরি',file:'CDS প্রশ্ন'},
+  lit:{fn:'admin_lit',t:'English Literature',s:'সাহিত্যের',sql:'update10.sql',is:id=>LIT.is(id),ids:()=>LIT.ALL,sub:id=>LIT.T[id][1],paper:'📖 শিখি PDF ও প্রশ্নপত্র',file:'English Literature প্রশ্ন'}};
+const secErr=(e,k)=>new RegExp(SECX[k].fn+'|schema cache|Could not find','i').test(String(e&&e.message||''))?`${SECX[k].t} বিভাগটি সার্ভারে চালু হয়নি। আগে Supabase-এ ${SECX[k].sql} চালান।`:errMsg(e);
+const viewCdsAdmin=()=>viewSecAdmin('cds');
 
-// ───────── CDS English পাতা ─────────
-async function viewCdsAdmin(){
-  loading(); let r; try{ [r]=await Promise.all([A('admin_cds',{p:{}}),chapters(true)]); }
-  catch(e){ if(e&&e.code==='signed_out') return viewLogin(); $v.innerHTML=`<div class="card"><p>${esc(cdsErr(e))}</p></div>`; return; }
-  const F={q:'',c:'',g:''}, chs=CH.filter(c=>CDS.is(c.id));
+async function viewSecAdmin(k){
+  const X=SECX[k];
+  loading(); let r; try{ [r]=await Promise.all([A(X.fn,{p:{}}),chapters(true)]); }
+  catch(e){ if(e&&e.code==='signed_out') return viewLogin(); $v.innerHTML=`<div class="card"><p>${esc(secErr(e,k))}</p></div>`; return; }
+  const F={q:'',c:'',g:''}, chs=CH.filter(c=>X.is(c.id));
   const who=s=>`<b>${esc(s.name)}</b> <span class="small muted">রোল ${toBn(s.roll)} · ${esc([s.class||'পুরোনো ব্যাচ',s.grp].filter(Boolean).join(' · '))}</span>`;
-  const save=async(p,msg)=>{ try{ r=await A('admin_cds',{p}); toast(msg,'ok'); return true; }catch(e){ toast(cdsErr(e),'err'); return false; } };
-  $v.innerHTML=`<h2 class="h2">CDS English</h2>
-  <div class="card"><b>আমার চর্চা</b><p class="small muted">আপনি সব সময় সবটাই করতে পারবেন। আপনার হিসাব ক্লাসের হিসাবে আসবে না।</p><div class="row"><button class="btn primary" id="cgo">▶ CDS English চর্চা শুরু করুন</button><a class="btn" href="#/paper/new/cds">📄 CDS প্রশ্নপত্র তৈরি</a></div></div>
+  const save=async(p,msg)=>{ try{ r=await A(X.fn,{p}); toast(msg,'ok'); return true; }catch(e){ toast(secErr(e,k),'err'); return false; } };
+  $v.innerHTML=`<h2 class="h2">${X.t}</h2>
+  <div class="card"><b>আমার চর্চা</b><p class="small muted">আপনি সব সময় সবটাই করতে পারবেন। আপনার হিসাব ক্লাসের হিসাবে আসবে না।</p><div class="row"><button class="btn primary" id="cgo">▶ ${X.t} চর্চা শুরু করুন</button><a class="btn" href="#/paper/new/${k}">${X.paper}</a></div></div>
   <div class="card" id="csw"></div>
-  <div class="card"><b>কারা চর্চা করতে পারবে</b><p class="small muted">শুধু এখানে অনুমতি দেওয়া শিক্ষার্থীরাই CDS English দেখবে। বাকিরা শুধু বাংলা দেখবে।</p><div id="cal"></div>
+  <div class="card"><b>কারা চর্চা করতে পারবে</b><p class="small muted">শুধু এখানে অনুমতি দেওয়া শিক্ষার্থীরাই ${X.t} দেখবে। বাকিরা শুধু বাংলা দেখবে।</p><div id="cal"></div>
     <label class="f">শিক্ষার্থী খুঁজে অনুমতি দিন</label><input class="in" id="cq" placeholder="নাম বা রোল লিখুন"><div class="row" style="margin-top:8px">${chipsHTML('cc',[['','সব শ্রেণি'],...LEVELS.map(x=>[x,x])],'')}</div><div class="row" style="margin-top:8px">${chipsHTML('cgx',[['','সব বিভাগ'],...GROUPS.map(x=>[x,x])],'')}</div><div id="csl" style="margin-top:8px"></div></div>
   <div class="card" id="cqs"></div>`;
   const draw=()=>{
-    $('csw').innerHTML=`<label class="cbx" style="align-items:flex-start"><input type="checkbox" id="con" ${r.on?'checked':''} style="margin-top:4px"><span><b>শিক্ষার্থীদের অ্যাপে CDS English দেখাও</b><br><span class="small muted">${r.on?'চালু আছে: অনুমতি পাওয়া শিক্ষার্থীরা দেখছে।':'বন্ধ আছে: এখন আপনি ছাড়া কেউ দেখছে না। নিচের অনুমতির তালিকা থেকে যাবে।'}</span></span></label>`;
+    $('csw').innerHTML=`<label class="cbx" style="align-items:flex-start"><input type="checkbox" id="con" ${r.on?'checked':''} style="margin-top:4px"><span><b>শিক্ষার্থীদের অ্যাপে ${X.t} দেখাও</b><br><span class="small muted">${r.on?'চালু আছে: অনুমতি পাওয়া শিক্ষার্থীরা দেখছে।':'বন্ধ আছে: এখন আপনি ছাড়া কেউ দেখছে না। নিচের অনুমতির তালিকা থেকে যাবে।'}</span></span></label>`;
     $('con').onchange=async e=>{ if(!await save({on:e.target.checked},e.target.checked?'চালু হয়েছে':'বন্ধ হয়েছে')) e.target.checked=!e.target.checked; draw(); };
-    const al=r.students.filter(s=>s.cds); $('cal').innerHTML=al.length?`<p class="small"><b>${toBn(al.length)} জনের</b> অনুমতি আছে</p>${al.map(s=>`<div class="acr"><span>${who(s)}</span><button class="btn sm" data-off="${s.id}">অনুমতি তুলে নিন</button></div>`).join('')}`:'<p class="info">এখনো কাউকে অনুমতি দেওয়া হয়নি।</p>';
+    const al=r.students.filter(s=>s[k]); $('cal').innerHTML=al.length?`<p class="small"><b>${toBn(al.length)} জনের</b> অনুমতি আছে</p>${al.map(s=>`<div class="acr"><span>${who(s)}</span><button class="btn sm" data-off="${s.id}">অনুমতি তুলে নিন</button></div>`).join('')}`:'<p class="info">এখনো কাউকে অনুমতি দেওয়া হয়নি।</p>';
     list();
     const n=chs.reduce((a,c)=>a+c.approved,0), d=chs.reduce((a,c)=>a+(c.draft||0),0);
-    $('cqs').innerHTML=`<b>প্রশ্ন</b><p class="small">অনুমোদিত ${toBn(n)}টি${d?` · খসড়া ${toBn(d)}টি`:''}</p>${d?`<button class="btn primary" id="cap">সব খসড়া CDS প্রশ্ন একসঙ্গে অনুমোদন দিন</button>`:''}${n||d?'':'<p class="note">প্রশ্ন এখনো আমদানি হয়নি। <a href="#/import">আমদানি</a> থেকে “CDS প্রশ্ন” ফাইলগুলো দিন।</p>'}
-      <details><summary>ধরন অনুযায়ী সংখ্যা</summary><table class="tb"><tr><th>ধরন</th><th>প্রশ্ন</th></tr>${CDS.G.flatMap(g=>g.ch).map(id=>{ const c=chs.find(x=>x.id===id); return c?`<tr><td>${esc(CDS.name(id))} <span class="small muted">${esc(CDS.T[id][1])}</span></td><td><a href="#/bank" data-b="${id}">${toBn(c.approved)}</a></td></tr>`:''; }).join('')}</table></details>`;
+    $('cqs').innerHTML=`<b>প্রশ্ন</b><p class="small">অনুমোদিত ${toBn(n)}টি${d?` · খসড়া ${toBn(d)}টি`:''}</p>${d?`<button class="btn primary" id="cap">সব খসড়া ${X.s} প্রশ্ন একসঙ্গে অনুমোদন দিন</button>`:''}${n||d?'':`<p class="note">প্রশ্ন এখনো আমদানি হয়নি। <a href="#/import">আমদানি</a> থেকে “${X.file}” ফাইলগুলো দিন।</p>`}
+      <details><summary>ধরন অনুযায়ী সংখ্যা</summary><table class="tb"><tr><th>ধরন</th><th>প্রশ্ন</th></tr>${X.ids().map(id=>{ const c=chs.find(x=>x.id===id); return c?`<tr><td>${esc(xName(id))} <span class="small muted">${esc(X.sub(id))}</span></td><td><a href="#/bank" data-b="${id}">${toBn(c.approved)}</a></td></tr>`:''; }).join('')}</table></details>`;
     $('cqs').querySelectorAll('[data-b]').forEach(a=>a.onclick=()=>store.set('bc_bankf',{chapter:a.dataset.b}));
-    if($('cap')) $('cap').onclick=async e=>{ e.target.disabled=true; if(await save({approve:true},'অনুমোদন দেওয়া হয়েছে')){ badges(); viewCdsAdmin(); } else e.target.disabled=false; };
+    if($('cap')) $('cap').onclick=async e=>{ e.target.disabled=true; if(await save({approve:true},'অনুমোদন দেওয়া হয়েছে')){ badges(); viewSecAdmin(k); } else e.target.disabled=false; };
   };
-  const list=()=>{ const q=toEn(F.q.trim()).toLowerCase(), l=r.students.filter(s=>!s.cds&&(!F.c||s.class===F.c)&&(!F.g||s.grp===F.g)&&(!q||s.name.toLowerCase().includes(q)||toEn(s.roll)===q||q.length>2&&toEn(s.roll).startsWith(q)));
+  const list=()=>{ const q=toEn(F.q.trim()).toLowerCase(), l=r.students.filter(s=>!s[k]&&(!F.c||s.class===F.c)&&(!F.g||s.grp===F.g)&&(!q||s.name.toLowerCase().includes(q)||toEn(s.roll)===q||q.length>2&&toEn(s.roll).startsWith(q)));
     $('csl').innerHTML=l.slice(0,30).map(s=>`<div class="acr"><span>${who(s)}</span><button class="btn sm primary" data-on="${s.id}">অনুমতি দিন</button></div>`).join('')+(l.length>30?`<p class="small muted">আরও ${toBn(l.length-30)} জন আছে। নাম বা রোল লিখে খুঁজুন।</p>`:l.length?'':'<p class="small muted">এই খোঁজে কেউ নেই। শিক্ষার্থীর আগে নিজের অ্যাকাউন্ট খুলতে হবে।</p>'); };
   draw();
   $('cq').oninput=e=>{ F.q=e.target.value; list(); }; chipBind('cc',v=>{ F.c=v; list(); }); chipBind('cgx',v=>{ F.g=v; list(); });
   $v.onclick=async e=>{ const a=e.target.closest('[data-on]'), b=e.target.closest('[data-off]'); if(!a&&!b) return; const id=+(a||b).dataset[a?'on':'off'], s=r.students.find(x=>x.id===id); (a||b).disabled=true;
     if(await save({student:id,allow:!!a},s.name+(a?': অনুমতি দেওয়া হলো':': অনুমতি তুলে নেওয়া হলো'))){ if(a&&!r.on) toast('মনে রাখুন: ওপরের “দেখাও” এখনো বন্ধ আছে।'); } draw(); };
-  $('cgo').onclick=async()=>{ const w=window.open('about:blank','_blank'); try{ const s=await A('admin_teacher_session'), url=studentUrl()+'#/teacher/'+s.token+'/cds'; if(w) w.location.href=url; else location.href=url; }catch(e){ if(w) w.close(); toast(errMsg(e),'err'); } };
+  $('cgo').onclick=async()=>{ const w=window.open('about:blank','_blank'); try{ const s=await A('admin_teacher_session'), url=studentUrl()+'#/teacher/'+s.token+'/'+k; if(w) w.location.href=url; else location.href=url; }catch(e){ if(w) w.close(); toast(errMsg(e),'err'); } };
 }
 // একজন শিক্ষার্থীর পাতায় অনুমতির বোতাম
-async function cdsStudentCard(id,el){
-  let r; try{ r=await A('admin_cds',{p:{}}); }catch(e){ return; } const s=r.students.find(x=>x.id===id); if(!s||!el.isConnected) return;
-  const draw=()=>{ el.innerHTML=`<div class="card"><b>CDS English</b><p class="small muted">${s.cds?'এই শিক্ষার্থীর অনুমতি আছে।'+(r.on?'':' তবে পুরো বিভাগটি এখন বন্ধ।'):'এই শিক্ষার্থী CDS English দেখতে পায় না।'}</p><button class="btn ${s.cds?'':'primary'}">${s.cds?'অনুমতি তুলে নিন':'CDS English-এর অনুমতি দিন'}</button></div>`;
-    el.querySelector('button').onclick=async e=>{ e.target.disabled=true; try{ await A('admin_cds',{p:{student:id,allow:!s.cds}}); s.cds=!s.cds; toast('সংরক্ষিত','ok'); }catch(x){ toast(cdsErr(x),'err'); } draw(); }; };
+async function secStudentCard(k,id,el){ const X=SECX[k];
+  let r; try{ r=await A(X.fn,{p:{}}); }catch(e){ return; } const s=r.students.find(x=>x.id===id); if(!s||!el.isConnected) return;
+  const draw=()=>{ el.innerHTML=`<div class="card"><b>${X.t}</b><p class="small muted">${s[k]?'এই শিক্ষার্থীর অনুমতি আছে।'+(r.on?'':' তবে পুরো বিভাগটি এখন বন্ধ।'):`এই শিক্ষার্থী ${X.t} দেখতে পায় না।`}</p><button class="btn ${s[k]?'':'primary'}">${s[k]?'অনুমতি তুলে নিন':X.t+'-এর অনুমতি দিন'}</button></div>`;
+    el.querySelector('button').onclick=async e=>{ e.target.disabled=true; try{ await A(X.fn,{p:{student:id,allow:!s[k]}}); s[k]=!s[k]; toast('সংরক্ষিত','ok'); }catch(x){ toast(secErr(x,k),'err'); } draw(); }; };
   draw();
 }
 

@@ -1,0 +1,78 @@
+/* বাংলা চর্চা — শিক্ষক প্যানেল · admin-lit.js
+   English Literature: টপিক বেছে “শিখি” অংশের PDF আর একই টপিকের MCQ প্রশ্নপত্র
+   চালু/বন্ধ ও অনুমতির পাতা admin-cds.js-এর সঙ্গে ভাগ করা (viewSecAdmin)। সার্ভারের ফাংশন: admin_lit
+   ক্রম: … admin-cds → admin-lit → admin-settings */
+'use strict';
+const viewLitAdmin=()=>viewSecAdmin('lit');
+const litLast=()=>Object.assign({sel:{},n:30,mk:1,min:20,neg:1,bcs:0,tab:1,rev:1},store.get('bc_litpc',{}));
+
+async function viewLitPaperNew(){
+  loading(); let r; try{ [r]=await Promise.all([A('admin_lit',{p:{}}),LIT.load(),chapters(true)]); }catch(e){ if(e&&e.code==='signed_out') return viewLogin(); $v.innerHTML=`<div class="card"><p>${esc(secErr(e,'lit'))}</p></div>`; return; }
+  const chs=r.chapters||[]; if(!chs.length){ $v.innerHTML='<a href="#/papers">← প্রশ্নপত্র</a><div class="card">English Literature-এর অনুমোদিত প্রশ্ন এখনো প্রশ্নব্যাংকে নেই।</div>'; return; }
+  const C=litLast(); Object.keys(C.sel).forEach(k=>{ const [c,t]=LIT.un(k), x=chs.find(y=>y.id===c); if(!x||!x.cats[t]) delete C.sel[k]; });
+  const ks=()=>Object.keys(C.sel);
+  $v.innerHTML=`<a href="#/papers">← প্রশ্নপত্র</a><h2 class="h2">📜 English Literature: শিখি PDF ও প্রশ্নপত্র</h2>
+  <p class="small muted" style="margin-top:-4px">টপিক বাছুন, আগে পড়ার PDF ছাপিয়ে দিন, তারপর ঠিক ওই টপিকগুলো থেকেই পরীক্ষা নিন।</p>
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>১. টপিক বাছুন</b><button class="btn sm" id="l0">সব বাদ</button></div><div id="lp"></div></div>
+  <div class="info" id="lt"></div>
+  <div class="card"><b>২. পড়ার PDF (শিখি)</b><p class="small muted" style="margin:2px 0 6px">প্রতিটি টপিকের মূল কথা থাকবেই। সঙ্গে যা চান:</p>
+    <label class="cbx"><input type="checkbox" id="ltab" ${C.tab?'checked':''}>রচনা ও চরিত্রের তালিকা</label><label class="cbx" style="margin-top:8px"><input type="checkbox" id="lrev" ${C.rev?'checked':''}>দ্রুত ঝালাই: প্রশ্নে আসা তথ্য এক লাইনে</label>
+    <button class="btn primary" id="lgo" style="width:100%;margin-top:12px;min-height:50px">📖 শিখি PDF বানান</button></div>
+  <div class="card"><b>৩. একই টপিকের MCQ প্রশ্নপত্র</b>
+    <label class="f">কয়টি প্রশ্ন (সর্বোচ্চ ২০০)</label><div class="row">${chipsHTML('ln',[10,20,30,50,100].map(n=>[String(n),toBn(n)]),String(C.n))}<input class="in num" id="lnx" inputmode="numeric" style="width:80px" value="${toBn(C.n)}" aria-label="প্রশ্নসংখ্যা"></div>
+    <div class="pg2"><div><label class="f">প্রতি প্রশ্নের মান</label><input class="in" id="lmk" inputmode="decimal" value="${toBn(C.mk)}"></div><div><label class="f">সময় (মিনিট)</label><input class="in" id="lmn" inputmode="numeric" value="${toBn(C.min)}"></div></div>
+    <label class="cbx" style="margin-top:10px"><input type="checkbox" id="lbc" ${C.bcs?'checked':''}>শুধু আগের BCS পরীক্ষায় আসা প্রশ্ন</label>
+    <label class="cbx" style="margin-top:8px"><input type="checkbox" id="lng" ${C.neg?'checked':''}>নির্দেশনায় লেখা থাকবে: ভুলে অর্ধেক নম্বর কাটা যাবে (BCS-এর নিয়ম)</label>
+    <button class="btn primary" id="lqp" style="width:100%;margin-top:12px;min-height:50px">📄 MCQ প্রশ্নপত্র তৈরি করুন</button>
+    <p class="small muted">তৈরির পর প্রশ্ন বদলানো, বাদ দেওয়া বা যোগ করা যাবে; সেট, উত্তরমালা ও OMR শিটও পাবেন।</p></div>`;
+  const pk=LIT.picker($('lp'),chs,C.sel,()=>upd());
+  const upd=()=>{ store.set('bc_litpc',C); const n=ks().length; $('lt').innerHTML=n?`<b>${toBn(n)}টি টপিক</b>, মোট ${toBn(pk.count())}টি প্রশ্ন আছে`:'এখনো কোনো টপিক বাছা হয়নি।'; ['lgo','lqp'].forEach(i=>$(i).disabled=!n); };
+  $('l0').onclick=()=>pk.clear();
+  const setN=n=>{ C.n=Math.max(1,Math.min(200,n||30)); C.min=Math.max(5,Math.ceil(C.n*.6/5)*5); $('lnx').value=toBn(C.n); $('lmn').value=toBn(C.min); document.querySelectorAll('#ln .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===C.n)); upd(); };
+  chipBind('ln',v=>setN(+v)); $('lnx').onchange=e=>setN(num(e.target.value));
+  $('lmk').onchange=e=>{ C.mk=Math.min(20,parseFloat(toEn(e.target.value))||1); e.target.value=toBn(C.mk); upd(); }; $('lmn').onchange=e=>{ C.min=Math.min(300,num(e.target.value)); upd(); };
+  [['ltab','tab'],['lrev','rev'],['lbc','bcs'],['lng','neg']].forEach(([i,k])=>$(i).onchange=e=>{ C[k]=e.target.checked?1:0; upd(); });
+  const busy=async(b,t,f)=>{ const o=b.innerHTML; b.disabled=true; b.innerHTML='<span class="spin"></span> '+t; try{ await f(); }catch(e){ perr(e); } if(b.isConnected){ b.innerHTML=o; b.disabled=false; } };
+  $('lgo').onclick=e=>busy(e.currentTarget,'পাঠ সাজানো হচ্ছে…',()=>openLesson(ks(),{tab:C.tab,rev:C.rev,chs}));
+  $('lqp').onclick=e=>busy(e.currentTarget,'প্রশ্ন বাছাই হচ্ছে…',async()=>{ const {data,miss}=await buildLit(C,chs); if(!data.parts[0].secs[0].items.length) return toast('এই বাছাইয়ে কোনো প্রশ্ন পাওয়া যায়নি','err');
+    const s=await A('admin_paper_save',{p:{title:data.head.exam+' — '+data.head.subject,data}}); if(miss.length) store.set('bc_pmiss',{id:s.id,miss}); location.hash='#/paper/'+s.id; });
+  upd();
+}
+// টপিকগুলোর মধ্যে পালা করে সমান ভাগে প্রশ্ন; শেষে এলোমেলো, যাতে পাশের প্রশ্ন দেখে উত্তর আন্দাজ না করা যায়
+async function buildLit(C,chs){
+  const ks=Object.keys(C.sel), N=C.n, per=Math.min(200,ks.length<=3?N:Math.ceil(N/ks.length)*4);
+  const reqs=ks.map((k,i)=>{ const [ch,t]=LIT.un(k); return {id:'t'+i,src:'q',kinds:['mcq'],styles:['general'],chapters:[ch],cats:[t],n:per,board:C.bcs?'only':''}; });
+  const R=await A('admin_paper_pick',{p:{reqs}}), L=shuf(reqs.map(r=>(R[r.id]||[]).slice())), out=[]; while(out.length<N&&L.some(l=>l.length)) L.forEach(l=>{ if(l.length&&out.length<N) out.push(l.shift()); });
+  const items=shuf(out).map(q=>mkMcq(q)), n=items.length, miss=n<N?[`English Literature: ${toBn(N)}টির জায়গায় ${toBn(n)}টি (এই টপিকগুলোতে আর প্রশ্ন নেই)`]:[], last=store.get('bc_phead_en',{}), t=LIT.title(ks,chs);
+  const note=`There are ${n} questions. Each question has only one correct answer. ${C.mk===1?'Each question carries 1 mark.':'All questions carry equal marks.'}${C.neg?' Half of the marks for a question will be deducted for each wrong answer.':''}`;
+  return {miss,data:{v:1,lang:'en',mk:C.mk,cfg:{mode:'lit',pick:[],tops:ks},head:{inst:last.inst||'Kalaroa Government College, Kalaroa, Satkhira',exam:'English Literature Test',year:'',cls:last.cls||'',subject:'English Literature'+(t?': '+t:''),code:'',date:'',time:enTime(C.min),marks:r2(n*C.mk)},join:0,parts:[{k:'mcq',title:'',time:enTime(C.min),marks:r2(n*C.mk),note,secs:[{t:'',d:'',ch:'',items}]}],opt:{font:'serif',size:10.5,cols:1,mcols:2,tags:0,sets:1},omr:{digits:3,per:1}}};
+}
+
+// ───────── শিখি PDF: টপিকগুলোর পাঠ A4 পাতায় ─────────
+const LQ={};
+const litQs=async ch=>LQ[ch]&&Date.now()-LQ[ch].at<600000?LQ[ch].l:(LQ[ch]={at:Date.now(),l:(await A('admin_qlist',{p:{chapter:ch,status:'approved',limit:1000}})).items.filter(q=>q.active!==false)}).l;
+async function openLesson(ks,o){
+  await LIT.load(); const ord=LIT.ALL.flatMap(c=>LIT_LESSONS.filter(l=>l.c===c).map(l=>LIT.key(l.c,l.t))), at=k=>ord.indexOf(k)<0?1e6:ord.indexOf(k); ks=ks.slice().sort((a,b)=>at(a)-at(b));
+  const O=Object.assign({size:11,cols:2,brk:0},store.get('bc_litpv',{}),{tab:o.tab!==0,rev:o.rev!==0});
+  const h=store.get('bc_phead',{}), inst=h.inst||'কলারোয়া সরকারি কলেজ, কলারোয়া, সাতক্ষীরা', name=LIT.title(ks,o.chs)||toBn(ks.length)+'টি টপিক';
+  const need=async()=>{ if(!O.rev) return; const c=[...new Set(ks.map(k=>LIT.un(k)[0]))]; for(let i=0;i<c.length;i+=4) await Promise.all(c.slice(i,i+4).map(litQs)); }; await need();
+  const w=document.createElement('div'); w.id='pv'; const old=document.title, q=id=>w.querySelector('#'+id), on=(v,x)=>v===x?'on':'';
+  const topic=k=>{ const [ch,t]=LIT.un(k), L=LIT.les(k)||{p:[],b:''}, qs=O.rev&&LQ[ch]?LQ[ch].l.filter(x=>x.category===t):[]; return `<section class="lz-t"><h3>${esc(t)}${L.b&&L.b!==t?` <small>${esc(L.b)}</small>`:''}</h3>${LIT.html(L,{tab:O.tab,qs})}</section>`; };
+  const doc=()=>{ const g=[]; ks.forEach(k=>{ const ch=LIT.un(k)[0], l=g[g.length-1]; if(l&&l.ch===ch&&!O.brk) l.k.push(k); else g.push({ch,k:[k],hd:!l||l.ch!==ch}); });
+    // এক অধ্যায়ের সব টপিক একই কলাম-ধারায়, যাতে এক টপিক শেষ হলে তবেই পরেরটি শুরু হয়
+    const many=new Set(g.map(x=>x.ch)).size>1, body=g.map((x,i)=>`${i&&O.brk?'<div class="lz-n"></div>':''}${x.hd&&many?`<div class="lz-c">${esc(LIT.name(x.ch))}</div>`:''}<div class="lz lz-${O.cols}">${x.k.map(topic).join('')}</div>`).join('');
+    return `<div class="ph"><div class="p1">${esc(inst)}</div><div class="p2 b">English Literature — শিখি</div><div class="p3">${esc(name)}</div></div><div class="pm"><span>নাম: ______________________</span><span>তারিখ: ______________</span></div>${body}`; };
+  w.innerHTML=`<div class="pvb"><div class="row" style="flex-wrap:nowrap"><button class="btn sm" id="pvx">← ফিরুন</button><b style="flex:1;text-align:center">শিখি PDF</b><button class="btn sm primary" id="pvp">⬇ PDF / প্রিন্ট</button></div>
+   <div class="row pvo"><span class="small">অক্ষর</span><button class="btn sm" data-z="-0.5" aria-label="অক্ষর ছোট">−</button><b id="lzz"></b><button class="btn sm" data-z="0.5" aria-label="অক্ষর বড়">+</button><div class="chips" id="lzc"><button class="chip ${on(O.cols,1)}" data-v="1">১ কলাম</button><button class="chip ${on(O.cols,2)}" data-v="2">২ কলাম</button></div></div>
+   <div class="row pvo"><label class="cbx small"><input type="checkbox" id="lz1" ${O.tab?'checked':''}>তালিকা</label><label class="cbx small"><input type="checkbox" id="lz2" ${O.rev?'checked':''}>দ্রুত ঝালাই</label><label class="cbx small"><input type="checkbox" id="lz3" ${O.brk?'checked':''}>প্রতি টপিক নতুন পাতায়</label></div></div>
+   <div class="pvw"><div id="pvd0" class="sheet fs ks f-serif"></div><p class="pvh">PDF পেতে “PDF / প্রিন্ট” চেপে প্রিন্টার হিসেবে <b>Save as PDF</b> বাছুন।</p></div><style>@page{size:A4;margin:12mm}</style>`;
+  document.body.appendChild(w); document.body.classList.add('pvon');
+  const draw=()=>{ store.set('bc_litpv',{size:O.size,cols:O.cols,brk:O.brk}); q('lzz').textContent=toBn(O.size); const el=q('pvd0'); el.style.cssText=`--fs:${O.size}pt;--lh:1.42;--ws:0em;--gap:.5em`; el.innerHTML=`<div class="part np">${doc()}</div>`; el.style.zoom=Math.min(1,Math.min(window.innerWidth-16,900)/(210*MM)); };
+  w.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ O.size=Math.max(8,Math.min(16,O.size+(+b.dataset.z))); draw(); });
+  q('lzc').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; O.cols=+b.dataset.v; q('lzc').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b)); draw(); };
+  q('lz1').onchange=e=>{ O.tab=e.target.checked; draw(); }; q('lz3').onchange=e=>{ O.brk=e.target.checked?1:0; draw(); };
+  q('lz2').onchange=async e=>{ O.rev=e.target.checked; try{ await need(); }catch(x){ O.rev=false; e.target.checked=false; perr(x); } draw(); };
+  const close=()=>{ w.remove(); document.body.classList.remove('pvon'); document.title=old; window.removeEventListener('hashchange',close); }; q('pvx').onclick=close; window.addEventListener('hashchange',close);
+  q('pvp').onclick=async()=>{ document.title=('English Literature শিখি - '+name).replace(/[\\/:*?"<>|]/g,' '); try{ await document.fonts.ready; }catch(e){} window.print(); };
+  draw();
+}

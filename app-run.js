@@ -114,7 +114,7 @@ async function startRun(c){
     if(c.ids) p.ids=c.ids;
     const mx=c.mix&&Array.isArray(c.mix.ans)&&c.mix.ans.length&&c.mix.n>0&&!c.ids?c.mix:null;
     if(mx) p.n=Math.max(1,(parseInt(p.n)||10)-mx.n);
-    const r=await call(c.cds?'cds_start':'pr_start',{p});
+    const r=await call(c.lit?'lit_start':c.cds?'cds_start':'pr_start',{p});
     if(!r.ok) throw r.error;
     if(mx){ try{ const r2=await call('pr_start',{p:Object.assign({},p,{ans:mx.ans,cats:[],kw:[],n:mx.n})});
       if(r2&&r2.ok&&r2.items.length){ const seen=new Set(r.items.map(x=>x.id)); const extra=r2.items.filter(x=>!seen.has(x.id));
@@ -148,7 +148,7 @@ function renderRunQ(){
   $view.innerHTML=`<div class="bar"><div><div class="s">${esc(R.cfg.label)}</div><div class="s">${toBn(done)}/${toBn(n)} উত্তর</div><div class="prog"><i style="width:${Math.round(done*100/n)}%"></i></div></div>
     <div class="row" style="gap:8px;flex-wrap:nowrap">${R.cfg.timeSec>0?`<div class="t" id="ptime">${fmtClock(R.start+R.cfg.timeSec*1000-Date.now())}</div>`:''}<button class="sndb" id="snd" title="শব্দ চালু/বন্ধ">${SND.on?'🔊':'🔇'}</button><button class="x" id="quit">✕</button></div></div>
   ${dotsHTML(R.items,j=>inst?(R.res[j]?(resState(R.items[j],R.res[j])==='r'?'r':'w'):(R.items[j].kind==='card'&&R.ans[j]&&R.ans[j].mark?(R.ans[j].mark==='ok'?'r':'w'):'')):(isAns(R.items[j],R.ans[j])?'done':''),i)}
-  <div class="card"><div class="qhead"><span>প্রশ্ন ${toBn(i+1)} / ${toBn(n)}${q.marks>1?` · মান ${toBn(q.marks)}`:''}</span><span>${c&&R.multi?`<span class="tag g">${esc(c.name)}</span> `:''}${q.board?`<span class="tag">${esc(q.board)}</span>`:q.source?`<span class="tag">${esc(q.source)}</span>`:''}</span></div>
+  <div class="card"><div class="qhead"><span>প্রশ্ন ${toBn(i+1)} / ${toBn(n)}${q.marks>1?` · মান ${toBn(q.marks)}`:''}</span><span>${c&&R.multi&&(!R.cfg.lit||res)?`<span class="tag g">${esc(c.name)}</span> `:''}${q.board?`<span class="tag">${esc(q.board)}</span>`:q.source?`<span class="tag">${esc(q.source)}</span>`:''}</span></div>
   <div id="qbox">${qView(q,R.ans[i],res,{instant:inst,fix:R.fix[i],card:R.card[i]})}</div></div>
   <div class="navq"><button class="btn" id="pv" ${i===0?'disabled':''}>← আগের</button>${i<n-1?`<button class="btn ${inst&&res?'primary':''}" id="nx">পরের →</button>`:''}</div>
   <button class="btn ${inst?'primary':'acc'} block" id="fin" style="margin-top:12px">${inst?'শেষ করো ও ফল দেখো':'জমা দাও'}</button>`;
@@ -214,7 +214,7 @@ async function runClick(e){
 async function checkOne(i){
   const q=R.items[i];
   $view.querySelectorAll('#qbox button').forEach(x=>x.disabled=true);
-  try{ const r=await call(R.cfg.cds?'cds_check':'pr_check',{p:{s:tok(),d:DEV,items:[{q:q.id,a:R.ans[i]??null}]}}); if(!r.ok) throw r.error; R.res[i]=r.results[0]; }
+  try{ const r=await call(R.cfg.lit?'lit_check':R.cfg.cds?'cds_check':'pr_check',{p:{s:tok(),d:DEV,items:[{q:q.id,a:R.ans[i]??null}]}}); if(!r.ok) throw r.error; R.res[i]=r.results[0]; }
   catch(e){ toast(errMsg(e),'err'); }
   if(R&&!R.done){ renderRunQ();
     const res=R.res[i]; if(res&&res.g&&!res.g.blank&&!(R.tal||(R.tal=new Set())).has(i)){ R.tal.add(i); onAnswer(resState(q,res)==='r',$view.querySelector('.card')); } }
@@ -226,7 +226,7 @@ async function finishRun(){
   try{
     for(let k=0;k<pend.length;k+=100){
       const part=pend.slice(k,k+100);
-      const r=await call(R.cfg.cds?'cds_check':'pr_check',{p:{s:tok(),d:DEV,items:part.map(i=>({q:R.items[i].id,a:R.ans[i]??null}))}});
+      const r=await call(R.cfg.lit?'lit_check':R.cfg.cds?'cds_check':'pr_check',{p:{s:tok(),d:DEV,items:part.map(i=>({q:R.items[i].id,a:R.ans[i]??null}))}});
       if(!r.ok) throw r.error;
       const by={}; r.results.forEach(x=>by[x.q]=x); part.forEach(i=>{ R.res[i]=by[R.items[i].id]; });
     }

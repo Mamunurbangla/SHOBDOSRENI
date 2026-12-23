@@ -13,8 +13,8 @@ async function viewWB(){
   const w=await refreshWB();
   if(!w){ return failBox('network'); }
   if(!w.total){ $view.innerHTML=`<h2 class="h2">ভুলের খাতা</h2><div class="card center"><div style="font-size:40px">🎉</div><p>খাতা এখন খালি। চর্চা বা টেস্টে ভুল হলে বা উত্তর না দিলে প্রশ্নটি নিজে থেকে এখানে জমা হবে।</p>${w.mastered?`<p class="small muted">এ পর্যন্ত শিখে ফেলেছ: ${toBn(w.mastered)}টি</p>`:''}</div>`; return; }
-  await loadCds();
-  const byPaper={1:[],2:[],3:[]};
+  await Promise.all([loadCds(),loadLit()]);
+  const byPaper={1:[],2:[],3:[],4:[]};
   w.chapters.forEach(x=>{ const c=chap(x.chapter); if(c) byPaper[c.paper].push(x); });
   let h=`<h2 class="h2">ভুলের খাতা</h2><p class="small muted" style="margin-top:0">মোট ${toBn(w.total)}টি · শিখে ফেলেছ ${toBn(w.mastered)}টি। কোনো প্রশ্ন পরপর ${toBn(2)} বার ঠিক হলে “শিখে ফেলেছি” হয়ে খাতা থেকে সরে যায়।</p>
   <div class="card">`;
@@ -22,9 +22,11 @@ async function viewWB(){
     h+=`<div class="h3" style="margin-top:4px">বাংলা ${p===1?'প্রথম':'দ্বিতীয়'} পত্র</div>`+byPaper[p].map(x=>`<label class="chk"><input type="checkbox" value="${esc(x.chapter)}" checked><a href="#/wb/${encodeURIComponent(x.chapter)}">${esc(x.name)}</a><span class="n">${toBn(x.n)}টি ›</span></label>`).join(''); });
   h+=`<button class="btn acc block" id="wr" style="margin-top:12px">বাছাই করা অধ্যায়ের ভুলগুলো আবার দাও</button></div>
   ${byPaper[3].length?`<div class="card"><div class="h3" style="margin-top:0">CDS English</div>${byPaper[3].map(x=>`<a class="chk" href="#/wb/${encodeURIComponent(x.chapter)}"><span>${esc(CDS.name(x.chapter))}</span><span class="n">${toBn(x.n)}টি ›</span></a>`).join('')}<button class="btn acc block" id="wrc" style="margin-top:12px">CDS-এর ভুলগুলো আবার দাও</button></div>`:''}
+  ${byPaper[4].length?`<div class="card"><div class="h3" style="margin-top:0">English Literature</div>${byPaper[4].map(x=>`<a class="chk" href="#/wb/${encodeURIComponent(x.chapter)}"><span>${esc(LIT.name(x.chapter))}</span><span class="n">${toBn(x.n)}টি ›</span></a>`).join('')}<button class="btn acc block" id="wrl" style="margin-top:12px">সাহিত্যের ভুলগুলো আবার দাও</button></div>`:''}
   <p class="small muted">অধ্যায়ের নামে চাপ দিলে প্রশ্নগুলো দেখবে; উত্তর লুকানো থাকবে, চাপ দিলে দেখা যাবে।</p>`;
   $view.innerHTML=h;
   if(byPaper[3].length) $('wrc').onclick=()=>cdsRun('CDS-এর ভুলগুলো',{chapters:byPaper[3].map(x=>x.chapter),n:Math.min(50,byPaper[3].reduce((a,x)=>a+x.n,0))},{mode:'wrong',kind:'wrong',back:'#/wb'});
+  if(byPaper[4].length) $('wrl').onclick=()=>litRun('সাহিত্যের ভুলগুলো',{chapters:byPaper[4].map(x=>x.chapter),n:Math.min(50,byPaper[4].reduce((a,x)=>a+x.n,0))},{mode:'wrong',kind:'wrong',back:'#/wb'});
   $('wr').onclick=()=>{
     const ids=Array.from($view.querySelectorAll('.chk input:checked')).map(b=>b.value);
     if(!ids.length){ toast('অন্তত একটি অধ্যায় বাছাই করো।','err'); return; }
@@ -34,7 +36,7 @@ async function viewWB(){
 }
 async function viewWBChapter(id){
   if(!SES) return needLogin('ভুলের খাতা');
-  if(CDS.is(id)&&!await loadCds()){ location.replace('#/cds'); return; }
+  if(CDS.is(id)&&!await loadCds()){ location.replace('#/cds'); return; } if(LIT.is(id)&&!await loadLit()){ location.replace('#/lit'); return; }
   const c=chap(id); loading();
   let r; try{ r=await call('wb_list',{p_token:tok(),p_chapter:id}); if(!r.ok) throw r.error; }catch(e){ return failBox(e,'#/wb'); }
   const items=r.items;
@@ -49,7 +51,7 @@ async function viewWBChapter(id){
     <div class="row" style="margin-top:8px"><button class="btn sm" data-show="${i}">উত্তর দেখো</button><button class="btn sm ghost" data-rm="${i}">খাতা থেকে সরাও</button></div><div class="ansbox" hidden></div></div>`;
   });
   $view.innerHTML=h;
-  $('wr').onclick=()=>startRun({label:'ভুলের খাতা · '+(c?c.name:''),spec:{chapters:[id],n:Math.min(100,items.length)},mode:'wrong',instant:true,kind:'wrong',cds:CDS.is(id),back:'#/wb/'+encodeURIComponent(id)});
+  $('wr').onclick=()=>startRun({label:'ভুলের খাতা · '+(c?c.name:''),spec:{chapters:[id],n:Math.min(100,items.length)},mode:'wrong',instant:true,kind:'wrong',cds:CDS.any(id),lit:LIT.is(id),back:'#/wb/'+encodeURIComponent(id)});
   $view.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{
     const q=items[+b.dataset.show], box=b.closest('.res').querySelector('.ansbox'), k=q.key||{};
     if(!box.hidden){ box.hidden=true; b.textContent='উত্তর দেখো'; return; }
