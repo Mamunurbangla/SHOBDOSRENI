@@ -166,8 +166,8 @@ function viewImport(){
   <label class="f">অথবা লেখাটি এখানে পেস্ট করুন</label><textarea class="in" id="itext" style="min-height:160px;font-family:monospace;font-size:13px" placeholder='[{"kind":"mcq","chapter_id":"g_oporichita","text":"…","options":["…","…","…","…"],"answer":"…"}]'></textarea>
   <div id="iinfo" class="small muted" style="margin-top:6px"></div>
   <button class="btn primary" id="igo" style="width:100%;margin-top:12px">খসড়া হিসেবে যোগ করুন</button><div id="ires" style="margin-top:12px"></div></div>`;
-  let rows=null, LES=null, WRT=null;
-  const parse=txt=>{ try{ const j=JSON.parse(txt); LES=null; WRT=null;
+  let rows=null, LES=null, WRT=null, SENT={};
+  const parse=txt=>{ SENT={}; $('igo').textContent='খসড়া হিসেবে যোগ করুন'; try{ const j=JSON.parse(txt); LES=null; WRT=null;
     if(j&&j.type==='written'&&Array.isArray(j.items)){ WRT=j.items; rows=null; $('iinfo').innerHTML='এটি <b>সৃজনশীল ও লিখিত ভান্ডারের</b> ফাইল — '+toBn(j.items.length)+'টি প্রশ্ন। এগুলো শুধু প্রশ্নপত্র তৈরিতে লাগবে, শিক্ষার্থীরা দেখবে না।'; return; }
     if(j&&j.type==='lessons'&&Array.isArray(j.lessons)){ LES=j; rows=null; $('iinfo').innerHTML='এটি <b>শিখি পাঠের</b> ফাইল — <b>'+esc(chName(j.chapter_id))+'</b> অধ্যায়ের '+toBn(j.lessons.length)+'টি পাঠ। আমদানি করলে এই অধ্যায়ের আগের শিখি পাঠ বদলে যাবে এবং সঙ্গে সঙ্গে শিক্ষার্থীরা দেখতে পাবে।'; return; }
     rows=Array.isArray(j)?j:(j.questions||null); if(!Array.isArray(rows)) throw 0;
@@ -185,11 +185,16 @@ function viewImport(){
       try{ const r=await A('admin_import_lessons',{p:LES}); $('ires').innerHTML=`<div class="info">✅ ${esc(chName(r.chapter))} অধ্যায়ে ${toBn(r.count)}টি শিখি পাঠ যোগ হয়েছে। শিক্ষার্থীর অ্যাপে অধ্যায়টি খুললেই “শিখি” দেখা যাবে।</div>`; }
       catch(e){ toast(errMsg(e),'err'); } btn.disabled=false; return; }
     if(!rows||!rows.length) return toast('আগে ফাইল দিন','err');
-    const btn=$('igo'); btn.disabled=true; let added=0, dup=0, bad=[];
-    try{ for(let i=0;i<rows.length;i+=500){ const r=await A('admin_import',{p_rows:rows.slice(i,i+500),p_status:'draft'}); added+=r.added; dup+=r.dup||0; r.bad.forEach(b=>bad.push({row:b.row+i,error:b.error})); $('ires').innerHTML='<span class="spin"></span> '+toBn(Math.min(rows.length,i+500))+'/'+toBn(rows.length); } }
-    catch(e){ toast(errMsg(e),'err'); }
-    btn.disabled=false; CH=null; badges();
-    $('ires').innerHTML=`<div class="info">${toBn(added)}টি প্রশ্ন খসড়া হিসেবে যোগ হয়েছে।${dup?' '+toBn(dup)+'টি আগে থেকেই ছিল, তাই আবার যোগ হয়নি।':''} <a href="#/bank" id="igob">প্রশ্নব্যাংকে দেখুন</a></div>${bad.length?`<div class="note" style="margin-top:8px">${toBn(bad.length)}টি সারি যোগ হয়নি:<br>${bad.slice(0,30).map(b=>'সারি '+toBn(b.row)+': '+esc(errMsg(b.error))).join('<br>')}</div>`:''}`;
+    // ধীর ইন্টারনেটেও যাতে যায়, তাই ছোট ছোট ভাগে পাঠানো হয়; মাঝপথে থামলে বাকিটুকু থেকে আবার শুরু
+    const btn=$('igo'), R=rows; if(SENT.rows!==R) SENT={rows:R,at:0,added:0,dup:0,bad:[]}; const s=SENT; let err=null;
+    const prog=()=>{ $('ires').innerHTML='<span class="spin"></span> '+toBn(s.at)+'/'+toBn(R.length)+' পাঠানো হয়েছে, পাতাটি খোলা রাখুন'; };
+    btn.disabled=true; prog();
+    try{ while(s.at<R.length){ let k=s.at, z=0; while(k<R.length&&k-s.at<100&&(z+=JSON.stringify(R[k]).length)<60000||k===s.at) k++;
+      const r=await A('admin_import',{p_rows:R.slice(s.at,k),p_status:'draft'},{timeout:60000,tries:4}); if(!$('ires')) return; s.added+=r.added; s.dup+=r.dup||0; r.bad.forEach(b=>s.bad.push({row:b.row+s.at,error:b.error})); s.at=k; prog(); } }
+    catch(e){ err=e; }
+    CH=null; badges(); if(!$('ires')) return; btn.disabled=false; const {added,dup,bad}=s, left=R.length-s.at; btn.textContent=left?'বাকিগুলো পাঠান':'খসড়া হিসেবে যোগ করুন';
+    if(!left) SENT={};
+    $('ires').innerHTML=`${left?`<div class="note" style="margin-bottom:8px"><b>${toBn(left)}টি প্রশ্ন এখনো যায়নি।</b> ${err&&err.code==='network'?'ইন্টারনেট ধীর, বা মাঝপথে কেটে গেছে।':esc(errMsg(err))} ইন্টারনেট ঠিক হলে “বাকিগুলো পাঠান” চাপুন, যেখানে থেমেছে সেখান থেকেই শুরু হবে।</div>`:''}<div class="info">${toBn(added)}টি প্রশ্ন খসড়া হিসেবে যোগ হয়েছে।${dup?' '+toBn(dup)+'টি আগে থেকেই ছিল, তাই আবার যোগ হয়নি।':''} <a href="#/bank" id="igob">প্রশ্নব্যাংকে দেখুন</a></div>${bad.length?`<div class="note" style="margin-top:8px">${toBn(bad.length)}টি সারি যোগ হয়নি:<br>${bad.slice(0,30).map(b=>'সারি '+toBn(b.row)+': '+esc(errMsg(b.error))).join('<br>')}</div>`:''}`;
     const gb=$('igob'); if(gb) gb.onclick=()=>store.set('bc_bankf',{status:'draft'});
   };
 }
