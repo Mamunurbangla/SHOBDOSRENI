@@ -14,23 +14,25 @@ function isAns(q,a){
   }
 }
 const resState=(q,res)=>!res||!res.g?null:res.g.blank?'b':res.g.ok?'r':(res.g.s>0?'p':'w');
-function optBtns(opts,sel,ans,attr,off,list){
+function optBtns(opts,sel,ans,attr,off,list,en){
   return (opts||[]).map((o,i)=>{ let cls='opt'+(list?' optl':''); if(ans!=null){ if(o===ans) cls+=' right'; else if(o===sel) cls+=' wrong'; } else if(o===sel) cls+=' sel';
     const lab=o==='আবেগ'&&!list?'আবেগ শব্দ':o;
-    return `<button class="${cls}" ${attr} data-a="${esc(o)}" ${off?'disabled':''}>${list?OPT[i]+') ':''}${esc(lab)}</button>`; }).join('');
+    return `<button class="${cls}" ${attr} data-a="${esc(o)}" ${off?'disabled':''}>${list?(en?`<i class="ol">(${'abcdef'[i]})</i> `:OPT[i]+') '):''}${esc(lab)}</button>`; }).join('');
 }
 // q: প্রশ্ন, a: উত্তর, res: {g,key} (যাচাই হলে), x: {off, fix: বিকল্প, card: {model,explain}}
 function qView(q,a,res,x){
   x=x||{};
   const off=!!res||!!x.off, key=res&&res.key||{};
   let h='';
-  if(q.stem) h+=`<div class="stem"><div class="lab">উদ্দীপক</div>${para(q.stem)}</div>`;
+  const en=q.kind==='mcq'&&CDS.en(q), dir=CDS.T[q.chapter];
+  if(dir) h+=`<div class="cdir">${esc(dir[2])}</div>`;
+  if(q.stem) h+=`<div class="stem ${en?'enq':''}"><div class="lab">${en?'Passage':'উদ্দীপক'}</div>${para(q.stem)}</div>`;
   switch(q.kind){
     case 'identify':
       h+=`<div class="qtext">${para(q.text)}</div><div class="muted small" style="margin:-6px 0 10px">নিম্নরেখ শব্দটির ব্যাকরণিক শব্দশ্রেণি কোনটি?</div><div class="opts8">${optBtns(CLASSES,a,res?key.answer:null,'',off,false)}</div>`;
       break;
     case 'mcq':
-      h+=`<div class="qtext mcq">${para(q.text)}</div>${optBtns(q.options,a,res?key.answer:null,'',off,true)}`;
+      h+=`<div class="qtext mcq ${en?'enq':''}">${para(CDS.strip(q.chapter,q.text))}</div>${optBtns(q.options,a,res?key.answer:null,'',off,true,CDS.en(q))}`;
       break;
     case 'two': {
       const a1=a&&a[1], a2=a&&a[2];
@@ -89,7 +91,7 @@ function fbHTML(q,a,res){
     const extra=p.filter(i=>!k.e[i]); if(extra.length) h+=`<div class="small" style="margin-top:4px">যেখানে ভুল ছিল না কিন্তু চিহ্নিত করেছ: ${extra.map(i=>esc(q.tokens[i])).join(', ')}</div>`;
     if(k.full) h+=`<div class="lab" style="margin-top:8px">শুদ্ধ অনুচ্ছেদ</div><div class="model" style="background:var(--card)">${esc(k.full)}</div>`;
   }
-  if(k.explain) h+=`<div class="ex">${esc(k.explain)}</div>`;
+  if(k.explain) h+=CDS.exHTML(k.explain)||`<div class="ex">${esc(k.explain)}</div>`;
   return h+`</div><button class="rep" data-act="report">⚑ প্রশ্নে বা উত্তরে ভুল মনে হলে জানাও</button>`;
 }
 function reportQ(qid){
@@ -112,7 +114,7 @@ async function startRun(c){
     if(c.ids) p.ids=c.ids;
     const mx=c.mix&&Array.isArray(c.mix.ans)&&c.mix.ans.length&&c.mix.n>0&&!c.ids?c.mix:null;
     if(mx) p.n=Math.max(1,(parseInt(p.n)||10)-mx.n);
-    const r=await call('pr_start',{p});
+    const r=await call(c.cds?'cds_start':'pr_start',{p});
     if(!r.ok) throw r.error;
     if(mx){ try{ const r2=await call('pr_start',{p:Object.assign({},p,{ans:mx.ans,cats:[],kw:[],n:mx.n})});
       if(r2&&r2.ok&&r2.items.length){ const seen=new Set(r.items.map(x=>x.id)); const extra=r2.items.filter(x=>!seen.has(x.id));
@@ -135,7 +137,9 @@ function viewRun(){
   renderRunQ();
 }
 function dotsHTML(items,get,cur){
-  return '<div class="dots">'+items.map((q,i)=>{ const st=get(i); return `<button class="dot ${st||''} ${i===cur?'cur':''}" data-go="${i}">${toBn(i+1)}</button>`; }).join('')+'</div>';
+  // অনেক প্রশ্ন থাকলে নম্বরগুলো এক সারিতে পাশে সরে; চলতি নম্বর মাঝখানে আসে
+  if(items.length>40) requestAnimationFrame(()=>{ const d=document.querySelector('.dots.many'), c=d&&d.querySelector('.cur'); if(c) d.scrollLeft=c.offsetLeft-d.offsetLeft-d.clientWidth/2+18; });
+  return '<div class="dots'+(items.length>40?' many':'')+'">'+items.map((q,i)=>{ const st=get(i); return `<button class="dot ${st||''} ${i===cur?'cur':''}" data-go="${i}">${toBn(i+1)}</button>`; }).join('')+'</div>';
 }
 function renderRunQ(){
   const n=R.items.length, i=R.cur, q=R.items[i], res=R.res[i], inst=R.cfg.instant;
@@ -242,7 +246,7 @@ function renderRunResult(){
   const S=R.sum, wrongIds=R.items.filter((q,i)=>q.kind!=='card'&&R.res[i]&&R.res[i].g&&!R.res[i].g.ok).map(q=>q.id);
   let h=`<div class="card score"><div class="muted">${esc(R.cfg.label)}</div><div class="big">${toBn(S.s)}/${toBn(S.m)}</div>
   <div class="stat"><span class="ok">সঠিক ${toBn(S.ok)}</span><span class="bad">ভুল ${toBn(S.bad)}</span><span class="bl">ফাঁকা ${toBn(S.bl)}</span></div>
-  <p style="margin:12px 0 0">${remark(S.s,S.m)}</p>${R.pts?(()=>{ const g=gameState(); return `<div><span class="gain">⭐ +${toBn(R.pts)} পয়েন্ট</span><span class="gain">🎯 আজ ${toBn(g.today)}/${toBn(g.goal)}</span>${g.streak?`<span class="gain">🔥 ${toBn(g.streak)} দিন টানা</span>`:''}</div>`; })():''}${!SES&&S.m?'<p class="small muted">অ্যাকাউন্ট খুললে ভুলগুলো ভুলের খাতায় জমা থাকবে।</p>':''}</div>
+  ${cdsScore()}<p style="margin:12px 0 0">${remark(S.s,S.m)}</p>${R.pts?(()=>{ const g=gameState(); return `<div><span class="gain">⭐ +${toBn(R.pts)} পয়েন্ট</span><span class="gain">🎯 আজ ${toBn(g.today)}/${toBn(g.goal)}</span>${g.streak?`<span class="gain">🔥 ${toBn(g.streak)} দিন টানা</span>`:''}</div>`; })():''}${!SES&&S.m?'<p class="small muted">অ্যাকাউন্ট খুললে ভুলগুলো ভুলের খাতায় জমা থাকবে।</p>':''}</div>
   <div class="row">${wrongIds.length?`<button class="btn acc" id="rw">শুধু ভুলগুলো আবার (${toBn(wrongIds.length)})</button>`:''}<button class="btn primary" id="again">${R.cfg.mode?'আবার দাও':'নতুন প্রশ্নে আবার'}</button></div>
   <a class="btn block" href="${R.cfg.back||'#/'}" style="margin-top:10px">ফিরে যাও</a>
   <h3 class="h2">প্রশ্ন ও ব্যাখ্যা</h3>`;
@@ -251,6 +255,6 @@ function renderRunResult(){
   $view.innerHTML=h;
   const c=R.cfg;
   $('again').onclick=()=>startRun(c);
-  const rw=$('rw'); if(rw) rw.onclick=()=>startRun(Object.assign({},c,{label:'ভুলগুলো আবার',mode:'ids',ids:wrongIds,spec:{n:wrongIds.length},instant:true,timeSec:0}));
+  const rw=$('rw'); if(rw) rw.onclick=()=>startRun(Object.assign({},c,{label:'ভুলগুলো আবার',mode:'ids',ids:wrongIds,spec:{n:wrongIds.length},instant:true,timeSec:0,neg:false,full:0}));
   $view.querySelectorAll('[data-act="report"]').forEach(b=>b.onclick=()=>{ const i=+b.closest('[data-i]').dataset.i; reportQ(R.items[i].id); });
 }

@@ -13,15 +13,18 @@ async function viewWB(){
   const w=await refreshWB();
   if(!w){ return failBox('network'); }
   if(!w.total){ $view.innerHTML=`<h2 class="h2">ভুলের খাতা</h2><div class="card center"><div style="font-size:40px">🎉</div><p>খাতা এখন খালি। চর্চা বা টেস্টে ভুল হলে বা উত্তর না দিলে প্রশ্নটি নিজে থেকে এখানে জমা হবে।</p>${w.mastered?`<p class="small muted">এ পর্যন্ত শিখে ফেলেছ: ${toBn(w.mastered)}টি</p>`:''}</div>`; return; }
-  const byPaper={1:[],2:[]};
+  await loadCds();
+  const byPaper={1:[],2:[],3:[]};
   w.chapters.forEach(x=>{ const c=chap(x.chapter); if(c) byPaper[c.paper].push(x); });
   let h=`<h2 class="h2">ভুলের খাতা</h2><p class="small muted" style="margin-top:0">মোট ${toBn(w.total)}টি · শিখে ফেলেছ ${toBn(w.mastered)}টি। কোনো প্রশ্ন পরপর ${toBn(2)} বার ঠিক হলে “শিখে ফেলেছি” হয়ে খাতা থেকে সরে যায়।</p>
   <div class="card">`;
   [1,2].forEach(p=>{ if(!byPaper[p].length) return;
     h+=`<div class="h3" style="margin-top:4px">বাংলা ${p===1?'প্রথম':'দ্বিতীয়'} পত্র</div>`+byPaper[p].map(x=>`<label class="chk"><input type="checkbox" value="${esc(x.chapter)}" checked><a href="#/wb/${encodeURIComponent(x.chapter)}">${esc(x.name)}</a><span class="n">${toBn(x.n)}টি ›</span></label>`).join(''); });
   h+=`<button class="btn acc block" id="wr" style="margin-top:12px">বাছাই করা অধ্যায়ের ভুলগুলো আবার দাও</button></div>
+  ${byPaper[3].length?`<div class="card"><div class="h3" style="margin-top:0">CDS English</div>${byPaper[3].map(x=>`<a class="chk" href="#/wb/${encodeURIComponent(x.chapter)}"><span>${esc(CDS.name(x.chapter))}</span><span class="n">${toBn(x.n)}টি ›</span></a>`).join('')}<button class="btn acc block" id="wrc" style="margin-top:12px">CDS-এর ভুলগুলো আবার দাও</button></div>`:''}
   <p class="small muted">অধ্যায়ের নামে চাপ দিলে প্রশ্নগুলো দেখবে; উত্তর লুকানো থাকবে, চাপ দিলে দেখা যাবে।</p>`;
   $view.innerHTML=h;
+  if(byPaper[3].length) $('wrc').onclick=()=>cdsRun('CDS-এর ভুলগুলো',{chapters:byPaper[3].map(x=>x.chapter),n:Math.min(50,byPaper[3].reduce((a,x)=>a+x.n,0))},{mode:'wrong',kind:'wrong',back:'#/wb'});
   $('wr').onclick=()=>{
     const ids=Array.from($view.querySelectorAll('.chk input:checked')).map(b=>b.value);
     if(!ids.length){ toast('অন্তত একটি অধ্যায় বাছাই করো।','err'); return; }
@@ -31,6 +34,7 @@ async function viewWB(){
 }
 async function viewWBChapter(id){
   if(!SES) return needLogin('ভুলের খাতা');
+  if(CDS.is(id)&&!await loadCds()){ location.replace('#/cds'); return; }
   const c=chap(id); loading();
   let r; try{ r=await call('wb_list',{p_token:tok(),p_chapter:id}); if(!r.ok) throw r.error; }catch(e){ return failBox(e,'#/wb'); }
   const items=r.items;
@@ -39,13 +43,13 @@ async function viewWBChapter(id){
   h+=`<button class="btn acc block" id="wr">এই ${toBn(items.length)}টি আবার দাও</button>`;
   items.forEach((q,i)=>{
     h+=`<div class="res w" data-i="${i}"><div class="small muted">${toBn(i+1)} · ভুল হয়েছে ${toBn(q.wrong_n)} বার${q.board?' · '+esc(q.board):''}</div>
-    ${q.stem?`<div class="stem"><div class="lab">উদ্দীপক</div>${para(q.stem)}</div>`:''}<div style="margin:6px 0">${para(q.text)}</div>
-    ${q.kind==='mcq'?`<div class="small">${(q.options||[]).map((o,j)=>OPT[j]+') '+esc(o)).join(' &nbsp; ')}</div>`:''}
+    ${q.stem?`<div class="stem"><div class="lab">${CDS.en(q)?'Passage':'উদ্দীপক'}</div>${para(q.stem)}</div>`:''}<div style="margin:6px 0">${para(q.text)}</div>
+    ${q.kind==='mcq'?`<div class="small">${(q.options||[]).map((o,j)=>(CDS.en(q)?'('+'abcdef'[j]+') ':OPT[j]+') ')+esc(o)).join(' &nbsp; ')}</div>`:''}
     ${q.kind==='pick'||q.kind==='fix'?`<div class="small">${esc((q.tokens||[]).join(' '))}</div>`:''}
     <div class="row" style="margin-top:8px"><button class="btn sm" data-show="${i}">উত্তর দেখো</button><button class="btn sm ghost" data-rm="${i}">খাতা থেকে সরাও</button></div><div class="ansbox" hidden></div></div>`;
   });
   $view.innerHTML=h;
-  $('wr').onclick=()=>startRun({label:'ভুলের খাতা · '+(c?c.name:''),spec:{chapters:[id],n:Math.min(100,items.length)},mode:'wrong',instant:true,kind:'wrong',back:'#/wb/'+encodeURIComponent(id)});
+  $('wr').onclick=()=>startRun({label:'ভুলের খাতা · '+(c?c.name:''),spec:{chapters:[id],n:Math.min(100,items.length)},mode:'wrong',instant:true,kind:'wrong',cds:CDS.is(id),back:'#/wb/'+encodeURIComponent(id)});
   $view.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{
     const q=items[+b.dataset.show], box=b.closest('.res').querySelector('.ansbox'), k=q.key||{};
     if(!box.hidden){ box.hidden=true; b.textContent='উত্তর দেখো'; return; }
@@ -55,7 +59,7 @@ async function viewWBChapter(id){
     else if(q.kind==='pick') a=`সঠিক শব্দ: <b>${(k.t||[]).map(i=>esc(q.tokens[i])).join(', ')}</b>`;
     else if(q.kind==='fix') a=Object.keys(k.e||{}).map(i=>`<div><s>${esc(q.tokens[i])}</s> → <b>${esc(k.e[i].c)}</b>${k.e[i].t?` <span class="small muted">(${esc(k.e[i].t)})</span>`:''}</div>`).join('')+(k.full?`<div class="model" style="background:var(--card)">${esc(k.full)}</div>`:'');
     else if(q.kind==='card') a=`<div class="model">${esc(k.model||'')}</div>`;
-    box.innerHTML=`<div class="reveal">${a}${k.explain?`<div class="small" style="margin-top:4px">${esc(k.explain)}</div>`:''}</div>`;
+    box.innerHTML=`<div class="reveal">${a}${k.explain?CDS.exHTML(k.explain)||`<div class="small" style="margin-top:4px">${esc(k.explain)}</div>`:''}</div>`;
     box.hidden=false; b.textContent='উত্তর লুকাও';
   });
   $view.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
@@ -225,9 +229,10 @@ const LCACHE={};
 const rich=t=>esc(t==null?'':String(t)).replace(/&lt;(\/?)(b|i|u|br)&gt;/g,'<$1$2>');
 async function viewLrn(ch,lid){
   if(!ch){ location.hash='#/'; return; }
+  if(CDS.is(ch)&&!await loadCds()){ location.replace('#/cds'); return; }
   let list=LCACHE[ch];
   if(!list){ loading(); try{ if(!META) await ensureMeta(); list=await call('lessons_get',{p_chapter:ch}); if(!Array.isArray(list)) list=[]; LCACHE[ch]=list; }catch(e){ return failBox(e,'#/ch/'+encodeURIComponent(ch)); } }
-  const c=chap(ch)||{name:''};
+  const c=chap(ch)||{name:ch==='c_gram'?'গ্রামার':''};
   if(!list.length){ $view.innerHTML=`<div class="card"><p>এই অধ্যায়ের শিখি অংশ এখনো যোগ হয়নি।</p><a class="btn" href="#/ch/${encodeURIComponent(ch)}">ফিরে যাও</a></div>`; return; }
   if(!lid){
     $view.innerHTML=`<a href="#/ch/${encodeURIComponent(ch)}" class="small">← ${esc(c.name)}</a><h2 class="h2">শিখি — ${esc(c.name)}</h2><p class="muted small">ক্রম অনুযায়ী পড়ো; প্রতিটি পাঠের শেষে ছোট অনুশীলনী আছে।</p>`+
@@ -252,5 +257,5 @@ async function viewLrn(ch,lid){
   <button class="btn primary block" id="lq">অনুশীলন শুরু করো</button></div>
   <div class="navq">${prev?`<a class="btn" href="${base+encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="${base+encodeURIComponent(next.id)}">${esc(next.title)} →</a>`:''}</div></div>`;
   $view.innerHTML=h; window.scrollTo(0,0);
-  $('lq').onclick=()=>startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],types:Array.isArray(pr.types)?pr.types:[],kw:Array.isArray(pr.kw)?pr.kw:[],n},mix:mk?{ans:pr.mix.ans,n:mk}:null,instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
+  $('lq').onclick=()=>CDS.is(ch)?cdsRun(L.title,{chapters:CD.chapters.filter(x=>x.id!=='c_gk').map(x=>x.id),cats:pr.cats,n},{back:base+encodeURIComponent(lid)}):startRun({label:L.title,spec:{chapters:[ch],ans:Array.isArray(pr.ans)?pr.ans:[],cats:Array.isArray(pr.cats)?pr.cats:[],types:Array.isArray(pr.types)?pr.types:[],kw:Array.isArray(pr.kw)?pr.kw:[],n},mix:mk?{ans:pr.mix.ans,n:mk}:null,instant:true,kind:'practice',back:base+encodeURIComponent(lid)});
 }

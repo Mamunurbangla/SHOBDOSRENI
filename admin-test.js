@@ -104,13 +104,13 @@ function qPreview(q,compact){
   let h='';
   if(q.stem) h+=`<div class="stem">${compact&&q.stem.length>160?esc(q.stem.slice(0,160))+'…':sentence(q.stem).replace(/\n/g,'<br>')}</div>`;
   h+=`<div>${sentence(q.text).replace(/\n/g,'<br>')}</div>`;
-  if(q.kind==='mcq') h+=`<div class="opts small">${(q.options||[]).map((o,i)=>`<span class="${o===q.answer?'c':''}">${'কখগঘঙচ'[i]}) ${esc(o)}</span>`).join('')}</div>`;
+  if(q.kind==='mcq') h+=`<div class="opts small">${(q.options||[]).map((o,i)=>`<span class="${o===q.answer?'c':''}">${(CDS.en(q)?'abcdef':'কখগঘঙচ')[i]}) ${esc(o)}</span>`).join('')}</div>`;
   if(q.kind==='identify') h+=`<div class="small">উত্তর: <b class="ok">${esc(q.answer)}</b>${q.sub?' · '+esc(q.sub):''}</div>`;
   if(q.kind==='two'){ const s1=P.s1||{}, s2=P.s2||{};
     h+=`<div class="opts small">১. ${esc(s1.prompt||'')}: ${(s1.options||[]).map(o=>`<span class="${o===K.a1?'c':''}">${esc(o)}</span>`).join('')}</div><div class="opts small">২. ${esc(s2.prompt||'')}: ${(s2.options||[]).map(o=>`<span class="${o===K.a2?'c':''}">${esc(o)}</span>`).join('')}</div>`; }
   if(q.kind==='pick'){ const t=new Set((K.t||[]).map(Number)); h+=`<div>${(P.tokens||[]).map((w,i)=>`<span class="tok ${t.has(i)?'t':''}">${esc(w)}</span>`).join(' ')}</div>`; }
   if(q.kind==='fix'){ const E=K.e||{}; h+=`<div>${(P.tokens||[]).map((w,i)=>`<span class="tok ${E[i]?'e':''}">${esc(w)}</span>`).join(' ')}</div><div class="small">${Object.keys(E).map(i=>`${esc(P.tokens[i])} → <b class="ok">${esc(E[i].c)}</b>${E[i].t?' ('+esc(E[i].t)+')':''}`).join(' · ')}</div>${!compact&&K.full?`<div class="model small">${esc(K.full)}</div>`:''}`; }
   if(q.kind==='card'&&!compact) h+=`<div class="model small">${esc(K.model||'')}</div>`;
-  if(q.explain&&!compact) h+=`<div class="small muted">ব্যাখ্যা: ${esc(q.explain)}</div>`;
+  if(q.explain&&!compact) h+=CDS.exHTML(q.explain)||`<div class="small muted">ব্যাখ্যা: ${esc(q.explain)}</div>`;
   return h;
 }

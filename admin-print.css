@@ -54,3 +54,11 @@ body.pvon{overflow:hidden}
   .pvi,.pvh{display:none!important}.sheet{zoom:1!important;box-shadow:none;margin:0}.sheet.ks{width:auto!important}.sheet.ks .part{padding:0}.pgx{box-shadow:none;margin:0;break-after:page}.pgx:last-child{break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* CDS English */
+.acr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.acr .btn{flex:none}
+.stq{display:grid;grid-template-columns:minmax(0,1fr) 44px 60px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.stq button{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:700;cursor:pointer}.stq input.num{width:60px;padding:8px 2px;text-align:center}
+.cdl{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:2px}.cdl button{border:0;background:none;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.cdl [aria-pressed=true]{background:var(--pri);color:#fff}
+body[data-cl=bn] .cdx .en,body[data-cl=en] .cdx .bn,body[data-cl=bn] .ke .en,body[data-cl=en] .ke .bn{display:none}
+.cdx{font-size:14.5px;margin-top:8px}.cdx>div{margin-top:5px}.cdx b{color:var(--muted);font-size:13px;margin-right:6px}.fig{display:block;width:100%;height:auto;margin:4px 0}
+.sd{font-style:italic;margin:0 0 6px;font-size:.96em}

@@ -275,3 +275,23 @@ body.locked nav.bottom, body.locked header.top{display:none}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
 .confetti i{position:absolute;width:9px;height:14px;border-radius:2px;top:0;left:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── CDS English বিভাগ (app-cds.js): হালকা হলুদ ও হালকা সবুজ; লেখা সব জায়গায় গাঢ় ── */
+body.cds{--bg:#fffbe3;--ink:#142013;--muted:#45523f;--line:#d9e6b8;--pri:#2c6a12;--pri-btn:#2f7014;--pri-2:#3f8a1e;--pri-soft:#e6f5d0;--pri-line:#b7d98f;--gold-soft:#fff0a8;--gray-soft:#f7fbe9;--hero:linear-gradient(135deg,#2f7014,#4a8f24)}
+[data-theme="dark"] body.cds{--bg:#14180d;--card:#20271a;--ink:#f1f6e4;--muted:#c0cdb0;--line:#3d4a2f;--pri:#a6d977;--pri-btn:#3f7d1f;--pri-2:#8cc95a;--pri-soft:#2c4420;--pri-line:#4d6b36;--gold-soft:#4a3f10;--gray-soft:#2b3421;--hero:linear-gradient(135deg,#24420f,#33611a)}
+.cdst{border-color:#b7d98f}.cdst .ic{background:#fff0a8}[data-theme="dark"] .cdst{border-color:#4d6b36}[data-theme="dark"] .cdst .ic{background:#4a3f10}
+.chero{background:#d8f0ba;color:#142013;border-radius:var(--r);padding:18px;margin:8px 0 12px}.chero h2{margin:0;font-size:26px;line-height:1.35}.chero p{margin:4px 0 14px}
+.cgo{background:#ffd43b;border-color:#e6b800;color:#142013}
+[data-theme="dark"] .chero{background:#2c4420;color:#f4fae8}[data-theme="dark"] .cgo{color:#142013}
+button.tile{font:inherit;color:inherit}button.tile:disabled{opacity:.6;cursor:default}
+.tipb ul{margin:6px 0 0;padding-left:20px}.tipb li{margin:4px 0}
+.cdir{color:var(--muted);font-size:15px;margin:2px 0 6px}
+.enq{line-height:1.65;overflow-wrap:anywhere}.stem.enq{max-height:46vh;overflow:auto}.ol{font-style:normal;color:var(--muted);margin-right:2px}
+.fig{display:block;width:100%;height:auto;margin:8px 0}
+.cdx{margin-top:10px;color:var(--ink);font-size:16px}.cdx>div:not(.cdl),.cdx>details{margin-top:8px}.cdx b{display:block;font-size:13.5px;color:var(--muted)}.cdx .sr{font-size:13.5px;color:var(--muted)}.cdx .wn{font-weight:600}.cdx summary{cursor:pointer;font-weight:600;padding:8px 0}
+.cdl{display:inline-flex;border:1px solid var(--field-line);border-radius:999px;background:var(--card);padding:2px}.cdl button{border:0;background:none;color:var(--ink);border-radius:999px;padding:5px 13px;font-size:14.5px;font-weight:600;min-height:36px}.cdl [aria-pressed=true]{background:var(--pri-btn);color:#fff}
+body[data-cl=bn] .cdx .en,body[data-cl=en] .cdx .bn{display:none}
+.stq{display:grid;grid-template-columns:minmax(0,1fr) 44px 58px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.stq button{height:44px;border-radius:12px;border:1px solid var(--field-line);background:var(--card);font-size:20px;font-weight:700}.stq input.num{width:58px;padding:8px 2px}
+.cbar{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:4}.cnet{margin:10px 0 0;font-size:17px}
+a.chk{text-decoration:none;color:inherit}
+.dots.many{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 8px;position:relative}.dots.many .dot{flex:none}

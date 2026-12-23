@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 let refreshT=null, tickT=null, CH=null;
 const IDM={anonymous:'বেনামি (শুধু কোড)',either:'নাম বা রোল — যেকোনো একটি',both:'নাম ও রোল — দুটোই'};
 const STAT={ready:'প্রস্তুত (চালু হয়নি)',running:'চলছে',closed:'বন্ধ'};
-const PARTS={gadya:'গদ্য',kobita:'কবিতা',upanyas:'উপন্যাস',natok:'নাটক',byakoron:'ব্যাকরণ'};
+const PARTS={gadya:'গদ্য',kobita:'কবিতা',upanyas:'উপন্যাস',natok:'নাটক',byakoron:'ব্যাকরণ',cds:'CDS English'};
 const EXAMS=[['half','অর্ধবার্ষিক'],['annual','বার্ষিক'],['test','নির্বাচনি']];
 const EXN={half:'অর্ধবার্ষিক',annual:'বার্ষিক',test:'নির্বাচনি'};
 const EXO={half:0,annual:1,test:2};
@@ -38,10 +38,11 @@ function ago(iso){ if(!iso) return '—'; const s=Math.max(0,(serverNow()-Date.p
   return s<60?'এইমাত্র':s<3600?toBn(Math.floor(s/60))+' মিনিট আগে':s<86400?toBn(Math.floor(s/3600))+' ঘণ্টা আগে':toBn(Math.floor(s/86400))+' দিন আগে'; }
 const bnDigitsToEn=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 async function chapters(force){ if(!CH||force) CH=await A('admin_chapters'); return CH; }
-const chName=id=>{ const c=CH&&CH.find(x=>x.id===id); return c?c.name:id; };
+const chName=id=>{ if(CDS.is(id)) return CDS.name(id); const c=CH&&CH.find(x=>x.id===id); return c?c.name:id; };
 function chapterSelect(id,val,withAll){
   let h=`<select class="in" id="${id}">${withAll?'<option value="">সব অধ্যায়</option>':''}`;
   [1,2].forEach(p=>{ h+=`<optgroup label="বাংলা ${p===1?'প্রথম':'দ্বিতীয়'} পত্র">`+CH.filter(c=>c.paper===p).map(c=>`<option value="${c.id}" ${val===c.id?'selected':''}>${esc(c.name)} (${toBn(c.approved)}${c.draft?' + খসড়া '+toBn(c.draft):''})</option>`).join('')+'</optgroup>'; });
+  const cd=CH.filter(c=>CDS.is(c.id)); if(cd.length) h+='<optgroup label="CDS English">'+cd.map(c=>`<option value="${c.id}" ${val===c.id?'selected':''}>${esc(CDS.name(c.id))} (${toBn(c.approved)}${c.draft?' + খসড়া '+toBn(c.draft):''})</option>`).join('')+'</optgroup>';
   return h+'</select>';
 }
 
@@ -86,8 +87,9 @@ function route(){
     case 'import': return viewImport();
     case 'learnset': return viewLearnSet();
     case 'reports': return viewReports();
+    case 'cds': return viewCdsAdmin();
     case 'papers': return viewPapers();
-    case 'paper': return p[1]==='new'?viewPaperNew(p[2]):viewPaper(+p[1]);
+    case 'paper': return p[1]==='new'?(p[2]==='cds'?viewCdsPaperNew():viewPaperNew(p[2])):viewPaper(+p[1]);
     case 'written': return viewWritten();
     case 'fromfile': return viewFromFile();
     case 'students': return viewStudents();

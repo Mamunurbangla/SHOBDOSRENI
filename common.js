@@ -33,7 +33,8 @@
   }
   // [[শব্দ]] → নিম্নরেখ
   function sentence(s) {
-    return esc(s).replace(/\[\[(.+?)\]\]/g, '<u class="ul">$1</u>');
+    return esc(s).replace(/\[\[fig:(\w+)\]\]/g, (m, f) => (typeof CDS !== 'undefined' && CDS.figs[f]) || '')
+      .replace(/\[\[(.+?)\]\]/g, '<u class="ul">$1</u>');
   }
   function plain(s) { return String(s == null ? '' : s).replace(/\[\[(.+?)\]\]/g, '$1'); }
 
