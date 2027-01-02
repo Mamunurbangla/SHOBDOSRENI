@@ -81,8 +81,8 @@ const LIT=mkSec({k:'lit',t:'English Literature',s:'সাহিত্য',i:'�
     {t:'বিশ্বসাহিত্য ও পুরস্কার',i:'🌍',ch:['l_ame','l_wor','l_nob']},
     {t:'উক্তি, চরিত্র, পরিভাষা ও নাম',i:'💬',ch:['l_quo','l_cha','l_ter','l_fig','l_tit']}]});
 // গ্রামারের অধ্যায় e_, শব্দভান্ডারের অধ্যায় v_; অনুমতি ও সার্ভারের ফাংশন একই
-const GRM=mkSec({k:'gram',t:'Grammar & Vocabulary',s:'গ্রামার ও শব্দ',i:'✍️',paper:5,re:/^[ev]_/,tag:'',plain:1,file:['gram-lessons.js','voc-lessons.js'],list:()=>GRAM_LESSONS.concat(VOC_LESSONS),
-  split:[{t:'✍️ গ্রামার',f:'English Grammar',re:/^e_/},{t:'🔤 Vocabulary',f:'English Vocabulary',re:/^v_/}],ph:'টপিক খুঁজুন: tense, idiom, Word Smart…',
+const GRM=mkSec({k:'gram',t:'Grammar & Vocabulary',s:'গ্রামার ও শব্দ',i:'✍️',paper:5,re:/^[ev]_/,tag:'',plain:1,file:['gram-lessons.js','voc-lessons.js','oxford-lessons.js'],list:()=>GRAM_LESSONS.concat(VOC_LESSONS,OXF_LESSONS),
+  split:[{t:'✍️ গ্রামার',f:'English Grammar',re:/^e_(?!ox)/},{t:'🔤 Vocabulary',f:'English Vocabulary',re:/^v_/},{t:'📘 Oxford Phrasal Verbs & Idioms',f:'Oxford Phrasal Verbs & Idioms',re:/^e_ox/}],ph:'টপিক খুঁজুন: tense, idiom, Word Smart…',
   T:{
     e_pos:['Parts of Speech & Word Formation','পদ চেনা ও শব্দ গঠন'], e_noun:['Noun, Number, Gender & Case','বিশেষ্য, বচন, লিঙ্গ ও কারক'],
     e_art:['Articles & Determiners','a, an, the ও few, little, much'], e_pro:['Pronoun','সর্বনাম'],
@@ -94,6 +94,7 @@ const GRM=mkSec({k:'gram',t:'Grammar & Vocabulary',s:'গ্রামার ও 
     e_sen:['Sentence & Transformation','বাক্যের প্রকার ও রূপান্তর'], e_conj:['Conjunctions & Linkers','সংযোজক'],
     e_pre:['Preposition','in, on, at ও শব্দের সঙ্গে বসা preposition'], e_phv:['Phrasal Verbs','ক্রিয়া + preposition/adverb'],
     e_err:['Error Detection & Common Mistakes','ভুল ধরা ও শুদ্ধ বাক্য'], e_com:['Punctuation & Composition','যতিচিহ্ন, বড় হাতের অক্ষর, চিঠি ও অনুচ্ছেদ'],
+    e_oxsingle:['Single Phrasal Verbs','particle ও key verb ধরে ফ্রেজাল ভার্ব'],
     v_ws:['Word Smart: Word Meanings','শব্দের অর্থ ও ব্যবহার'], v_syn:['Synonyms','সমার্থক শব্দ'], v_ant:['Antonyms','বিপরীত শব্দ'],
     v_idi:['Idioms & Phrases','বাগধারা'], v_one:['One Word Substitution','এক কথায় প্রকাশ'], v_spl:['Spelling','বানান'],
     v_ana:['Analogy & Odd One Out','শব্দের সম্পর্ক'], v_con:['Confusing & Foreign Words','কাছাকাছি ও বিদেশি শব্দ'], v_pro:['Proverbs & Translation','প্রবাদ ও অনুবাদ'] },
@@ -102,7 +103,8 @@ const GRM=mkSec({k:'gram',t:'Grammar & Vocabulary',s:'গ্রামার ও 
     {t:'বাক্য ও রূপান্তর',i:'🔁',ch:['e_cla','e_sen','e_voi','e_nar','e_inv']},
     {t:'Preposition ও Phrasal Verb',i:'🧷',ch:['e_pre','e_phv']},
     {t:'ভুল ধরা ও লেখা',i:'🔎',ch:['e_err','e_com']},
-    {t:'Vocabulary',i:'🔤',ch:['v_ws','v_syn','v_ant','v_idi','v_one','v_spl','v_ana','v_con','v_pro']}]});
+    {t:'Vocabulary',i:'🔤',ch:['v_ws','v_syn','v_ant','v_idi','v_one','v_spl','v_ana','v_con','v_pro']},
+    {t:'Oxford Phrasal Verbs & Idioms',i:'📘',ch:['e_oxsingle']}]});
 // বিসিএস বাংলা: ভাষা pl_, প্রাচীন ও মধ্যযুগ po_, আধুনিক যুগ pm_ (প্রিলির ভাগ: ১৫ + ৫ + ১০)
 const BNG=mkSec({k:'bng',t:'বিসিএস বাংলা',s:'বাংলা',i:'🪔',paper:6,re:/^p[lom]_/,tag:'',plain:1,bn:1,file:['bcs-lessons.js'],list:()=>BCS_LESSONS,
   split:[{t:'🗣️ ভাষা ও ব্যাকরণ',f:'বিসিএস বাংলা ভাষা',re:/^pl_/},{t:'📜 প্রাচীন ও মধ্যযুগ',f:'বিসিএস বাংলা সাহিত্য',re:/^po_/},{t:'🖋️ আধুনিক যুগ',f:'বিসিএস বাংলা সাহিত্য',re:/^pm_/}],ph:'টপিক খুঁজুন: চর্যাপদ, নজরুল, সমাস…',
